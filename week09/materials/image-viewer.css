@@ -1,0 +1,66 @@
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(1120px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #51808a;
+  border-radius: 12px;
+  background: #0e2026;
+  color: #f7f5ed;
+}
+
+.image-viewer::backdrop {
+  background: #02080dd9;
+}
+
+.image-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.image-viewer-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.image-viewer .image-viewer-header button {
+  flex: none;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid #87b6ba;
+  border-radius: 7px;
+  background: #16353e;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.image-viewer button:focus-visible {
+  outline: 3px solid #ffcf70;
+  outline-offset: 2px;
+}
+
+.image-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  max-height: 75dvh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+@media print {
+  .image-viewer { display: none !important; }
+}
