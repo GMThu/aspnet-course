@@ -182,24 +182,6 @@
   }
 }
 
-.vs-toolbar-shots {
-  display: grid;
-  gap: 12px;
-  margin: 18px 0;
-}
-
-.vs-toolbar-shots figcaption {
-  margin-top: 6px;
-}
-
-.vs-toolbar-shots .small {
-  margin: 0;
-}
-
-.vs-toolbar-shots .system-shot img {
-  width: 100%;
-}
-
 .vs-project-layout .test-table {
   margin-top: 0;
 }
@@ -209,13 +191,6 @@
 }
 
 @media screen and (max-height: 760px) and (min-width: 800px) {
-  .vs-toolbar-shots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin: 12px 0;
-  }
-
-  .vs-toolbar-shots .small { grid-column: 1 / -1; }
   .vs-project-shot img { max-height: 230px; }
 }
 
@@ -301,6 +276,7 @@
 }
 
 .vs-open-layout {
+  --action-outline: #9b5c00;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: start;
@@ -316,14 +292,19 @@
   margin: 0;
 }
 
-.vs-file-picker figcaption {
+.vs-launch-example {
+  margin: 12px 0 0;
+}
+
+.vs-file-picker figcaption,
+.vs-launch-example figcaption {
   margin-bottom: 6px;
   color: var(--muted);
   font-size: 17px;
 }
 
-.vs-file-dialog {
-  --file-highlight: #9b5c00;
+.vs-file-dialog,
+.vs-launch-bar {
   padding: 10px 12px;
   border: 1px solid #b5c3cb;
   border-radius: 9px;
@@ -352,8 +333,9 @@
 }
 
 .vs-file-row code,
-.vs-file-open {
-  border: 3px solid var(--file-highlight);
+.vs-file-open,
+.vs-launch-target {
+  border: 3px solid var(--action-outline);
   border-radius: 5px;
   background: #fff4d7;
   font-weight: 900;
@@ -381,10 +363,23 @@
   text-align: center;
 }
 
-.vs-open-layout .vs-toolbar-shots {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 10px 0 0;
+.vs-launch-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+
+.vs-launch-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 8px;
+}
+
+.vs-launch-triangle {
+  border-block: 7px solid transparent;
+  border-left: 12px solid #08783e;
 }
 
 @media screen and (max-height: 760px) and (min-width: 800px) {
@@ -393,7 +388,6 @@
   .vs-open-layout { margin-bottom: 8px; }
   .vs-open-layout > div > p { font-size: 20px; line-height: 1.35; }
   .vs-start-window img { max-height: 320px; }
-  .vs-open-layout .vs-toolbar-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media screen and (max-width: 720px) {
@@ -419,7 +413,17 @@
     </div>
     <div class="vs-file-actions"><strong class="vs-file-open">開啟</strong></div>
   </div>
-</figure><p>工具列選 <code>http</code>，按綠色三角形（F5）。先送空表單，再送合法假資料確認出現摘要。</p><div class="vs-toolbar-shots"><figure class="system-shot"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="system-shot"><a href="materials/images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div></div>
+</figure>
+<figure class="vs-launch-example">
+  <figcaption>開啟專案後的 Week09Lab 啟動工具列（操作示意）</figcaption>
+  <div class="vs-launch-bar">
+    <strong>Week09Lab</strong>
+    <span class="vs-launch-target"><code>http</code><span aria-hidden="true">▾</span></span>
+    <span class="vs-launch-target"><span class="vs-launch-triangle" aria-hidden="true"></span>啟動（F5）</span>
+  </div>
+</figure>
+<p>先選 <code>http</code>，再按綠色三角形啟動。先送空表單，再送合法假資料確認出現摘要。按 Shift+F5 可停止偵錯。</p>
+</div>
 </div><p class="note">若瀏覽器沒自動開啟，先試 <code>http://localhost:5090/</code>。網站仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
   <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
   <div class="path-flow">
