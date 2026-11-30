@@ -626,13 +626,15 @@ ORDER BY Id DESC;</pre>
       <li>最後一個結果仍應顯示五個欄名，即使目前沒有資料列。</li>
     </ul>
   </div>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body">
-<p>先停止偵錯，在自己的 <code>Week09Lab/Pages/</code> 編輯兩個檔案。</p>
-<div class="grid">
-  <article class="card"><h3>Index.cshtml.cs</h3><p>加入 Context，把舊的 <code>OnPost()</code> 改成會驗證及保存的 <code>OnPostAsync()</code>。</p><a href="materials/start-here.html#step-7">看三個貼入位置與完整程式碼</a></article>
-  <article class="card"><h3>Index.cshtml</h3><p>改表單上方的提示區，顯示保存編號；也更新右側 <code>&lt;aside&gt;</code>。</p><a href="materials/start-here.html#save-view">看兩段要取代的內容</a></article>
-</div>
-<p class="note">兩檔都存檔，再選「建置 → 重建方案」並按 F5。原有四個表單欄位與驗證規則繼續使用。</p>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide screenshot-slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body">
+  <p class="small">在 <code>Week09Lab/Pages/Index.cshtml.cs</code> 從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，停在 <code>public class RegistrationInput</code> 前。</p>
+  <figure class="system-shot">
+    <a href="materials/images/vs2026-index-post-edit.png" target="_blank" rel="noopener">
+      <img src="materials/images/vs2026-index-post-edit.png" width="1256" height="520" alt="Visual Studio 編輯示意。左側金框從 public bool Submitted 開始，包含 OnGet 和整個 OnPost，止於方法最後的右大括號。右側金框顯示貼入後的 TempData、OnGet 和 OnPostAsync。框外的 Input 和 RegistrationInput 保留。">
+    </a>
+    <figcaption>Visual Studio 編輯示意，行號以原始 Starter 為例。<a href="materials/start-here.html#manual-save-handlers">複製金框內的完整程式碼</a>。</figcaption>
+  </figure>
+  <p class="small">別漏掉 <a href="materials/start-here.html#step-7">using 和 Context 的位置</a>，接著<a href="materials/start-here.html#save-view">修改 Index.cshtml 的提示區</a>。兩檔存檔後，重建方案並按 F5。</p>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>15 / 24</span></div></section><section class="slide screenshot-slide" id="slide-16" data-title="Add 安排新增，SaveChanges 才寫入。"><p class="eyebrow">SAVE</p><h2>Add 安排新增，SaveChanges 才寫入。</h2>
 <div class="body shot-layout">
   <div>
