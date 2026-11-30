@@ -312,18 +312,65 @@
   margin: 10px 0 0;
 }
 
-.vs-open-steps {
-  display: grid;
-  gap: 4px;
+.vs-file-picker {
+  margin: 0;
 }
 
-.vs-open-steps .path-arrow {
-  justify-self: center;
-  transform: none;
+.vs-file-picker figcaption {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 17px;
 }
 
-.vs-open-choice {
-  border: 2px solid var(--path-accent);
+.vs-file-dialog {
+  --file-highlight: #9b5c00;
+  padding: 10px 12px;
+  border: 1px solid #b5c3cb;
+  border-radius: 9px;
+  background: #ecf2f4;
+  color: #142733;
+}
+
+.vs-file-heading,
+.vs-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.vs-file-heading span,
+.vs-file-row span {
+  font-size: 15px;
+}
+
+.vs-file-row {
+  margin-top: 7px;
+  padding: 5px 8px;
+  background: #fff;
+}
+
+.vs-file-row code,
+.vs-file-open {
+  border: 3px solid var(--file-highlight);
+  border-radius: 5px;
+  background: #fff4d7;
+  font-weight: 900;
+}
+
+.vs-file-row code {
+  padding: 2px 5px;
+}
+
+.vs-file-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+
+.vs-file-open {
+  padding: 2px 14px;
 }
 
 .vs-start-window img {
@@ -359,18 +406,20 @@
   </a>
   <figcaption>Microsoft Learn · <a href="https://github.com/MicrosoftDocs/visualstudio-docs/blob/main/docs/get-started/media/visualstudio/open-local-project-from-cloned-repo.png">原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
 </figure>
-<div><div class="vs-open-steps">
-  <div class="path-card vs-open-choice">
-    <span>在開始畫面按紅框選項</span>
-    <strong>開啟專案或方案</strong>
-    <small lang="en">Open a project or solution</small>
+<div><figure class="vs-file-picker">
+  <figcaption>選取專案檔，再按「開啟」（操作示意）</figcaption>
+  <div class="vs-file-dialog">
+    <div class="vs-file-heading">
+      <strong>開啟專案或方案</strong>
+      <span>所在資料夾：<code>Week09Lab</code></span>
+    </div>
+    <div class="vs-file-row">
+      <code>Week09Lab.csproj</code>
+      <span>已選取</span>
+    </div>
+    <div class="vs-file-actions"><strong class="vs-file-open">開啟</strong></div>
   </div>
-  <span class="path-arrow" aria-hidden="true">↓</span>
-  <div class="path-card">
-    <span>接著選這個檔案</span>
-    <code>Week09Lab/<strong>Week09Lab.csproj</strong></code>
-  </div>
-</div><p>工具列選 <code>http</code>，按綠色三角形（F5）。先送空表單，再送合法假資料確認出現摘要。</p><div class="vs-toolbar-shots"><figure class="system-shot"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="system-shot"><a href="materials/images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div></div>
+</figure><p>工具列選 <code>http</code>，按綠色三角形（F5）。先送空表單，再送合法假資料確認出現摘要。</p><div class="vs-toolbar-shots"><figure class="system-shot"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="system-shot"><a href="materials/images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div></div>
 </div><p class="note">若瀏覽器沒自動開啟，先試 <code>http://localhost:5090/</code>。網站仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
   <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
   <div class="path-flow">
