@@ -278,10 +278,9 @@
 .vs-open-layout {
   --action-outline: #9b5c00;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: start;
-  gap: 24px;
-  margin-bottom: 16px;
+  gap: 20px;
 }
 
 .vs-open-layout > div > p {
@@ -334,7 +333,8 @@
 
 .vs-file-row code,
 .vs-file-open,
-.vs-launch-target {
+.vs-launch-target,
+.starter-url {
   border: 3px solid var(--action-outline);
   border-radius: 5px;
   background: #fff4d7;
@@ -382,16 +382,46 @@
   border-left: 12px solid #08783e;
 }
 
+.starter-preview {
+  min-width: 0;
+}
+
+.starter-url {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  color: #142733;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.starter-preview img {
+  max-height: 405px;
+}
+
+.reading .vs-open-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reading .starter-preview {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 650px);
+}
+
 @media screen and (max-height: 760px) and (min-width: 800px) {
   #slide-5 .body > p:first-child { margin-bottom: 12px; }
-  #slide-5 .body > .note { padding: 8px 12px; font-size: 18px; }
-  .vs-open-layout { margin-bottom: 8px; }
   .vs-open-layout > div > p { font-size: 20px; line-height: 1.35; }
   .vs-start-window img { max-height: 320px; }
+  .starter-preview img { max-height: 315px; }
 }
 
 @media screen and (max-width: 720px) {
-  .vs-open-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .vs-open-layout,
+  .reading .vs-open-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
 }
 </style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 23</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 23</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 23</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 23</span></div></section><section class="slide" id="slide-5" data-title="從熟悉的表單開始。"><p class="eyebrow">START · 10–25 MIN</p><h2>從熟悉的表單開始。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><div class="vs-open-layout">
 <figure class="system-shot vs-start-window">
@@ -424,7 +454,14 @@
 </figure>
 <p>先選 <code>http</code>，再按綠色三角形啟動。先送空表單，再送合法假資料確認出現摘要。按 Shift+F5 可停止偵錯。</p>
 </div>
-</div><p class="note">若瀏覽器沒自動開啟，先試 <code>http://localhost:5090/</code>。網站仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
+<figure class="system-shot starter-preview">
+  <code class="starter-url">http://localhost:5090</code>
+  <a href="materials/images/starter-form.png" target="_blank" rel="noopener">
+    <img src="materials/images/starter-form.png" width="872" height="642" alt="Starter 實際瀏覽器畫面節錄，上方標題是「活動報名表」，下方有「校園攝影散步報名」和空白表單">
+  </a>
+  <figcaption>看到「活動報名表」和「校園攝影散步報名」就代表網站已啟動。瀏覽器沒自動開啟時，可手動輸入上方網址。<a href="materials/start-here.html#troubleshoot">網站打不開時的排錯</a></figcaption>
+</figure>
+</div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
   <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
   <div class="path-flow">
     <div class="path-card"><span>來源：學生包內的資料夾內容</span><code>Checkpoints/01-Database/</code></div>
