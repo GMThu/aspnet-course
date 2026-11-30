@@ -48,6 +48,7 @@
     "website ssms"
     "checks ssms";
   row-gap: 16px;
+  --verify-id-frame: #ffcf70;
 }
 
 .verify-website {
@@ -58,9 +59,33 @@
   margin: 0 0 8px;
 }
 
+.verify-website figcaption strong {
+  color: var(--verify-id-frame);
+}
+
+.verify-website a {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 614px;
+}
+
 .verify-website img {
+  width: 100%;
   margin: 0;
-  max-height: 270px;
+}
+
+/* Coordinates of 「編號 2」 in the 832 × 366 screenshot. */
+.verify-website a::after {
+  content: "";
+  position: absolute;
+  left: 15.4%;
+  top: 9.8%;
+  width: 7.7%;
+  height: 8.5%;
+  border: 3px solid var(--verify-id-frame);
+  border-radius: 4px;
+  pointer-events: none;
 }
 
 .verify-layout .test-table {
@@ -106,8 +131,17 @@
   background: var(--panel2);
 }
 
-.ssms-result td:first-child {
-  color: var(--lime);
+.ssms-result :is(th, td):first-child {
+  padding-inline: 2px;
+  text-align: center;
+}
+
+.ssms-result .verify-id {
+  display: inline-block;
+  padding: 0 4px;
+  border: 3px solid var(--verify-id-frame);
+  border-radius: 4px;
+  color: var(--verify-id-frame);
   font-weight: 900;
 }
 
@@ -116,8 +150,8 @@
 }
 
 @media screen and (max-height: 760px) and (min-width: 800px) {
-  .verify-website img {
-    max-height: 208px;
+  .verify-website a {
+    max-width: 473px;
   }
 }
 
@@ -143,6 +177,11 @@
   .ssms-result th,
   .ssms-result td {
     padding: 5px 3px;
+  }
+
+  .ssms-result .verify-id {
+    padding: 0 2px;
+    border-width: 2px;
   }
 }
 </style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 24</span></div></section><section class="slide" id="slide-2" data-title="兩小時，完成三個小停點。"><p class="eyebrow">TODAY · 每段先驗收</p><h2>兩小時，完成三個小停點。</h2><div class="body"><table class="test-table"><tr><th>分鐘</th><th>完成點</th><th>投影頁</th></tr><tr><td>0–10</td><td>回顧與展示成果</td><td>1–4</td></tr><tr><td>10–25</td><td>起始專案能啟動</td><td>5–7</td></tr><tr><td>25–45</td><td>Entity、Context、連線</td><td>8–12</td></tr><tr><td>45–60</td><td>Migration 與 SSMS 核對</td><td>13–14</td></tr><tr><td>60–65</td><td>短休息／協助落後同學</td><td>停在 14</td></tr><tr><td>65–85</td><td>驗證後新增與導向</td><td>15–17</td></tr><tr><td>85–105</td><td>查詢清單與錯誤分支</td><td>18–20</td></tr><tr><td>105–120</td><td>實作與驗收</td><td>21–24</td></tr></table></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 24</span></div></section><section class="slide" id="slide-3" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 24</span></div></section><section class="slide" id="slide-4" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 24</span></div></section><section class="slide" id="slide-5" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 上可用 SSMS 連 localhost\SQLEXPRESS。</li><li>dotnet --version 為 10.0.x；第一次套件還原需要網路。</li><li>學生包含 Starter、三段 Checkpoints、Complete；工作時只跑一個專案。</li></ol><p class="note">本課 EF Core 與 dotnet-ef 固定 10.0.15。看到更新 11.x 的提示，不必升級。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 24</span></div></section><section class="slide" id="slide-6" data-title="從熟悉的表單開始。"><p class="eyebrow">START · 10–25 MIN</p><h2>從熟悉的表單開始。</h2><div class="body"><ol><li>複製 Starter 成自己的 Week09Lab，開啟 Week09Lab.csproj。</li><li>在 .csproj 所在目錄的 PowerShell 執行指令。</li><li>空欄看到錯誤；合法假資料看到摘要，還沒寫入資料庫。</li></ol><button class="action secondary sql-copy" data-copy="s-start">複製程式碼</button><pre class="code" id="s-start">Get-ChildItem *.csproj
@@ -233,7 +272,7 @@ return RedirectToPage();</pre><ol><li>合法假資料只送出一次；SSMS 總�
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>20 / 24</span></div></section><section class="slide screenshot-slide" id="slide-21" data-title="用結果驗收，不只看成功文字。"><p class="eyebrow">VERIFY · 105–120 MIN</p><h2>用結果驗收，不只看成功文字。</h2><div class="body shot-layout verify-layout">
   <figure class="system-shot verify-website">
-    <figcaption>網站顯示「已保存報名，編號 <strong class="accent">2</strong>」</figcaption>
+    <figcaption>網站顯示「已保存報名，編號 <strong>2</strong>」</figcaption>
     <a href="materials/images/registration-saved.png" target="_blank" rel="noopener">
       <img src="materials/images/registration-saved.png" width="832" height="366" alt="網站顯示已保存報名，編號 2；清單最上方是同一筆小安的報名。">
     </a>
@@ -252,7 +291,7 @@ return RedirectToPage();</pre><ol><li>合法假資料只送出一次；SSMS 總�
         <tr><th scope="col">Id</th><th scope="col">DisplayName</th><th scope="col">Email</th><th scope="col">Session</th><th scope="col">Note</th></tr>
       </thead>
       <tbody>
-        <tr><td>2</td><td>小安</td><td>xiaoan@example.com</td><td>週三晚上</td><td>帶手機</td></tr>
+        <tr><td><span class="verify-id">2</span></td><td>小安</td><td>xiaoan@example.com</td><td>週三晚上</td><td>帶手機</td></tr>
       </tbody>
     </table>
     <div class="verify-query"><button class="action secondary sql-copy" data-copy="s-find">複製查詢 SQL</button></div>
