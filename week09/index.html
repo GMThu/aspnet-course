@@ -433,6 +433,65 @@
     gap: 18px;
   }
 }
+
+.vs-project-layout .checkpoint-transfer {
+  grid-column: 1 / -1;
+}
+
+.vs-project-layout .checkpoint-transfer p {
+  margin: 0;
+}
+
+.checkpoint-folder {
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.checkpoint-folder figcaption {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.checkpoint-folder ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkpoint-folder li {
+  padding: 4px 9px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.checkpoint-folder .checkpoint-step {
+  border-left: 3px solid var(--gold);
+  background: #173a42;
+}
+
+.checkpoint-ssms img {
+  max-height: 265px;
+}
+
+.checkpoint-results {
+  margin: 12px 0 0;
+  padding-left: 24px;
+}
+
+.checkpoint-results li {
+  font-size: 19px;
+}
+
+@media screen and (max-height: 760px) and (min-width: 800px) {
+  .checkpoint-ssms img { max-height: 198px; }
+  .checkpoint-layout p, .checkpoint-layout li { font-size: 18px; }
+}
 </style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 24</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 24</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 24</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 24</span></div></section><section class="slide" id="slide-5" data-title="開啟專案，啟動網站。"><p class="eyebrow">START · 10–25 MIN</p><h2>開啟專案，啟動網站。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><div class="vs-open-layout">
 <figure class="system-shot vs-start-window">
   <a href="materials/images/vs2026-open-project.png" target="_blank" rel="noopener">
@@ -496,15 +555,12 @@
     </div>
   </div>
   <div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>06 / 24</span></div>
-</section><section class="slide" id="slide-7" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
-  <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
-  <div class="path-flow">
-    <div class="path-card"><span>來源：學生包內的資料夾內容</span><code>Checkpoints/01-Database/</code></div>
-    <span class="path-arrow" aria-hidden="true">→</span>
-    <div class="path-card"><span>貼到：與 Week09Lab.csproj 同一層</span><code><strong>Week09Lab/</strong></code></div>
-  </div>
-  <p class="path-detail">覆蓋 <code>Week09Lab.csproj</code>、<code>Program.cs</code>、<code>appsettings.json</code>；合併 <code>Models</code>、<code>Data</code>、<code>.config</code>，兩個 <code>.cmd</code> 留在根目錄。<br>先停止偵錯，貼上時選「取代目的地的檔案」，再回 Visual Studio 選「建置 → 重建方案」。</p>
-</figure><table class="test-table"><tr><th>檔案</th><th>用途</th></tr><tr><td>Models/Registration.cs</td><td>資料庫中的一筆報名</td></tr><tr><td>Data/CampusActivityContext.cs</td><td>存取 Registrations 集合</td></tr><tr><td>Program.cs／appsettings.json</td><td>註冊服務／連線目的地</td></tr><tr><td>Pages/Index.cshtml.cs</td><td>驗證、保存、查詢</td></tr><tr><td>Pages/Index.cshtml</td><td>表單與清單</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note">兩個類別不是兩張資料表。只有 Context 的 DbSet&lt;Registration&gt; 在此課用來持久保存。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-entity">複製程式碼</button><pre class="code" id="s-entity">public int Id { get; set; }
+</section><section class="slide" id="slide-7" data-title="從 Starter 加入資料庫層。"><p class="eyebrow">MAP · 先找檔案</p><h2>從 Starter 加入資料庫層。</h2><div class="body shot-layout vs-project-layout"><div class="checkpoint-transfer">
+  <p class="note">按紅色停止鍵，在自己的 <code>Week09Lab</code> 逐項編輯。只有 <code>.config</code> 和兩個 Migration <code>.cmd</code> 新增到根目錄。<a href="materials/start-here.html#step-2">套件和工具怎麼加</a></p>
+</div><table class="test-table"><tr><th>檔案</th><th>在工作專案怎麼做</th></tr><tr><td>Week09Lab.csproj</td><td>新增 EF Core 套件設定</td></tr>
+<tr><td>Models/Registration.cs</td><td>新增檔案，貼入 Entity</td></tr>
+<tr><td>Data/CampusActivityContext.cs</td><td>新增檔案，貼入 Context</td></tr>
+<tr><td>Program.cs／appsettings.json</td><td>在原檔加入註冊與連線設定</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note">兩個類別不是兩張資料表。只有 Context 的 DbSet&lt;Registration&gt; 在此課用來持久保存。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body"><pre class="code" id="s-entity">public int Id { get; set; }
 [Required, StringLength(20)]
 public string DisplayName { get; set; } = string.Empty;
 [Required, StringLength(254)]
@@ -512,38 +568,75 @@ public string Email { get; set; } = string.Empty;
 [Required, StringLength(20)]
 public string Session { get; set; } = string.Empty;
 [StringLength(100)]
-public string? Note { get; set; }</pre><p class="small">在 <code>Week09Lab/Models/Registration.cs</code> 的 <code>Registration</code> 類別讀這些屬性。01-Database 已提供完整檔案。Note 選填，其餘文字欄位必填。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-context">複製程式碼</button><pre class="code" id="s-context">public class CampusActivityContext : DbContext
+public string? Note { get; set; }</pre><p class="small">在 <code>Week09Lab/Models/Registration.cs</code> 的 <code>Registration</code> 類別讀這些屬性。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>。Note 選填，其餘文字欄位必填。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body"><pre class="code" id="s-context">public class CampusActivityContext : DbContext
 {
     public CampusActivityContext(
         DbContextOptions&lt;CampusActivityContext&gt; options)
         : base(options) { }
 
     public DbSet&lt;Registration&gt; Registrations =&gt; Set&lt;Registration&gt;();
-}</pre><p class="note">在 <code>Week09Lab/Data/CampusActivityContext.cs</code> 查看建構式和 <code>DbSet</code>。01-Database 已提供完整檔案。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>10 / 24</span></div></section><section class="slide" id="slide-11" data-title="告訴網站：Context 要用 SQL Server。"><p class="eyebrow">PROGRAM.CS</p><h2>告訴網站：Context 要用 SQL Server。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-services">複製程式碼</button><pre class="code" id="s-services">builder.Services.AddRazorPages();
-builder.Services.AddDbContext&lt;CampusActivityContext&gt;(options =&gt;
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString(&quot;CampusActivity&quot;)));</pre><button class="action secondary sql-copy" data-copy="s-inject">複製程式碼</button><pre class="code" id="s-inject">private readonly CampusActivityContext _db;
-public IndexModel(CampusActivityContext db)
-{
-    _db = db;
-}</pre><p class="small">上段在 <code>Week09Lab/Program.cs</code> 的 <code>builder.Build()</code> 之前；下段在 <code>Pages/Index.cshtml.cs</code> 的 <code>IndexModel</code> 類別。使用 Checkpoint 完整檔案。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>11 / 24</span></div></section><section class="slide" id="slide-12" data-title="先看 Server，再看 Database。"><p class="eyebrow">CONNECTION</p><h2>先看 Server，再看 Database。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-conn">複製程式碼</button><pre class="code" id="s-conn">&quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;</pre><ol><li>鍵名 CampusActivity 要與 GetConnectionString 一致。</li><li>JSON 的反斜線是兩個；SSMS 輸入名稱是一個。</li><li>使用 Windows 驗證；Database 一定是 CampusActivityLab09。</li></ol><p class="small">開啟 <code>Week09Lab/appsettings.json</code>，找到 <code>ConnectionStrings → CampusActivity</code>。需要換伺服器時，修改該行的 <code>Server=</code>，資料庫仍用 CampusActivityLab09。這份憑證設定供本機練習。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body"><p>網站先保持停止。用 Windows 檔案總管開啟 Week09Lab 資料夾。</p><div class="grid"><article class="card"><h3>① Create-Migration.cmd</h3><p>第一次建立時雙擊這個檔案。完成後可在專案中看到 Migrations 資料夾。</p></article><article class="card"><h3>② Apply-Migration.cmd</h3><p>等第一項完成再雙擊。這一步會連到 SQL Server 建庫、建表。</p></article></div><p class="note">已有本專案的 Migration（包括 Complete）時，直接做第②項。成功後到 SSMS 核對；不要手動建表或刪除 Lab08。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>13 / 24</span></div></section><section class="slide" id="slide-14" data-title="到 SSMS 看見五個欄位。"><p class="eyebrow">CHECKPOINT 1 · 完成後休息 5 分鐘</p><h2>到 SSMS 看見五個欄位。</h2><div class="body"><p>用 SSMS 連到第 12 張設定的伺服器。按工具列的「新增查詢」，將 SQL 貼到空白編輯區，再按 F5。<a href="https://gmthu.github.io/aspnet-course/week08/materials/images/new-query.png">查看 SSMS 新增查詢按鈕</a>。</p><button class="action secondary sql-copy" data-copy="s-verify">複製程式碼</button><pre class="code" id="s-verify">USE CampusActivityLab09;
+}</pre><p class="note">在 <code>Week09Lab/Data/CampusActivityContext.cs</code> 查看建構式和 <code>DbSet</code>。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-context">完整 Context 程式碼</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>10 / 24</span></div></section><section class="slide" id="slide-11" data-title="告訴網站：Context 要用 SQL Server。"><p class="eyebrow">PROGRAM.CS</p><h2>告訴網站：Context 要用 SQL Server。</h2><div class="body">
+<p class="small">在 <code>Week09Lab/Program.cs</code> 檔案最上方加入這兩行。</p>
+<button class="action secondary sql-copy" data-copy="s-program-usings">複製 using</button>
+<pre class="code" id="s-program-usings">using Microsoft.EntityFrameworkCore;
+using Week09Lab.Data;</pre>
+<p class="small">在 <code>builder.Services.AddRazorPages();</code> 的下一行、<code>builder.Build()</code> 之前，加入這段。</p>
+<button class="action secondary sql-copy" data-copy="s-services">複製註冊程式碼</button>
+<pre class="code" id="s-services">builder.Services.AddDbContext&lt;CampusActivityContext&gt;(options =&gt;
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CampusActivity")));</pre>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>11 / 24</span></div></section><section class="slide" id="slide-12" data-title="先看 Server，再看 Database。"><p class="eyebrow">CONNECTION</p><h2>先看 Server，再看 Database。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-conn">複製程式碼</button><pre class="code" id="s-conn">  &quot;ConnectionStrings&quot;: {
+    &quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;
+  },</pre><ol><li>鍵名 CampusActivity 要與 GetConnectionString 一致。</li><li>JSON 的反斜線是兩個；SSMS 輸入名稱是一個。</li><li>使用 Windows 驗證；Database 一定是 CampusActivityLab09。</li></ol><p class="small">在 <code>Week09Lab/appsettings.json</code> 第一個 <code>{</code> 下一行、<code>Logging</code> 之前加入。使用 SSMS 連線成功的 Server，存檔後選「建置 → 重建方案」。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body shot-layout checkpoint-layout">
+  <figure class="checkpoint-folder">
+    <figcaption>Windows 檔案總管 · Week09Lab 根目錄示意</figcaption>
+    <ul>
+      <li><code>Week09Lab.csproj</code></li>
+      <li><code>.config/dotnet-tools.json</code></li>
+      <li class="checkpoint-step"><strong>①</strong> <code>Create-Migration.cmd</code></li>
+      <li class="checkpoint-step"><strong>②</strong> <code>Apply-Migration.cmd</code></li>
+      <li><code>Migrations/</code> · 第①步成功後出現</li>
+    </ul>
+  </figure>
+  <div>
+    <ol>
+      <li>網站保持停止。在檔案總管雙擊 <code>Create-Migration.cmd</code>。</li>
+      <li>看到 <code>Migrations</code> 後，雙擊 <code>Apply-Migration.cmd</code>。套用成功再去 SSMS。</li>
+    </ol>
+    <p class="note">已有這份專案自己的 Migration 時，直接做第②步。不手動建表。</p>
+  </div>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>13 / 24</span></div></section><section class="slide" id="slide-14" data-title="到 SSMS 看見五個欄位。"><p class="eyebrow">CHECKPOINT 1 · 完成後休息 5 分鐘</p><h2>到 SSMS 看見五個欄位。</h2><div class="body shot-layout checkpoint-layout">
+  <div>
+    <p>用 SSMS 連到第 12 張的伺服器。開「新增查詢」，貼上 SQL，再按 F5。</p>
+    <button class="action secondary sql-copy" data-copy="s-verify">複製程式碼</button><pre class="code" id="s-verify">USE CampusActivityLab09;
 GO
 SELECT DB_NAME() AS CurrentDatabase;
 SELECT COUNT(*) AS TotalCount FROM dbo.Registrations;
 SELECT TOP (10) Id, DisplayName, Email, Session, Note
 FROM dbo.Registrations
-ORDER BY Id DESC;</pre><p class="note">確認 CurrentDatabase 是 CampusActivityLab09，結果有五欄，記下 TotalCount。看到 __EFMigrationsHistory 是正常的。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body"><p>先按紅色停止鍵，再取代以下兩個檔案。</p><figure class="path-diagram">
-  <figcaption>02-Save · 在 Windows 檔案總管複製</figcaption>
-  <div class="path-flow">
-    <div class="path-card"><span>複製來源</span><code>Checkpoints/02-Save/Pages/</code></div>
-    <span class="path-arrow" aria-hidden="true">→</span>
-    <div class="path-card"><span>貼上目的地</span><code><strong>Week09Lab/Pages/</strong></code></div>
+ORDER BY Id DESC;</pre>
   </div>
-  <p class="path-detail">覆蓋 <code>Index.cshtml</code> 和 <code>Index.cshtml.cs</code>。</p>
-</figure><ol><li>在 <code>Pages/Index.cshtml.cs</code> 找到 <code>OnPostAsync</code>，看它如何驗證再保存。</li><li>回 Visual Studio 選「建置 → 重建方案」，再選 <code>http</code> 並按 F5 啟動網站。</li></ol><p class="note">不要把錯誤資料寫入後再刪除；保存動作放在驗證之後。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>15 / 24</span></div></section><section class="slide screenshot-slide" id="slide-16" data-title="Add 安排新增，SaveChanges 才寫入。"><p class="eyebrow">SAVE</p><h2>Add 安排新增，SaveChanges 才寫入。</h2>
+  <div>
+    <figure class="system-shot checkpoint-ssms">
+      <a href="../week08/materials/images/new-query.png" target="_blank" rel="noopener"><img src="../week08/materials/images/new-query.png" width="634" height="457" alt="SSMS 的 New Query 選項，畫面中以紅框標示"></a>
+      <figcaption>SSMS「新增查詢」位置。<a href="https://learn.microsoft.com/en-us/ssms/quickstarts/ssms-connect-query-sql-server">Microsoft Learn</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption>
+    </figure>
+    <ul class="checkpoint-results">
+      <li><code>CurrentDatabase</code> 是 <code>CampusActivityLab09</code>。</li>
+      <li>記下 <code>TotalCount</code>。全新練習庫通常為 0。</li>
+      <li>最後一個結果仍應顯示五個欄名，即使目前沒有資料列。</li>
+    </ul>
+  </div>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body">
+<p>先停止偵錯，在自己的 <code>Week09Lab/Pages/</code> 編輯兩個檔案。</p>
+<div class="grid">
+  <article class="card"><h3>Index.cshtml.cs</h3><p>加入 Context，把舊的 <code>OnPost()</code> 改成會驗證及保存的 <code>OnPostAsync()</code>。</p><a href="materials/start-here.html#step-7">看三個貼入位置與完整程式碼</a></article>
+  <article class="card"><h3>Index.cshtml</h3><p>改表單上方的提示區，顯示保存編號；也更新右側 <code>&lt;aside&gt;</code>。</p><a href="materials/start-here.html#save-view">看兩段要取代的內容</a></article>
+</div>
+<p class="note">兩檔都存檔，再選「建置 → 重建方案」並按 F5。原有四個表單欄位與驗證規則繼續使用。</p>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>15 / 24</span></div></section><section class="slide screenshot-slide" id="slide-16" data-title="Add 安排新增，SaveChanges 才寫入。"><p class="eyebrow">SAVE</p><h2>Add 安排新增，SaveChanges 才寫入。</h2>
 <div class="body shot-layout">
   <div>
-    <button class="action secondary sql-copy" data-copy="s-save">複製程式碼</button><pre class="code" id="s-save">var registration = new Registration
+    <pre class="code" id="s-save">var registration = new Registration
 {
     DisplayName = Input.DisplayName,
     Email = Input.Email,
@@ -551,31 +644,23 @@ ORDER BY Id DESC;</pre><p class="note">確認 CurrentDatabase 是 CampusActivity
     Note = Input.Note
 };
 _db.Registrations.Add(registration);
-await _db.SaveChangesAsync();</pre><p class="note">位置在 <code>Week09Lab/Pages/Index.cshtml.cs → OnPostAsync</code>。02-Save 已放好這段，等待儲存完成才顯示「已保存」。</p>
+await _db.SaveChangesAsync();</pre><p class="note">位置在 <code>Week09Lab/Pages/Index.cshtml.cs → OnPostAsync</code>。<a href="materials/start-here.html#manual-save-handlers">完整的保存方法</a>中，等待儲存才顯示「已保存」。</p>
   </div>
   <figure class="system-shot">
-    <a href="materials/images/registration-saved.png" target="_blank" rel="noopener">
-      <img src="materials/images/registration-saved.png" width="832" height="366" alt="完成版顯示已保存報名，編號 2；最近報名清單最上方是同一筆小安的報名。">
+    <a href="materials/images/registration-save-stage.png" target="_blank" rel="noopener">
+      <img src="materials/images/registration-save-stage.png" width="832" height="411" alt="02-Save 實際畫面出現已保存報名，編號 2，以及右側第二段完成提示。">
     </a>
-    <figcaption>送出完成版表單後，出現「已保存報名」，清單最上方也看得到同一筆編號。 <a href="materials/images/registration-saved.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
+    <figcaption>在 02-Save 應看到「已保存報名，編號 …」與「第二段完成」。清單會在下一段加入。此畫面使用本機測試資料。 <a href="materials/images/registration-save-stage.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
   </figure>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>16 / 24</span></div></section><section class="slide" id="slide-17" data-title="保存後改成 GET，再看結果。"><p class="eyebrow">POST → REDIRECT → GET</p><h2>保存後改成 GET，再看結果。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-redirect">複製程式碼</button><pre class="code" id="s-redirect">SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>16 / 24</span></div></section><section class="slide" id="slide-17" data-title="保存後改成 GET，再看結果。"><p class="eyebrow">POST → REDIRECT → GET</p><h2>保存後改成 GET，再看結果。</h2><div class="body"><pre class="code" id="s-redirect">SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;
 return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三晚上，備註可填「帶手機」。只送出一次，記下網站顯示的編號。</li><li>成功後按重新整理，不會再次送出同一個 POST。</li><li>到 SSMS 重跑第 14 張的查詢。跟新增前比，TotalCount 應多 1。</li></ol><p class="note"><code>RedirectToPage()</code> 在 <code>Pages/Index.cshtml.cs → OnPostAsync</code> 結尾。停點 2：在 SSMS 執行 <a href="materials/find-by-id.sql">find-by-id.sql</a>，換成你記下的編號，核對五欄後再加清單。再次按「送出」仍會新增另一筆。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>17 / 24</span></div></section><section class="slide screenshot-slide" id="slide-18" data-title="GET 查回最近 10 筆。"><p class="eyebrow">QUERY · 85–105 MIN</p><h2>GET 查回最近 10 筆。</h2>
 <div class="body shot-layout">
   <div>
-    <button class="action secondary sql-copy" data-copy="s-query">複製程式碼</button><pre class="code" id="s-query">Registrations = await _db.Registrations
+    <pre class="code" id="s-query">Registrations = await _db.Registrations
     .AsNoTracking()
     .OrderByDescending(item =&gt; item.Id)
     .Take(10)
-    .ToListAsync();</pre><figure class="path-diagram">
-  <figcaption>03-Query · 在 Windows 檔案總管複製</figcaption>
-  <div class="path-flow">
-    <div class="path-card"><span>複製來源</span><code>Checkpoints/03-Query/Pages/</code></div>
-    <span class="path-arrow" aria-hidden="true">→</span>
-    <div class="path-card"><span>貼上目的地</span><code><strong>Week09Lab/Pages/</strong></code></div>
-  </div>
-  <p class="path-detail">覆蓋 <code>Index.cshtml</code> 和 <code>Index.cshtml.cs</code>。複製前先停止偵錯。</p>
-</figure><ol><li>選「建置 → 重建方案」後按 F5，清單應有剛才新增的報名。</li><li>這段位於 <code>Pages/Index.cshtml.cs → LoadRegistrationsAsync</code>，03-Query 已提供。</li></ol><p class="note">OrderByDescending：大的 Id 在前。Take(10)：限制顯示，不會刪除其餘資料。</p>
+    .ToListAsync();</pre><p>先停止偵錯。在 <code>Pages/Index.cshtml.cs</code>，把空的 <code>OnGet()</code> 換成清單屬性與查詢方法。<a href="materials/start-here.html#step-8">貼入位置與完整程式碼</a>。</p><p class="note">OrderByDescending：大的 Id 在前。Take(10)：限制顯示，不會刪除其餘資料。</p>
   </div>
   <figure class="system-shot">
     <a href="materials/images/registration-list.png" target="_blank" rel="noopener">
@@ -583,17 +668,17 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
     </a>
     <figcaption>重新整理後仍看得到報名資料。編號 2 排在編號 1 前面。 <a href="materials/images/registration-list.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
   </figure>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>18 / 24</span></div></section><section class="slide" id="slide-19" data-title="把查回來的集合，一筆一筆顯示。"><p class="eyebrow">RAZOR</p><h2>把查回來的集合，一筆一筆顯示。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-razor">複製程式碼</button><pre class="code" id="s-razor">@foreach (var item in Model.Registrations)
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>18 / 24</span></div></section><section class="slide" id="slide-19" data-title="把查回來的集合，一筆一筆顯示。"><p class="eyebrow">RAZOR</p><h2>把查回來的集合，一筆一筆顯示。</h2><div class="body"><pre class="code" id="s-razor">@foreach (var item in Model.Registrations)
 {
     &lt;li&gt;
         #@item.Id · @item.DisplayName
         &lt;p&gt;@item.Email · @item.Session&lt;/p&gt;
     &lt;/li&gt;
-}</pre><p class="note">在 <code>Week09Lab/Pages/Index.cshtml</code> 找到 <code>&lt;aside&gt;</code> 裡的「最近 10 筆報名」。03-Query 已包含完整清單和空資料提示。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>19 / 24</span></div></section><section class="slide screenshot-slide" id="slide-20" data-title="驗證失敗時，清單也要讀回來。"><p class="eyebrow">INVALID POST</p><h2>驗證失敗時，清單也要讀回來。</h2>
+}</pre><p class="note">打開 <code>Pages/Index.cshtml</code>，把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成<a href="materials/start-here.html#query-view">完整的清單區塊</a>。表單本身繼續保留。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>19 / 24</span></div></section><section class="slide screenshot-slide" id="slide-20" data-title="驗證失敗時，清單也要讀回來。"><p class="eyebrow">INVALID POST</p><h2>驗證失敗時，清單也要讀回來。</h2>
 <div class="body shot-layout">
   <div>
-    <p class="small">位置在 <code>Pages/Index.cshtml.cs → OnPostAsync</code> 開頭，03-Query 已提供。</p>
-    <button class="action secondary sql-copy" data-copy="s-invalid">複製程式碼</button><pre class="code" id="s-invalid">if (!ModelState.IsValid)
+    <p class="small">在 <code>Pages/Index.cshtml.cs → OnPostAsync</code> 的驗證失敗分支，在 <code>return Page();</code> 前插入 <code>await LoadRegistrationsAsync();</code>。</p>
+    <pre class="code" id="s-invalid">if (!ModelState.IsValid)
 {
     await LoadRegistrationsAsync();
     return Page();
@@ -603,7 +688,7 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
     <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">
       <img src="materials/images/registration-validation.png" width="832" height="328" alt="表單的 Email 欄保留 abc 並顯示「Email 格式不正確」，右側清單仍顯示先前保存的兩筆資料。">
     </a>
-    <figcaption>Email 輸入 abc 後，表單顯示錯誤，右側仍保留原本的兩筆報名。 <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
+    <figcaption>兩檔存檔，重建方案後按 F5。先確認能查到先前報名，再輸入 abc 測試：應顯示錯誤，清單仍在。 <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>20 / 24</span></div></section><section class="slide screenshot-slide" id="slide-21" data-title="用結果驗收，不只看成功文字。"><p class="eyebrow">VERIFY · 105–120 MIN</p><h2>用結果驗收，不只看成功文字。</h2><div class="body shot-layout verify-layout">
   <figure class="system-shot verify-website">
@@ -638,7 +723,7 @@ FROM dbo.Registrations
     <p class="small">在 SSMS 按「新增查詢」，把 SQL 貼到空白編輯區。將 <code>2</code> 換成網站上的報名編號，按 F5，再核對五欄。</p>
   </div>
   <table class="test-table"><tr><th>測試</th><th>預期</th></tr><tr><td>空姓名／Email／場次</td><td>錯誤、不新增、原清單仍在</td></tr><tr><td>Email = abc</td><td>格式錯誤、不新增</td></tr><tr><td>合法假資料</td><td>SSMS 總筆數 +1，五欄一致</td></tr><tr><td>成功後重新整理</td><td>總筆數不變</td></tr><tr><td>網站停止再啟動</td><td>同一個 Id 仍存在</td></tr></table>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>21 / 24</span></div></section><section class="slide" id="slide-22" data-title="先確認在哪一層卡住。"><p class="eyebrow">DEBUG</p><h2>先確認在哪一層卡住。</h2><div class="body"><div class="grid"><article class="card"><h3>編譯／工具</h3><p>確認方案總管開的是 Week09Lab，再看「錯誤清單」或「輸出」的第一個錯誤。</p></article><article class="card"><h3>資料庫／查詢</h3><p>核對 SQL Server 服務、Windows 帳號與 Lab09 連線設定。仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></article></div><p class="note">落後時保留原專案與 Migrations，套用後續 Checkpoints。Complete 僅供全新 Lab09 或同一套 Migration 歷史；不刪表解錯。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>22 / 24</span></div></section><section class="slide" id="slide-23" data-title="換一位假同學，留下可核對的證據。"><p class="eyebrow">PRACTICE · 留給學生完成</p><h2>換一位假同學，留下可核對的證據。</h2><div class="body"><ol><li>先用 SSMS 記錄總筆數。</li><li>新增練習同學／practice@example.com／週六下午。</li><li>記下網站編號，用第 21 張的 SQL 查該筆報名，比對 Id、姓名、Email、場次、備註。</li><li>按偵錯工具列的停止鍵，再按 F5 啟動網站。確認清單仍有同一筆，填寫 <a href="materials/acceptance.txt">acceptance.txt</a>。</li></ol><p class="note">同桌互相指出：Input → Registration → Context → SQL Server → Registrations 清單。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>23 / 24</span></div></section><section class="slide" id="slide-24" data-title="先把新增與查詢走通。"><p class="eyebrow">NEXT · 收束</p><h2>先把新增與查詢走通。</h2><div class="body"><p class="lead">今天新增的資料，網站關掉還在。<br>下次才擴充修改、刪除或更多資料關係。</p><div class="actions"><a class="action" href="materials/start-here.html">Visual Studio 2026 操作指南</a><a class="action secondary" href="materials/Week09-student.zip">學生包／完成版</a><a class="action secondary" href="../week08/">回第八週 SQL 基礎</a></div><p class="small">參考：<a href="https://learn.microsoft.com/en-us/ef/core/providers/sql-server/">SQL Server provider</a> · <a href="https://learn.microsoft.com/en-us/ef/core/cli/dotnet">EF Core CLI</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0">Razor Pages + EF Core</a></p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>24 / 24</span></div></section></div></main><div class="progress" id="progress"></div><nav class="toolbar" aria-label="簡報操作"><div class="tools"><button class="toolbtn" id="prev">← 上一頁</button><button class="toolbtn" id="next">下一頁 →</button><button class="toolbtn" id="overviewBtn">目錄</button><span class="counter" id="counter"></span></div><div class="tools"><button class="toolbtn" id="readingBtn">閱讀模式</button><button class="toolbtn optional" id="fullscreenBtn">全螢幕</button><button class="toolbtn" id="printBtn">列印／PDF</button><button class="toolbtn optional" id="resetBtn">重設進度</button></div></nav><section class="overview" id="overview" hidden><div class="overview-head"><h2>第九週目錄</h2><button class="toolbtn" id="closeOverview">關閉</button></div><div class="overview-grid" id="overviewGrid"></div></section><script>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>21 / 24</span></div></section><section class="slide" id="slide-22" data-title="先確認在哪一層卡住。"><p class="eyebrow">DEBUG</p><h2>先確認在哪一層卡住。</h2><div class="body"><div class="grid"><article class="card"><h3>編譯／工具</h3><p>確認方案總管開的是 Week09Lab，再看「錯誤清單」或「輸出」的第一個錯誤。</p></article><article class="card"><h3>資料庫／查詢</h3><p>核對 SQL Server 服務、Windows 帳號與 Lab09 連線設定。仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></article></div><p class="note">落後時保留原專案與 Migrations，從<a href="materials/start-here.html">逐步指南</a>尚未完成的步驟接著改。Complete 僅供全新 Lab09 或同一套 Migration 歷史；不刪表解錯。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>22 / 24</span></div></section><section class="slide" id="slide-23" data-title="換一位假同學，留下可核對的證據。"><p class="eyebrow">PRACTICE · 留給學生完成</p><h2>換一位假同學，留下可核對的證據。</h2><div class="body"><ol><li>先用 SSMS 記錄總筆數。</li><li>新增練習同學／practice@example.com／週六下午。</li><li>記下網站編號，用第 21 張的 SQL 查該筆報名，比對 Id、姓名、Email、場次、備註。</li><li>按偵錯工具列的停止鍵，再按 F5 啟動網站。確認清單仍有同一筆，填寫 <a href="materials/acceptance.txt">acceptance.txt</a>。</li></ol><p class="note">同桌互相指出：Input → Registration → Context → SQL Server → Registrations 清單。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>23 / 24</span></div></section><section class="slide" id="slide-24" data-title="先把新增與查詢走通。"><p class="eyebrow">NEXT · 收束</p><h2>先把新增與查詢走通。</h2><div class="body"><p class="lead">今天新增的資料，網站關掉還在。<br>下次才擴充修改、刪除或更多資料關係。</p><div class="actions"><a class="action" href="materials/start-here.html">Visual Studio 2026 操作指南</a><a class="action secondary" href="materials/Week09-student.zip">學生包與參考檔</a><a class="action secondary" href="../week08/">回第八週 SQL 基礎</a></div><p class="small">參考：<a href="https://learn.microsoft.com/en-us/ef/core/providers/sql-server/">SQL Server provider</a> · <a href="https://learn.microsoft.com/en-us/ef/core/cli/dotnet">EF Core CLI</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0">Razor Pages + EF Core</a></p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>24 / 24</span></div></section></div></main><div class="progress" id="progress"></div><nav class="toolbar" aria-label="簡報操作"><div class="tools"><button class="toolbtn" id="prev">← 上一頁</button><button class="toolbtn" id="next">下一頁 →</button><button class="toolbtn" id="overviewBtn">目錄</button><span class="counter" id="counter"></span></div><div class="tools"><button class="toolbtn" id="readingBtn">閱讀模式</button><button class="toolbtn optional" id="fullscreenBtn">全螢幕</button><button class="toolbtn" id="printBtn">列印／PDF</button><button class="toolbtn optional" id="resetBtn">重設進度</button></div></nav><section class="overview" id="overview" hidden><div class="overview-head"><h2>第九週目錄</h2><button class="toolbtn" id="closeOverview">關閉</button></div><div class="overview-grid" id="overviewGrid"></div></section><script>
 'use strict';
 const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck'),key=document.body.dataset.key;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};

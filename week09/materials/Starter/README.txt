@@ -1,1 +1,1 @@
-第九週起始專案，基於第六週四欄位表單。用 Visual Studio 2026 Community（Insiders）開啟自己的 Week09Lab.csproj，工具列選 http，再按 F5 啟動；本階段尚未保存資料。依 ../start-here.html 順序套用 Checkpoints/01-Database、02-Save、03-Query 的檔案，目錄結構保持相同。每次複製前按偵錯工具列的停止鍵，複製後先「建置 → 重建方案」，再按 F5；保留自己的 Migrations 與資料庫。不要直接改第六週原專案或覆蓋其他 namespace。
+第九週起始專案，基於第六週四欄位表單。用 Visual Studio 2026 Community（Insiders）開啟自己的 Week09Lab.csproj，工具列選 http，再按 F5 啟動；本階段尚未保存資料。依 ../start-here.html 在自己的工作副本新增和編輯程式。Checkpoints 提供各階段的參考內容。編輯前按偵錯工具列的停止鍵，完成每段後先「建置 → 重建方案」，再照指南驗證。保留自己的 Migrations 與資料庫。不要直接改第六週原專案或覆蓋其他 namespace。
