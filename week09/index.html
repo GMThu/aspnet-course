@@ -586,7 +586,22 @@
 </div><table class="test-table"><tr><th>檔案</th><th>在工作專案怎麼做</th></tr><tr><td>Week09Lab.csproj</td><td>新增 EF Core 套件設定</td></tr>
 <tr><td>Models/Registration.cs</td><td>新增檔案，貼入 Entity</td></tr>
 <tr><td>Data/CampusActivityContext.cs</td><td>新增檔案，貼入 Context</td></tr>
-<tr><td>Program.cs／appsettings.json</td><td>在原檔加入註冊與連線設定</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note"><strong>小安報名</strong>　小安送出表單後，網站先檢查 <code>RegistrationInput</code> 收到的資料。Email 填成 <code>abc</code> 時會顯示錯誤。驗證通過才把四個欄位轉成一筆 <code>Registration</code> 並寫入，SQL Server 自動給這筆報名一個編號。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body"><pre class="code" id="s-entity">public int Id { get; set; }
+<tr><td>Program.cs／appsettings.json</td><td>在原檔加入註冊與連線設定</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note"><strong>小安報名</strong>　小安送出表單後，網站先檢查 <code>RegistrationInput</code> 收到的資料。Email 填成 <code>abc</code> 時會顯示錯誤。驗證通過才把四個欄位轉成一筆 <code>Registration</code> 並寫入，SQL Server 自動給這筆報名一個編號。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide screenshot-slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body shot-layout">
+  <div>
+    <p><strong>Starter 一開始沒有 <code>Models</code> 資料夾。</strong></p>
+    <ol>
+      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「新增 → 新增資料夾」，命名為 <code>Models</code>。確認它和 <code>Pages</code> 在同一層。</li>
+      <li>右鍵點 <code>Models</code>，選「新增 → 類別」，命名為 <code>Registration.cs</code>。將樣板換成<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>。</li>
+    </ol>
+    <figure class="system-shot">
+      <a href="materials/images/vs2026-add-models-folder.png" target="_blank" rel="noopener">
+        <img src="materials/images/vs2026-add-models-folder.png" width="1256" height="349" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Models 和 Pages 同層，Registration.cs 放在 Models 底下。">
+      </a>
+      <figcaption>Visual Studio 方案總管操作示意。<a href="https://learn.microsoft.com/zh-tw/visualstudio/ide/use-solution-explorer?view=visualstudio">Microsoft Learn · 方案總管</a></figcaption>
+    </figure>
+  </div>
+  <div>
+    <pre class="code" id="s-entity">public int Id { get; set; }
 [Required, StringLength(20)]
 public string DisplayName { get; set; } = string.Empty;
 [Required, StringLength(254)]
@@ -594,7 +609,10 @@ public string Email { get; set; } = string.Empty;
 [Required, StringLength(20)]
 public string Session { get; set; } = string.Empty;
 [StringLength(100)]
-public string? Note { get; set; }</pre><p class="small">在 <code>Week09Lab/Models/Registration.cs</code> 的 <code>Registration</code> 類別讀這些屬性。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>。Note 選填，其餘文字欄位必填。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide screenshot-slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body shot-layout">
+public string? Note { get; set; }</pre>
+    <p>每個屬性對應報名表的一個欄位。<code>Note</code> 選填，其餘文字欄位必填。</p>
+  </div>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide screenshot-slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body shot-layout">
   <div>
     <p><strong>Starter 一開始沒有 <code>Data</code> 資料夾。</strong></p>
     <ol>
