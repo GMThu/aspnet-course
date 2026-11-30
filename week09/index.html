@@ -659,9 +659,23 @@ using Week09Lab.Data;</pre>
     </a>
     <figcaption>Visual Studio 編輯示意。兩個金框分別標出貼上位置。</figcaption>
   </figure>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>11 / 24</span></div></section><section class="slide" id="slide-12" data-title="先看 Server，再看 Database。"><p class="eyebrow">CONNECTION</p><h2>先看 Server，再看 Database。</h2><div class="body"><button class="action secondary sql-copy" data-copy="s-conn">複製程式碼</button><pre class="code" id="s-conn">  &quot;ConnectionStrings&quot;: {
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>11 / 24</span></div></section><section class="slide screenshot-slide" id="slide-12" data-title="先看 Server，再看 Database。"><p class="eyebrow">CONNECTION</p><h2>先看 Server，再看 Database。</h2><div class="body shot-layout">
+  <div>
+    <p class="small">打開 <code>Week09Lab/appsettings.json</code>。在第一個 <code>{</code> 的下一行、<code>"Logging"</code> 前貼上整段，保留區塊最後的逗號。</p>
+    <button class="action secondary sql-copy" data-copy="s-conn">複製 ConnectionStrings</button>
+    <pre class="code" id="s-conn">  &quot;ConnectionStrings&quot;: {
     &quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;
-  },</pre><ol><li>鍵名 CampusActivity 要與 GetConnectionString 一致。</li><li>JSON 的反斜線是兩個；SSMS 輸入名稱是一個。</li><li>使用 Windows 驗證；Database 一定是 CampusActivityLab09。</li></ol><p class="small">在 <code>Week09Lab/appsettings.json</code> 第一個 <code>{</code> 下一行、<code>Logging</code> 之前加入。使用 SSMS 連線成功的 Server，存檔後選「建置 → 重建方案」。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body shot-layout checkpoint-layout">
+  },</pre>
+    <p class="small">把 <code>Server=</code> 到第一個分號之間的名稱，改成 SSMS 連線成功的名稱。例：SSMS 的 <code>localhost\SQLEXPRESS</code> 在 JSON 要寫成 <code>localhost\\SQLEXPRESS</code>。</p>
+    <p class="small">連線鍵用 <code>CampusActivity</code>，資料庫用 <code>CampusActivityLab09</code>，並使用 Windows 驗證。存檔後選「建置 → 重建方案」。</p>
+  </div>
+  <figure class="system-shot">
+    <a href="materials/images/vs2026-appsettings-edit.png" target="_blank" rel="noopener">
+      <img src="materials/images/vs2026-appsettings-edit.png" width="1256" height="382" alt="Visual Studio 的 appsettings.json 編輯示意。金框標出第一個左大括號下方、Logging 之前貼入的 ConnectionStrings，藍綠框標出 Server 等號後、第一個分號前的 SQL Server 名稱。">
+    </a>
+    <figcaption>Visual Studio 編輯示意。金框是貼入範圍，藍綠框是要核對的伺服器名稱。</figcaption>
+  </figure>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body shot-layout checkpoint-layout">
   <figure class="checkpoint-folder">
     <figcaption>Windows 檔案總管 · Week09Lab 根目錄示意</figcaption>
     <ul>
