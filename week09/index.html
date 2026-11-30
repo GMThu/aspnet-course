@@ -267,9 +267,6 @@
   font-weight: 900;
 }
 
-.open-project-diagram .path-card:first-child {
-  border: 2px solid var(--path-accent);
-}
 
 .path-diagram .path-detail {
   margin: 7px 0 0;
@@ -302,14 +299,79 @@
   .path-diagram { margin: 10px 0; }
   .path-card { padding: 5px 9px; }
 }
-</style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 23</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 23</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 23</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 23</span></div></section><section class="slide" id="slide-5" data-title="從熟悉的表單開始。"><p class="eyebrow">START · 10–25 MIN</p><h2>從熟悉的表單開始。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><figure class="path-diagram open-project-diagram">
-  <figcaption>Visual Studio 2026 開啟專案示意 · <a href="https://learn.microsoft.com/en-us/visualstudio/get-started/media/visualstudio/open-local-project-from-cloned-repo.png?view=visualstudio" target="_blank" rel="noopener">查看官方開始畫面（已框出選項）</a></figcaption>
-  <div class="path-flow">
-    <div class="path-card"><span>開始畫面選這一項</span><strong>開啟專案或方案</strong><small lang="en">Open a project or solution</small></div>
-    <span class="path-arrow" aria-hidden="true">→</span>
-    <div class="path-card"><span>檔案選擇視窗選這個</span><code>Week09Lab/<strong>Week09Lab.csproj</strong></code></div>
+
+.vs-open-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.vs-open-layout > div > p {
+  margin: 10px 0 0;
+}
+
+.vs-open-steps {
+  display: grid;
+  gap: 4px;
+}
+
+.vs-open-steps .path-arrow {
+  justify-self: center;
+  transform: none;
+}
+
+.vs-open-choice {
+  border: 2px solid var(--path-accent);
+}
+
+.vs-start-window img {
+  max-height: 425px;
+}
+
+.vs-start-window figcaption {
+  text-align: center;
+}
+
+.vs-open-layout .vs-toolbar-shots {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+@media screen and (max-height: 760px) and (min-width: 800px) {
+  #slide-5 .body > p:first-child { margin-bottom: 12px; }
+  #slide-5 .body > .note { padding: 8px 12px; font-size: 18px; }
+  .vs-open-layout { margin-bottom: 8px; }
+  .vs-open-layout > div > p { font-size: 20px; line-height: 1.35; }
+  .vs-start-window img { max-height: 320px; }
+  .vs-open-layout .vs-toolbar-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media screen and (max-width: 720px) {
+  .vs-open-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+}
+</style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 23</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 23</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 23</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 23</span></div></section><section class="slide" id="slide-5" data-title="從熟悉的表單開始。"><p class="eyebrow">START · 10–25 MIN</p><h2>從熟悉的表單開始。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><div class="vs-open-layout">
+<figure class="system-shot vs-start-window">
+  <a href="materials/images/vs2026-open-project.png" target="_blank" rel="noopener">
+    <img src="materials/images/vs2026-open-project.png" width="880" height="566" alt="Visual Studio 2026 開始畫面，右側的 Open a project or solution 以紅框標出">
+  </a>
+  <figcaption>Microsoft Learn · <a href="https://github.com/MicrosoftDocs/visualstudio-docs/blob/main/docs/get-started/media/visualstudio/open-local-project-from-cloned-repo.png">原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+</figure>
+<div><div class="vs-open-steps">
+  <div class="path-card vs-open-choice">
+    <span>在開始畫面按紅框選項</span>
+    <strong>開啟專案或方案</strong>
+    <small lang="en">Open a project or solution</small>
   </div>
-</figure><p>工具列選 <code>http</code>，按綠色三角形（F5）。先送空表單，再送合法假資料確認出現摘要。</p><div class="vs-toolbar-shots"><figure class="system-shot"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="system-shot"><a href="materials/images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div><p class="note">若瀏覽器沒自動開啟，先試 <code>http://localhost:5090/</code>。網站仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
+  <span class="path-arrow" aria-hidden="true">↓</span>
+  <div class="path-card">
+    <span>接著選這個檔案</span>
+    <code>Week09Lab/<strong>Week09Lab.csproj</strong></code>
+  </div>
+</div><p>工具列選 <code>http</code>，按綠色三角形（F5）。先送空表單，再送合法假資料確認出現摘要。</p><div class="vs-toolbar-shots"><figure class="system-shot"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="system-shot"><a href="materials/images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div></div>
+</div><p class="note">若瀏覽器沒自動開啟，先試 <code>http://localhost:5090/</code>。網站仍打不開時，<a href="materials/start-here.html#troubleshoot">看備援與排錯</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>05 / 23</span></div></section><section class="slide" id="slide-6" data-title="每個檔案只負責一件事。"><p class="eyebrow">MAP · 先找檔案</p><h2>每個檔案只負責一件事。</h2><div class="body shot-layout vs-project-layout"><figure class="path-diagram database-transfer">
   <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
   <div class="path-flow">
     <div class="path-card"><span>來源：學生包內的資料夾內容</span><code>Checkpoints/01-Database/</code></div>
