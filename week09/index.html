@@ -492,6 +492,32 @@
   .checkpoint-ssms img { max-height: 198px; }
   .checkpoint-layout p, .checkpoint-layout li { font-size: 18px; }
 }
+
+.registration-edit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.registration-edit-controls button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.registration-edit-views > div > p { margin-bottom: 10px; }
+.registration-edit-views img { max-height: 455px; }
+.registration-edit-finish { margin-top: 8px; }
+@media screen and (max-height: 760px) and (min-width: 800px) {
+  .registration-edit-views img { max-height: 325px; }
+}
+@media print {
+  .registration-edit-controls { display: none; }
+  .registration-edit-views {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .registration-edit-views > div[hidden] { display: block !important; }
+}
 </style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 24</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 24</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 24</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 24</span></div></section><section class="slide" id="slide-5" data-title="開啟專案，啟動網站。"><p class="eyebrow">START · 10–25 MIN</p><h2>開啟專案，啟動網站。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><div class="vs-open-layout">
 <figure class="system-shot vs-start-window">
   <a href="materials/images/vs2026-open-project.png" target="_blank" rel="noopener">
@@ -626,15 +652,32 @@ ORDER BY Id DESC;</pre>
       <li>最後一個結果仍應顯示五個欄名，即使目前沒有資料列。</li>
     </ul>
   </div>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide screenshot-slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body">
-  <p class="small">在 <code>Week09Lab/Pages/Index.cshtml.cs</code> 從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，停在 <code>public class RegistrationInput</code> 前。</p>
-  <figure class="system-shot">
-    <a href="materials/images/vs2026-index-post-edit.png" target="_blank" rel="noopener">
-      <img src="materials/images/vs2026-index-post-edit.png" width="1256" height="520" alt="Visual Studio 編輯示意。左側金框從 public bool Submitted 開始，包含 OnGet 和整個 OnPost，止於方法最後的右大括號。右側金框顯示貼入後的 TempData、OnGet 和 OnPostAsync。框外的 Input 和 RegistrationInput 保留。">
-    </a>
-    <figcaption>Visual Studio 編輯示意，行號以原始 Starter 為例。<a href="materials/start-here.html#manual-save-handlers">複製金框內的完整程式碼</a>。</figcaption>
-  </figure>
-  <p class="small">別漏掉 <a href="materials/start-here.html#step-7">using 和 Context 的位置</a>，接著<a href="materials/start-here.html#save-view">修改 Index.cshtml 的提示區</a>。兩檔存檔後，重建方案並按 F5。</p>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>14 / 24</span></div></section><section class="slide screenshot-slide" id="slide-15" data-title="先驗證，再建立要保存的一筆。"><p class="eyebrow">POST · 65–85 MIN</p><h2>先驗證，再建立要保存的一筆。</h2><div class="body registration-edit">
+  <div class="registration-edit-controls" role="group" aria-label="第 15 張的兩個編輯畫面">
+    <button type="button" class="toolbtn" aria-controls="registration-post-edit" aria-pressed="true">① Index.cshtml.cs</button>
+    <button type="button" class="toolbtn" aria-controls="registration-view-edit" aria-pressed="false">② Index.cshtml</button>
+  </div>
+  <div class="registration-edit-views">
+    <div id="registration-post-edit">
+      <p class="small"><strong>① Index.cshtml.cs</strong> 從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，保留 <code>RegistrationInput</code>。</p>
+      <figure class="system-shot">
+        <a href="materials/images/vs2026-index-post-edit.png" target="_blank" rel="noopener">
+          <img src="materials/images/vs2026-index-post-edit.png" width="1256" height="520" alt="Visual Studio 編輯示意。左側金框從 public bool Submitted 開始，包含 OnGet 和整個 OnPost，止於方法最後的右大括號。右側金框顯示貼入後的 TempData、OnGet 和 OnPostAsync。">
+        </a>
+        <figcaption><a href="materials/start-here.html#step-7">using 和 Context 的位置</a> · <a href="materials/start-here.html#manual-save-handlers">複製保存程式碼</a></figcaption>
+      </figure>
+    </div>
+    <div id="registration-view-edit">
+      <p class="small"><strong>② Index.cshtml</strong> 換掉 <code>&lt;header&gt;</code> 到注意事項的結尾，以及整段 <code>&lt;aside&gt;…&lt;/aside&gt;</code>。保留中間的表單。</p>
+      <figure class="system-shot">
+        <a href="materials/images/vs2026-index-view-edit.png" target="_blank" rel="noopener">
+          <img src="materials/images/vs2026-index-view-edit.png" width="1256" height="509" alt="Visual Studio 編輯示意。兩個金框標出要替換的區段，第一段從 header 到 notice 的結尾，第二段從 aside 到其結尾。藍綠色框標出要保留的 content-grid 開頭與表單，最後一個外層 div 的結尾也保留。">
+        </a>
+        <figcaption><a href="materials/start-here.html#save-view">複製表單上方的保存提示</a> · <a href="materials/start-here.html#manual-save-aside">複製右側提示</a></figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="small registration-edit-finish">Visual Studio 編輯示意。兩檔存檔後，重建方案並按 F5。</p>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>15 / 24</span></div></section><section class="slide screenshot-slide" id="slide-16" data-title="Add 安排新增，SaveChanges 才寫入。"><p class="eyebrow">SAVE</p><h2>Add 安排新增，SaveChanges 才寫入。</h2>
 <div class="body shot-layout">
   <div>
@@ -741,5 +784,16 @@ addEventListener('resize',fit);addEventListener('keydown',e=>{if(document.queryS
 let checks=read(key+'-checks',{});document.querySelectorAll('[data-check]').forEach(i=>{i.checked=!!checks[i.dataset.check];i.onchange=()=>{checks[i.dataset.check]=i.checked;save(key+'-checks',checks)}});
 document.getElementById('resetBtn').onclick=()=>{checks={};save(key+'-checks',checks);document.querySelectorAll('[data-check]').forEach(i=>i.checked=false);show(0,true)};
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='已複製'}catch{b.textContent='請選取下方內容手動複製'}});show(current);
+
+const registrationEditButtons = document.querySelectorAll('.registration-edit-controls button');
+function showRegistrationEdit(selected) {
+  registrationEditButtons.forEach(button => {
+    const visible = button === selected;
+    button.setAttribute('aria-pressed', visible);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !visible;
+  });
+}
+registrationEditButtons.forEach(button => button.onclick = () => showRegistrationEdit(button));
+showRegistrationEdit(registrationEditButtons[0]);
 let printDetails=[];addEventListener('beforeprint',()=>{printDetails=[...document.querySelectorAll('details')].map(d=>[d,d.open]);printDetails.forEach(([d])=>d.open=true)});addEventListener('afterprint',()=>printDetails.forEach(([d,open])=>d.open=open));
 </script></body></html>
