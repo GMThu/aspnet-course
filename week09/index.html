@@ -136,7 +136,7 @@
   text-align: center;
 }
 
-.ssms-result .verify-id {
+.verify-ssms .verify-id {
   display: inline-block;
   padding: 0 4px;
   border: 3px solid var(--verify-id-frame);
@@ -179,7 +179,7 @@
     padding: 5px 3px;
   }
 
-  .ssms-result .verify-id {
+  .verify-ssms .verify-id {
     padding: 0 2px;
     border-width: 2px;
   }
@@ -299,7 +299,7 @@ return RedirectToPage();</pre><ol><li>合法假資料只送出一次；SSMS 總�
 GO
 SELECT Id, DisplayName, Email, Session, Note
 FROM dbo.Registrations
-WHERE Id = 2;</pre>
+<span class="verify-id">WHERE Id = 2</span>;</pre>
     <p class="small">把 <code>WHERE Id = 2</code> 裡的 <code>2</code> 換成你在網站看到的報名編號，再核對五欄。</p>
   </div>
   <table class="test-table"><tr><th>測試</th><th>預期</th></tr><tr><td>空姓名／Email／場次</td><td>錯誤、不新增、原清單仍在</td></tr><tr><td>Email = abc</td><td>格式錯誤、不新增</td></tr><tr><td>合法假資料</td><td>SSMS 總筆數 +1，五欄一致</td></tr><tr><td>成功後重新整理</td><td>總筆數不變</td></tr><tr><td>網站停止再啟動</td><td>同一個 Id 仍存在</td></tr></table>
