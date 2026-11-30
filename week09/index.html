@@ -41,15 +41,35 @@
 
  .slide .code{font-size:19px;line-height:1.42;margin:10px 0}.slide .body>ol{margin-top:8px}.slide a{color:var(--cyan)}.slide a.action{color:var(--ink)}.slide a.action:not(.secondary){color:#142214}.slide .test-table td,.slide .test-table th{padding:9px 14px;font-size:19px}@media screen and (max-height:760px) and (min-width:800px){.slide .code{font-size:17px;line-height:1.32;padding:12px 16px}.slide .test-table td,.slide .test-table th{padding:6px 10px;font-size:17px}.slide .note{font-size:18px}}@media print{.slide .code{font-size:17px;line-height:1.35}.slide .test-table td,.slide .test-table th{padding:7px 11px;font-size:17px}}
 
-.verify-layout {
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+.verify-layout,
+.reading .verify-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "website ssms"
+    "checks ssms";
+  row-gap: 16px;
+}
+
+.verify-website {
+  grid-area: website;
+}
+
+.verify-website figcaption {
+  margin: 0 0 8px;
+}
+
+.verify-website img {
+  margin: 0;
+  max-height: 270px;
 }
 
 .verify-layout .test-table {
+  grid-area: checks;
   margin: 0;
 }
 
 .verify-ssms {
+  grid-area: ssms;
   min-width: 0;
   padding: 16px 20px;
   border: 1px solid var(--line);
@@ -57,12 +77,8 @@
   background: var(--panel);
 }
 
-.verify-ssms .site-id {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #173a27;
+.verify-query {
+  margin-top: 12px;
 }
 
 .verify-ssms .ssms-result {
@@ -99,14 +115,17 @@
   margin: 10px 0 0;
 }
 
-.reading .verify-layout {
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+@media screen and (max-height: 760px) and (min-width: 800px) {
+  .verify-website img {
+    max-height: 208px;
+  }
 }
 
 @media screen and (max-width: 720px) {
   .verify-layout,
   .reading .verify-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "website" "ssms" "checks";
   }
 
   .verify-ssms {
@@ -212,15 +231,14 @@ return RedirectToPage();</pre><ol><li>合法假資料只送出一次；SSMS 總�
     </a>
     <figcaption>Email 輸入 abc 後，表單顯示錯誤，右側仍保留原本的兩筆報名。 <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
   </figure>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>20 / 24</span></div></section><section class="slide screenshot-slide" id="slide-21" data-title="用結果驗收，不只看成功文字。"><p class="eyebrow">VERIFY · 105–120 MIN</p><h2>用結果驗收，不只看成功文字。</h2><div class="body shot-layout verify-layout"><table class="test-table"><tr><th>測試</th><th>預期</th></tr><tr><td>空姓名／Email／場次</td><td>錯誤、不新增、原清單仍在</td></tr><tr><td>Email = abc</td><td>格式錯誤、不新增</td></tr><tr><td>合法假資料</td><td>SSMS 總筆數 +1，五欄一致</td></tr><tr><td>成功後重新整理</td><td>總筆數不變</td></tr><tr><td>網站停止再啟動</td><td>同一個 Id 仍存在</td></tr></table>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>20 / 24</span></div></section><section class="slide screenshot-slide" id="slide-21" data-title="用結果驗收，不只看成功文字。"><p class="eyebrow">VERIFY · 105–120 MIN</p><h2>用結果驗收，不只看成功文字。</h2><div class="body shot-layout verify-layout">
+  <figure class="system-shot verify-website">
+    <figcaption>網站顯示「已保存報名，編號 <strong class="accent">2</strong>」</figcaption>
+    <a href="materials/images/registration-saved.png" target="_blank" rel="noopener">
+      <img src="materials/images/registration-saved.png" width="832" height="366" alt="網站顯示已保存報名，編號 2；清單最上方是同一筆小安的報名。">
+    </a>
+  </figure>
   <div class="verify-ssms">
-    <a class="site-id" href="?slide=16">網站顯示：已保存報名，編號 2</a>
-    <div><button class="action secondary sql-copy" data-copy="s-find">複製查詢 SQL</button></div>
-    <pre class="code" id="s-find">USE CampusActivityLab09;
-GO
-SELECT Id, DisplayName, Email, Session, Note
-FROM dbo.Registrations
-WHERE Id = 2;</pre>
     <table class="ssms-result">
       <caption>SSMS 查詢結果示意（1 筆）</caption>
       <colgroup>
@@ -237,8 +255,15 @@ WHERE Id = 2;</pre>
         <tr><td>2</td><td>小安</td><td>xiaoan@example.com</td><td>週三晚上</td><td>帶手機</td></tr>
       </tbody>
     </table>
+    <div class="verify-query"><button class="action secondary sql-copy" data-copy="s-find">複製查詢 SQL</button></div>
+    <pre class="code" id="s-find">USE CampusActivityLab09;
+GO
+SELECT Id, DisplayName, Email, Session, Note
+FROM dbo.Registrations
+WHERE Id = 2;</pre>
     <p class="small">把 <code>WHERE Id = 2</code> 裡的 <code>2</code> 換成你在網站看到的報名編號，再核對五欄。</p>
   </div>
+  <table class="test-table"><tr><th>測試</th><th>預期</th></tr><tr><td>空姓名／Email／場次</td><td>錯誤、不新增、原清單仍在</td></tr><tr><td>Email = abc</td><td>格式錯誤、不新增</td></tr><tr><td>合法假資料</td><td>SSMS 總筆數 +1，五欄一致</td></tr><tr><td>成功後重新整理</td><td>總筆數不變</td></tr><tr><td>網站停止再啟動</td><td>同一個 Id 仍存在</td></tr></table>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>21 / 24</span></div></section><section class="slide" id="slide-22" data-title="先確認在哪一層卡住。"><p class="eyebrow">DEBUG</p><h2>先確認在哪一層卡住。</h2><div class="body"><div class="grid"><article class="card"><h3>編譯／工具</h3><p>專案目錄、namespace、套件、dotnet tool restore。先讓 build 成功。</p></article><article class="card"><h3>資料庫／查詢</h3><p>服務與帳號、連線字串、Lab09、database update、Messages 第一個錯誤。</p></article></div><p class="note">落後時保留原專案與 Migrations，套用後續 Checkpoints。Complete 僅供全新 Lab09 或同一套 Migration 歷史；不刪表解錯。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>22 / 24</span></div></section><section class="slide" id="slide-23" data-title="換一位假同學，留下可核對的證據。"><p class="eyebrow">PRACTICE · 留給學生完成</p><h2>換一位假同學，留下可核對的證據。</h2><div class="body"><ol><li>先用 SSMS 記錄總筆數。</li><li>新增練習同學／practice@example.com／週六下午。</li><li>網站清單與 SSMS 比對 Id、姓名、Email、場次、備註。</li><li>停止並重啟網站，查到同一筆 Id；填 acceptance.txt。</li></ol><p class="note">同桌互相指出：Input → Registration → Context → SQL Server → Registrations 清單。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>23 / 24</span></div></section><section class="slide" id="slide-24" data-title="先把新增與查詢走通。"><p class="eyebrow">NEXT · 收束</p><h2>先把新增與查詢走通。</h2><div class="body"><p class="lead">今天新增的資料，網站關掉還在。<br>下次才擴充修改、刪除或更多資料關係。</p><div class="actions"><a class="action" href="materials/start-here.html">操作指南與排錯</a><a class="action secondary" href="materials/Week09-student.zip">學生包／完成版</a><a class="action secondary" href="../week08/">回第八週 SQL 基礎</a></div><p class="small">參考：<a href="https://learn.microsoft.com/en-us/ef/core/providers/sql-server/">SQL Server provider</a> · <a href="https://learn.microsoft.com/en-us/ef/core/cli/dotnet">EF Core CLI</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0">Razor Pages + EF Core</a></p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>24 / 24</span></div></section></div></main><div class="progress" id="progress"></div><nav class="toolbar" aria-label="簡報操作"><div class="tools"><button class="toolbtn" id="prev">← 上一頁</button><button class="toolbtn" id="next">下一頁 →</button><button class="toolbtn" id="overviewBtn">目錄</button><span class="counter" id="counter"></span></div><div class="tools"><button class="toolbtn" id="readingBtn">閱讀模式</button><button class="toolbtn optional" id="fullscreenBtn">全螢幕</button><button class="toolbtn" id="printBtn">列印／PDF</button><button class="toolbtn optional" id="resetBtn">重設進度</button></div></nav><section class="overview" id="overview" hidden><div class="overview-head"><h2>第九週目錄</h2><button class="toolbtn" id="closeOverview">關閉</button></div><div class="overview-grid" id="overviewGrid"></div></section><script>
 'use strict';
 const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck'),key=document.body.dataset.key;
