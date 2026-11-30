@@ -1,7 +1,7 @@
 第九週｜EF Core 接上第六週表單（120 分鐘）
-先開 start-here.html 或 Week09-EFCore-Student-Guide.pdf。課程使用 VS Code Insiders 和 Microsoft C# 擴充套件。
-Starter：起始表單，複製到自己的 Week09Lab 後才修改，需保留 .vscode。用 VS Code Insiders 開啟整個資料夾，按 F5 啟動。
-Checkpoints：01-Database → 02-Save → 03-Query，逐段將內容複製至工作專案根目錄，保留資料夾層級；每次先按偵錯工具列的停止鍵；複製後按 F5，啟動設定會先重新建置。第一段要用「終端機 → 執行工作」中的 Migration 工作建庫、建表。
+先開 start-here.html 或 Week09-EFCore-Student-Guide.pdf。課程使用 Visual Studio 2026 Community（Insiders），需安裝 ASP.NET 和網頁程式開發工作負載。
+Starter：起始表單，複製到自己的 Week09Lab 後才修改，用 Visual Studio 開啟 Week09Lab.csproj，工具列選 http，按 F5 啟動。
+Checkpoints：01-Database → 02-Save → 03-Query，逐段將內容複製至工作專案根目錄，保留資料夾層級；每次先按紅色停止鍵；複製後在 Visual Studio 選「建置 → 重建方案」，再按 F5。第一段的新專案在檔案總管雙擊 Create-Migration.cmd，再雙擊 Apply-Migration.cmd。
 Complete：獨立完成版，固定 Migration；僅供全新 Lab09 或已由同一份 Complete 建立的資料庫。途中落後要保留原工作專案與 Migrations，套用後續 Checkpoints，勿直接換 Complete。
 verify-in-ssms.sql：只讀驗收。find-by-id.sql：以自己記下的 Id 查詢。acceptance.txt：學生紀錄。
 固定 .NET 10／EF Core 10.0.15／dotnet-ef 10.0.15。首次套件還原需網路。
