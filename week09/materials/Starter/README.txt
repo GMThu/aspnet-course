@@ -1,1 +1,1 @@
-第九週起始專案，基於第六週四欄位表單。先 dotnet run --launch-profile http；本階段尚未保存資料。依 ../start-here.html 順序套用 Checkpoints/01-Database、02-Save、03-Query 的檔案，目錄結構保持相同。每次複製前停止網站，複製後 dotnet clean 再執行；保留自己的 Migrations 與資料庫。不要直接改第六週原專案或覆蓋其他 namespace。
+第九週起始專案，基於第六週四欄位表單。用 VS Code Insiders 開啟自己的 Week09Lab 資料夾，保留 .vscode，按 F5 啟動；本階段尚未保存資料。依 ../start-here.html 順序套用 Checkpoints/01-Database、02-Save、03-Query 的檔案，目錄結構保持相同。每次複製前按偵錯工具列的停止鍵，複製後按 F5 重新建置並啟動；保留自己的 Migrations 與資料庫。不要直接改第六週原專案或覆蓋其他 namespace。
