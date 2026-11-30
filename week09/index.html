@@ -486,35 +486,12 @@
   }
   .registration-edit-views > div[hidden] { display: block !important; }
 }
+
+.vs-file-picker img{max-height:237px}.ssms-result-shot{margin:10px 0 0}.ssms-result-shot img{max-height:90px}.ssms-result-shot figcaption{margin-top:5px}
 </style></head><body data-key="thu-week09-20261117"><main class="viewport"><div class="deck" id="deck"><section class="slide" id="slide-1" data-title="把第六週的表單，真正存進資料庫。"><p class="eyebrow">WEEK 09 · 120 MIN</p><h2>把第六週的表單，<br>真正存進資料庫。</h2><div class="body"><p class="lead">先保存一筆，再把它查回來。<br>今天只做新增與查詢。</p><div class="actions"><a class="action" href="materials/Week09-student.zip">學生包</a><a class="action secondary" href="ASP.NET-Week09.pdf">簡報 PDF</a><a class="action secondary" href="materials/start-here.html">逐步指南</a><a class="action secondary" href="materials/Week09-EFCore-Student-Guide.pdf">指南 PDF</a></div></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>01 / 24</span></div></section><section class="slide" id="slide-2" data-title="驗證、資料表、網站，今天接起來。"><p class="eyebrow">BRIDGE · 06 → 08 → 09</p><h2>驗證、資料表、網站，今天接起來。</h2><div class="body"><div class="grid"><article class="card"><h3>第六週：表單</h3><p>Model Binding 取得輸入；ModelState 擋錯誤。成功摘要只是一個回應。</p></article><article class="card"><h3>第八週：SQL Server</h3><p>在 SSMS 用 INSERT／SELECT 操作資料，理解列、欄、主鍵。</p></article></div><p class="note">第九週：讓 C# 透過 EF Core 新增與查詢。SQL Server 仍是保存資料的地方。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>02 / 24</span></div></section><section class="slide" id="slide-3" data-title="本週用 Lab09，不改 Lab08。"><p class="eyebrow">BOUNDARY · 新的練習區</p><h2>本週用 Lab09，不改 Lab08。</h2><div class="body"><div class="grid"><article class="card"><h3>CampusActivityLab08</h3><p>第八週手動建表，三欄與上午場示例。保留供回顧。</p></article><article class="card"><h3>CampusActivityLab09</h3><p>Migration 建表，五欄：Id、DisplayName、Email、Session、Note。</p></article></div><p class="note">沿用第六週場次：週三晚上／週六下午。今天不做修改、刪除、登入、關聯表或部署。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>03 / 24</span></div></section><section class="slide" id="slide-4" data-title="先確認環境，別急著改程式。"><p class="eyebrow">PREPARE · 課前完成</p><h2>先確認環境，別急著改程式。</h2><div class="body"><ol><li>Windows 裝好 Visual Studio 2026 Community（Insiders）、ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK。</li><li>先確認 SSMS 可用 Windows 驗證連到 localhost\SQLEXPRESS。</li><li>學生包內有 Starter、三段 Checkpoints 和 Complete；工作時只跑自己的 Week09Lab。</li></ol><p class="note">第一次開啟需要網路還原套件。<a href="https://visualstudio.microsoft.com/insiders/">Microsoft 官方 Insiders 下載</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>04 / 24</span></div></section><section class="slide" id="slide-5" data-title="開啟專案，啟動網站。"><p class="eyebrow">START · 10–25 MIN</p><h2>開啟專案，啟動網站。</h2><div class="body"><p><a href="materials/Week09-student.zip">下載並解壓學生包</a>。把 Starter 複製成自己的 Week09Lab 資料夾。</p><div class="vs-open-layout">
-<figure class="system-shot vs-start-window">
-  <a href="materials/images/vs2026-open-project.png" target="_blank" rel="noopener">
-    <img src="materials/images/vs2026-open-project.png" width="880" height="566" alt="Visual Studio 2026 開始畫面，右側的 Open a project or solution 以紅框標出">
-  </a>
-  <figcaption>Microsoft Learn · <a href="https://github.com/MicrosoftDocs/visualstudio-docs/blob/main/docs/get-started/media/visualstudio/open-local-project-from-cloned-repo.png">原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
-</figure>
-<div><figure class="vs-file-picker">
-  <figcaption>選取專案檔，再按「開啟」（操作示意）</figcaption>
-  <div class="vs-file-dialog">
-    <div class="vs-file-heading">
-      <strong>開啟專案或方案</strong>
-      <span>所在資料夾：<code>Week09Lab</code></span>
-    </div>
-    <div class="vs-file-row">
-      <code>Week09Lab.csproj</code>
-      <span>已選取</span>
-    </div>
-    <div class="vs-file-actions"><strong class="vs-file-open">開啟</strong></div>
-  </div>
-</figure>
-<figure class="vs-launch-example">
-  <figcaption>開啟專案後的 Week09Lab 啟動工具列（操作示意）</figcaption>
-  <div class="vs-launch-bar">
-    <strong>Week09Lab</strong>
-    <span class="vs-launch-target"><code>http</code><span aria-hidden="true">▾</span></span>
-    <span class="vs-launch-target"><span class="vs-launch-triangle" aria-hidden="true"></span>啟動（F5）</span>
-  </div>
-</figure>
+<figure class="system-shot vs-start-window"><a href="materials/images/vs2026-open-project.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-open-project.png" width="284" height="210" alt="Visual Studio 2026 開始畫面右側的「開啟專案或解決方案」"></a><figcaption>Visual Studio 2026 開始畫面（實機節錄）</figcaption></figure>
+<div><figure class="system-shot vs-file-picker"><a href="materials/images/vs2026-project-picker.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-project-picker.png" width="628" height="474" alt="開啟對話框已選取 Week09Lab.csproj，右下角是開啟按鈕"></a><figcaption>在 Week09Lab 選取專案檔，再按「開啟」。</figcaption></figure>
+<figure class="system-shot vs-launch-example"><a href="materials/images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-start-debugging.png" width="272" height="36" alt="Week09Lab 工具列的綠色三角形與 http 啟動設定"></a><figcaption>Week09Lab 的 http 工具列</figcaption></figure>
 <p>先選 <code>http</code>，再按綠色三角形（F5）。按 Shift+F5 可停止偵錯。</p>
 </div>
 <figure class="system-shot starter-preview">
@@ -554,18 +531,18 @@
 </div><table class="test-table"><tr><th>檔案</th><th>在工作專案怎麼做</th></tr><tr><td>Week09Lab.csproj</td><td>新增 EF Core 套件設定</td></tr>
 <tr><td>Models/Registration.cs</td><td>新增檔案，貼入 Entity</td></tr>
 <tr><td>Data/CampusActivityContext.cs</td><td>新增檔案，貼入 Context</td></tr>
-<tr><td>Program.cs／appsettings.json</td><td>在原檔加入註冊與連線設定</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note"><strong>小安報名</strong>　小安送出表單後，網站先檢查 <code>RegistrationInput</code> 收到的資料。Email 填成 <code>abc</code> 時會顯示錯誤。驗證通過才把四個欄位轉成一筆 <code>Registration</code> 並寫入，SQL Server 自動給這筆報名一個編號。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide screenshot-slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body shot-layout">
+<tr><td>Program.cs／appsettings.json</td><td>在原檔加入註冊與連線設定</td></tr></table><figure class="system-shot vs-project-shot"><a href="materials/images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="materials/images/vs2026-solution-explorer.png" width="220" height="469" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>Week09Lab 的方案總管（實機節錄）</figcaption></figure></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>07 / 24</span></div></section><section class="slide" id="slide-8" data-title="表單輸入與資料庫紀錄，分開看。"><p class="eyebrow">MODEL · INPUT ≠ ENTITY</p><h2>表單輸入與資料庫紀錄，分開看。</h2><div class="body"><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>接收四個表單欄位，保留 Required、EmailAddress 等驗證。使用者不提交 Id。</p></article><article class="card"><h3>Registration</h3><p>對應資料庫的一列。Id 由 SQL Server 產生，其他欄位由合法 Input 複製。</p></article></div><p class="note"><strong>小安報名</strong>　小安送出表單後，網站先檢查 <code>RegistrationInput</code> 收到的資料。Email 填成 <code>abc</code> 時會顯示錯誤。驗證通過才把四個欄位轉成一筆 <code>Registration</code> 並寫入，SQL Server 自動給這筆報名一個編號。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>08 / 24</span></div></section><section class="slide screenshot-slide" id="slide-9" data-title="一個屬性，對應一個欄位。"><p class="eyebrow">ENTITY · 25–45 MIN</p><h2>一個屬性，對應一個欄位。</h2><div class="body shot-layout">
   <div>
     <p><strong>Starter 一開始沒有 <code>Models</code> 資料夾。</strong></p>
     <ol>
-      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「新增 → 新增資料夾」，命名為 <code>Models</code>。確認它和 <code>Pages</code> 在同一層。</li>
-      <li>右鍵點 <code>Models</code>，選「新增 → 類別」，命名為 <code>Registration.cs</code>。按 Ctrl+A 選取整份檔案，貼上<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>後存檔。</li>
+      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「加入 → 新增資料夾」，命名為 <code>Models</code>。確認它和 <code>Pages</code> 在同一層。</li>
+      <li>右鍵點 <code>Models</code>，選「加入 → 新增項目」，選「類別」，命名為 <code>Registration.cs</code>。按 Ctrl+A 選取整份檔案，貼上<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>後存檔。</li>
     </ol>
     <figure class="system-shot">
       <a href="materials/images/vs2026-add-models-folder.png" target="_blank" rel="noopener">
-        <img src="materials/images/vs2026-add-models-folder.png" width="1256" height="349" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Models 和 Pages 同層，Registration.cs 放在 Models 底下。">
+        <img src="materials/images/vs2026-add-models-folder.png" width="538" height="374" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Models 和 Pages 同層，Registration.cs 放在 Models 底下。">
       </a>
-      <figcaption>Visual Studio 方案總管操作示意。<a href="https://learn.microsoft.com/zh-tw/visualstudio/ide/use-solution-explorer?view=visualstudio">Microsoft Learn · 方案總管</a></figcaption>
+      <figcaption>Visual Studio 的「加入」選單與完成後的方案總管。</figcaption>
     </figure>
   </div>
   <div>
@@ -585,14 +562,14 @@ public string? Note { get; set; }</pre>
   <div>
     <p><strong>Starter 一開始沒有 <code>Data</code> 資料夾。</strong></p>
     <ol>
-      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「新增 → 新增資料夾」，命名為 <code>Data</code>。確認它和 <code>Pages</code> 在同一層。</li>
-      <li>右鍵點 <code>Data</code>，選「新增 → 類別」，命名為 <code>CampusActivityContext.cs</code>。按 Ctrl+A 選取整份檔案，貼上<a href="materials/start-here.html#manual-context">完整 Context 程式碼</a>後存檔。最後一行應是單獨的 <code>}</code>。</li>
+      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「加入 → 新增資料夾」，命名為 <code>Data</code>。確認它和 <code>Pages</code> 在同一層。</li>
+      <li>右鍵點 <code>Data</code>，選「加入 → 新增項目」，選「類別」，命名為 <code>CampusActivityContext.cs</code>。按 Ctrl+A 選取整份檔案，貼上<a href="materials/start-here.html#manual-context">完整 Context 程式碼</a>後存檔。最後一行應是單獨的 <code>}</code>。</li>
     </ol>
     <figure class="system-shot">
       <a href="materials/images/vs2026-add-context-folder.png" target="_blank" rel="noopener">
-        <img src="materials/images/vs2026-add-context-folder.png" width="1256" height="349" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Data 和 Pages 同層，CampusActivityContext.cs 放在 Data 底下。">
+        <img src="materials/images/vs2026-add-context-folder.png" width="538" height="374" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Data 和 Pages 同層，CampusActivityContext.cs 放在 Data 底下。">
       </a>
-      <figcaption>Visual Studio 方案總管操作示意。<a href="https://learn.microsoft.com/zh-tw/visualstudio/ide/use-solution-explorer?view=visualstudio">Microsoft Learn · 方案總管</a></figcaption>
+      <figcaption>Visual Studio 的「加入」選單與完成後的方案總管。</figcaption>
     </figure>
   </div>
   <div>
@@ -623,9 +600,9 @@ using Week09Lab.Data;</pre>
   </div>
   <figure class="system-shot">
     <a href="materials/images/vs2026-program-dbcontext-edit.png" target="_blank" rel="noopener">
-      <img src="materials/images/vs2026-program-dbcontext-edit.png" width="1256" height="533" alt="Visual Studio 的 Program.cs 編輯示意。第一個金框是檔案最上方的兩行 using。第二個金框是 AddRazorPages 後、builder.Build 前的 AddDbContext。">
+      <img src="materials/images/vs2026-program-dbcontext-edit.png" width="878" height="310" alt="Visual Studio 的 Program.cs 編輯示意。第一個金框是檔案最上方的兩行 using。第二個金框是 AddRazorPages 後、builder.Build 前的 AddDbContext。">
     </a>
-    <figcaption>Visual Studio 編輯示意。兩個金框分別標出貼上位置。</figcaption>
+    <figcaption>實機畫面。金框標出 using 與 AddDbContext 的位置。</figcaption>
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>11 / 24</span></div></section><section class="slide screenshot-slide" id="slide-12" data-title="先看 Server，再看 Database。"><p class="eyebrow">CONNECTION</p><h2>先看 Server，再看 Database。</h2><div class="body shot-layout">
   <div>
@@ -639,17 +616,17 @@ using Week09Lab.Data;</pre>
   </div>
   <figure class="system-shot">
     <a href="materials/images/vs2026-appsettings-edit.png" target="_blank" rel="noopener">
-      <img src="materials/images/vs2026-appsettings-edit.png" width="1256" height="382" alt="Visual Studio 的 appsettings.json 編輯示意。金框標出第一個左大括號下方、Logging 之前貼入的 ConnectionStrings，藍綠框標出 Server 等號後、第一個分號前的 SQL Server 名稱。">
+      <img src="materials/images/vs2026-appsettings-edit.png" width="878" height="172" alt="Visual Studio 的 appsettings.json 編輯示意。金框標出第一個左大括號下方、Logging 之前貼入的 ConnectionStrings，藍綠框標出 Server 等號後、第一個分號前的 SQL Server 名稱。">
     </a>
-    <figcaption>Visual Studio 編輯示意。金框是貼入範圍，藍綠框是要核對的伺服器名稱。</figcaption>
+    <figcaption>實機使用 SQLEXPRESS01。請填自己的執行個體名稱，並與 SSMS 核對。<a href="materials/images/vs2026-rebuild-menu.png">重建方案的位置</a>。</figcaption>
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide screenshot-slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body">
   <p class="small">網站保持停止。在 Windows 檔案總管打開 <code>Week09Lab</code> 根目錄。</p>
   <figure class="system-shot">
     <a href="materials/images/windows-migration-files.png" target="_blank" rel="noopener">
-      <img src="materials/images/windows-migration-files.png" width="1256" height="420" alt="Windows 檔案總管操作示意。步驟一先雙擊左圖金框中的 Create-Migration.cmd。看到右圖藍綠框中的 Migrations 資料夾後，再雙擊右圖金框中的 Apply-Migration.cmd。兩個工具與 Week09Lab.csproj 在同一層。">
+      <img src="materials/images/windows-migration-files.png" width="1212" height="452" alt="實機的檔案總管隱藏副檔名。左圖標出 Create-Migration，右圖標出出現的 Migrations 資料夾和 Apply-Migration。">
     </a>
-    <figcaption>Windows 檔案總管操作示意。兩個工具與 <code>Week09Lab.csproj</code> 放在同一層。</figcaption>
+    <figcaption>實機畫面隱藏了 <code>.cmd</code>。可用「檢視 → 顯示 → 副檔名」確認。</figcaption>
   </figure>
   <ol>
     <li>先雙擊 <code>Create-Migration.cmd</code>。</li>
@@ -668,10 +645,7 @@ FROM dbo.Registrations
 ORDER BY Id DESC;</pre>
   </div>
   <div>
-    <figure class="system-shot checkpoint-ssms">
-      <a href="../week08/materials/images/new-query.png" target="_blank" rel="noopener"><img src="../week08/materials/images/new-query.png" width="634" height="457" alt="SSMS 的 New Query 選項，畫面中以紅框標示"></a>
-      <figcaption>SSMS「新增查詢」位置。<a href="https://learn.microsoft.com/en-us/ssms/quickstarts/ssms-connect-query-sql-server">Microsoft Learn</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption>
-    </figure>
+    <figure class="system-shot checkpoint-ssms"><a href="materials/images/ssms-checkpoint-empty.png" target="_blank" rel="noopener"><img src="materials/images/ssms-checkpoint-empty.png" width="362" height="220" alt="SSMS 的新增查詢按鈕，以及實機的 CurrentDatabase、TotalCount 0 和五個欄名"></a><figcaption>SSMS 21「新增查詢」與建表後首次執行的結果。另可<a href="materials/images/ssms-registration-columns.png">展開「資料行」看型別</a>。</figcaption></figure>
     <ul class="checkpoint-results">
       <li><code>CurrentDatabase</code> 是 <code>CampusActivityLab09</code>。</li>
       <li>記下 <code>TotalCount</code>。全新練習庫通常為 0。</li>
@@ -685,10 +659,10 @@ ORDER BY Id DESC;</pre>
   </div>
   <div class="registration-edit-views">
     <div id="registration-post-edit">
-      <p class="small"><strong>① Index.cshtml.cs</strong> 從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，保留 <code>RegistrationInput</code>。</p>
+      <p class="small"><strong>① Index.cshtml.cs</strong> 在方案總管展開 <code>Index.cshtml</code> 找到此檔。從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，保留 <code>RegistrationInput</code>。</p>
       <figure class="system-shot">
         <a href="materials/images/vs2026-index-post-edit.png" target="_blank" rel="noopener">
-          <img src="materials/images/vs2026-index-post-edit.png" width="1256" height="520" alt="Visual Studio 編輯示意。左側金框從 public bool Submitted 開始，包含 OnGet 和整個 OnPost，止於方法最後的右大括號。右側金框顯示貼入後的 TempData、OnGet 和 OnPostAsync。">
+          <img src="materials/images/vs2026-index-post-edit.png" width="1104" height="426" alt="Visual Studio 編輯器顯示 Index.cshtml.cs 的 using，右側方案總管顯示它內嵌在 Index.cshtml 下。">
         </a>
         <figcaption><a href="materials/start-here.html#step-7">using 和 Context 的位置</a> · <a href="materials/start-here.html#manual-save-handlers">複製保存程式碼</a></figcaption>
       </figure>
@@ -697,13 +671,13 @@ ORDER BY Id DESC;</pre>
       <p class="small"><strong>② Index.cshtml</strong> 換掉 <code>&lt;header&gt;</code> 到注意事項的結尾，以及整段 <code>&lt;aside&gt;…&lt;/aside&gt;</code>。保留中間的表單。</p>
       <figure class="system-shot">
         <a href="materials/images/vs2026-index-view-edit.png" target="_blank" rel="noopener">
-          <img src="materials/images/vs2026-index-view-edit.png" width="1256" height="509" alt="Visual Studio 編輯示意。兩個金框標出要替換的區段，第一段從 header 到 notice 的結尾，第二段從 aside 到其結尾。藍綠色框標出要保留的 content-grid 開頭與表單，最後一個外層 div 的結尾也保留。">
+          <img src="materials/images/vs2026-index-view-edit.png" width="1100" height="424" alt="Visual Studio 編輯器顯示 Index.cshtml 中已更新的 header、notice 與保存訊息起點。">
         </a>
         <figcaption><a href="materials/start-here.html#save-view">複製表單上方的保存提示</a> · <a href="materials/start-here.html#manual-save-aside">複製右側提示</a></figcaption>
       </figure>
     </div>
   </div>
-  <p class="small registration-edit-finish">Visual Studio 編輯示意。兩檔存檔後，重建方案並按 F5。</p>
+  <p class="small registration-edit-finish">兩檔存檔後，重建方案並按 F5。</p>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>15 / 24</span></div></section><section class="slide screenshot-slide" id="slide-16" data-title="Add 安排新增，SaveChanges 才寫入。"><p class="eyebrow">SAVE</p><h2>Add 安排新增，SaveChanges 才寫入。</h2>
 <div class="body shot-layout">
   <div>
@@ -775,22 +749,7 @@ GO
 SELECT Id, DisplayName, Email, Session, Note
 FROM dbo.Registrations
 <span class="verify-id">WHERE Id = 2</span>;</pre>
-    <table class="ssms-result">
-      <caption>SSMS 查詢結果示意（1 筆）</caption>
-      <colgroup>
-        <col style="width:8%">
-        <col style="width:22%">
-        <col style="width:33%">
-        <col style="width:19%">
-        <col style="width:18%">
-      </colgroup>
-      <thead>
-        <tr><th scope="col">Id</th><th scope="col">DisplayName</th><th scope="col">Email</th><th scope="col">Session</th><th scope="col">Note</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><span class="verify-id">2</span></td><td>小安</td><td>xiaoan@example.com</td><td>週三晚上</td><td>帶手機</td></tr>
-      </tbody>
-    </table>
+    <figure class="system-shot ssms-result-shot"><a href="materials/images/ssms-registration-by-id.png" target="_blank" rel="noopener"><img src="materials/images/ssms-registration-by-id.png" width="356" height="68" alt="SSMS 結果，唯一一列為編號 2、小安、xiaoan@example.com、週三晚上、帶手機"></a><figcaption>SSMS 實機結果（1 筆）</figcaption></figure>
     <p class="small">在 SSMS 按「新增查詢」，把 SQL 貼到空白編輯區。將 <code>2</code> 換成網站上的報名編號，按 F5，再核對五欄。</p>
   </div>
   <table class="test-table"><tr><th>測試</th><th>預期</th></tr><tr><td>空姓名／Email／場次</td><td>錯誤、不新增、原清單仍在</td></tr><tr><td>Email = abc</td><td>格式錯誤、不新增</td></tr><tr><td>合法假資料</td><td>SSMS 總筆數 +1，五欄一致</td></tr><tr><td>成功後重新整理</td><td>總筆數不變</td></tr><tr><td>網站停止再啟動</td><td>同一個 Id 仍存在</td></tr></table>
