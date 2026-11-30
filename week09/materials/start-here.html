@@ -5,7 +5,95 @@
 .vs-guide-shot img { display: block; max-width: 100%; height: auto; }
 .vs-guide-shot figcaption { margin-top: 5px; color: #294b52; font-size: .9rem; }
 .vs-guide-explorer img { max-height: 280px; width: auto; }
-</style></head><body><main><section class="print-page"><h1>第九週｜EF Core 表單存取指南</h1><p>2 小時，從第六週的表單接到 SQL Server。每次只完成一段，核對結果再往下。</p><div class="actions no-print"><a class="action" href="Week09-student.zip">下載學生包</a><a class="action" href="Week09-EFCore-Student-Guide.pdf" download>操作指南 PDF</a><a class="action" href="https://gmthu.github.io/aspnet-course/week09/">第九週簡報</a></div><div class="grid"><article class="card"><h3>本週目標</h3><p>驗證失敗不寫入；合法表單新增一列；網頁查回最近 10 筆；關閉網站後資料仍在。</p></article><article class="card"><h3>課前環境</h3><p>Windows、.NET 10 SDK、SQL Server Express、SSMS；第八週 localhost\SQLEXPRESS 連線成功。</p></article></div><p class="note">本週使用新資料庫 <strong>CampusActivityLab09</strong>。第八週 CampusActivityLab08 仍保留；不要對它執行 Migration。本週延續第六週的場次「週三晚上／週六下午」，不使用第八週的上午場示例。</p><h2>學生包怎麼用</h2><ol><li>Starter：可啟動的第六週表單起點。先複製成自己的 Week09Lab 工作資料夾。</li><li>Checkpoints：三段替換檔，依順序複製「裡面的內容」到工作專案；不直接執行此資料夾。每次複製前按紅色停止鍵，複製後選「建置 → 重建方案」，再按 F5。</li><li>Complete：含固定 Migration 的獨立示範與比對版。途中落後請留在自己的工作專案，依序套用 Checkpoints；不要換另一份 Migration。</li><li>課程在 Visual Studio 2026 Community（Insiders）操作，SQL 在 SSMS 執行。首次還原 NuGet 與工具需要網路。</li></ol><p class="small">課堂只用假姓名與 example.com Email；這是練習專案，資料清單未做登入保護，不部署成公開報名服務。</p></section><nav class="no-print"><a href="#step-1">1. 先讓第六週表單跑起來</a><a href="#step-2">2. 套用第一段：認識六個檔案</a><a href="#step-3">3. Entity 與 Context：一筆資料和一張表</a><a href="#step-4">4. 連線：由 Program.cs 把 Context 接起來</a><a href="#step-5">5. Migration：先產生變更，再套用到 SQL Server</a><a href="#step-6">6. 第一個停點：用 SSMS 核對五個欄位</a><a href="#step-7">7. 第二段：驗證通過後新增一筆</a><a href="#step-8">8. 第三段：GET 查回清單，Razor 顯示資料</a><a href="#step-9">9. 保留第六週驗證，再檢查重新整理</a><a href="#step-10">10. 關閉再開，完成自己的驗收</a></nav><section class="step print-page" id="step-1"><h2>1. 先讓第六週表單跑起來</h2><ol><li>下載並解壓學生包，保留 Starter、Checkpoints、Complete 三個資料夾。把 Starter 複製為自己的 Week09Lab 工作資料夾。</li><li>在 Visual Studio 開始畫面選「開啟專案或方案」，開啟 Week09Lab 資料夾內的 Week09Lab.csproj。右側「方案總管」會列出專案檔案。</li><li>在上方工具列選 <code>http</code>，再按綠色三角形（F5）。瀏覽器若沒自動開啟，手動開 http://localhost:5090。</li><li>先送出空表單，再送出小安／xiaoan@example.com／週三晚上。這一段只顯示摘要，還沒有存進 SQL Server。</li></ol><div class="vs-guide-shots"><figure class="vs-guide-shot"><a href="images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="vs-guide-shot"><a href="images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a></p></div><p class="note">課前裝好 Visual Studio 2026 Community（Insiders）的 ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK、SQL Server Express、SSMS。套件與本機工具固定在 10.0.15。若網站打不開，<a href="#troubleshoot">看備援與排錯</a>。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>空欄有錯誤；合法假資料有摘要；知道這還不是資料庫保存。</label></p></section><section class="step print-page" id="step-2"><h2>2. 套用第一段：認識六個檔案</h2><ol><li>按偵錯工具列的停止鍵，確認沒有另一份同名專案仍在執行。</li><li>將 Checkpoints/01-Database 裡的檔案與資料夾複製到自己的 Week09Lab 根目錄，保留層級並取代同名檔；包含 .config/dotnet-tools.json。不要把整個 01-Database 外層資料夾放進去。</li><li>逐一打開 Models/Registration.cs、Data/CampusActivityContext.cs、Program.cs、appsettings.json、Week09Lab.csproj、.config/dotnet-tools.json。</li><li>在 Visual Studio 選「建置 → 重建方案」。等建置成功再往下走。</li></ol><div class="vs-guide-shots"><figure class="vs-guide-shot vs-guide-explorer"><a href="images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a></figcaption></figure></div><p class="note">重新建置會清除舊的編譯結果，保留資料庫與 Migration。第一次建置需要網路還原套件。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>重新建置成功，沒有編譯錯誤。</label></p></section><section class="step print-page" id="step-3"><h2>3. Entity 與 Context：一筆資料和一張表</h2><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>保留第六週四個欄位與驗證規則；接收瀏覽器輸入，不讓使用者指定 Id。</p></article><article class="card"><h3>Registration</h3><p>加上資料庫主鍵 Id，形成五個欄位；Email／Note 也會保存。</p></article></div><button class="action secondary sql-copy" data-copy="g-entity">複製程式碼</button><pre class="code" id="g-entity">public int Id { get; set; }
+
+body {
+  --path-muted: #294b52;
+  --path-caption: .86rem;
+  --path-line: #b3c9ce;
+  --path-background: #edf5f3;
+  --path-accent: #175553;
+}
+
+.path-diagram {
+  margin: 14px 0;
+  min-width: 0;
+}
+
+.path-diagram figcaption {
+  margin-bottom: 7px;
+  color: var(--path-muted);
+  font-size: var(--path-caption);
+}
+
+.path-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.path-card {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--path-line);
+  border-radius: 8px;
+  background: var(--path-background);
+  overflow-wrap: anywhere;
+}
+
+.path-card > span,
+.path-card small {
+  display: block;
+  color: var(--path-muted);
+  font-size: var(--path-caption);
+}
+
+.path-card strong,
+.path-arrow {
+  color: var(--path-accent);
+  font-weight: 900;
+}
+
+.open-project-diagram .path-card:first-child {
+  border: 2px solid var(--path-accent);
+}
+
+.path-diagram .path-detail {
+  margin: 7px 0 0;
+  font-size: var(--path-caption);
+}
+
+@media screen and (max-width: 560px) {
+  .path-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .path-arrow {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+}
+
+@media print {
+  .path-diagram { break-inside: avoid; }
+}
+</style></head><body><main><section class="print-page"><h1>第九週｜EF Core 表單存取指南</h1><p>2 小時，從第六週的表單接到 SQL Server。每次只完成一段，核對結果再往下。</p><div class="actions no-print"><a class="action" href="Week09-student.zip">下載學生包</a><a class="action" href="Week09-EFCore-Student-Guide.pdf" download>操作指南 PDF</a><a class="action" href="https://gmthu.github.io/aspnet-course/week09/">第九週簡報</a></div><div class="grid"><article class="card"><h3>本週目標</h3><p>驗證失敗不寫入；合法表單新增一列；網頁查回最近 10 筆；關閉網站後資料仍在。</p></article><article class="card"><h3>課前環境</h3><p>Windows、.NET 10 SDK、SQL Server Express、SSMS；第八週 localhost\SQLEXPRESS 連線成功。</p></article></div><p class="note">本週使用新資料庫 <strong>CampusActivityLab09</strong>。第八週 CampusActivityLab08 仍保留；不要對它執行 Migration。本週延續第六週的場次「週三晚上／週六下午」，不使用第八週的上午場示例。</p><h2>學生包怎麼用</h2><ol><li>Starter：可啟動的第六週表單起點。先複製成自己的 Week09Lab 工作資料夾。</li><li>Checkpoints：三段替換檔，依順序複製「裡面的內容」到工作專案；不直接執行此資料夾。每次複製前按紅色停止鍵，複製後選「建置 → 重建方案」，再按 F5。</li><li>Complete：含固定 Migration 的獨立示範與比對版。途中落後請留在自己的工作專案，依序套用 Checkpoints；不要換另一份 Migration。</li><li>課程在 Visual Studio 2026 Community（Insiders）操作，SQL 在 SSMS 執行。首次還原 NuGet 與工具需要網路。</li></ol><p class="small">課堂只用假姓名與 example.com Email；這是練習專案，資料清單未做登入保護，不部署成公開報名服務。</p></section><nav class="no-print"><a href="#step-1">1. 先讓第六週表單跑起來</a><a href="#step-2">2. 套用第一段：認識六個檔案</a><a href="#step-3">3. Entity 與 Context：一筆資料和一張表</a><a href="#step-4">4. 連線：由 Program.cs 把 Context 接起來</a><a href="#step-5">5. Migration：先產生變更，再套用到 SQL Server</a><a href="#step-6">6. 第一個停點：用 SSMS 核對五個欄位</a><a href="#step-7">7. 第二段：驗證通過後新增一筆</a><a href="#step-8">8. 第三段：GET 查回清單，Razor 顯示資料</a><a href="#step-9">9. 保留第六週驗證，再檢查重新整理</a><a href="#step-10">10. 關閉再開，完成自己的驗收</a></nav><section class="step print-page" id="step-1"><h2>1. 先讓第六週表單跑起來</h2><ol><li>下載並解壓學生包，保留 Starter、Checkpoints、Complete 三個資料夾。把 Starter 複製為自己的 Week09Lab 工作資料夾。</li><li>在 Visual Studio 開始畫面選「開啟專案或方案」，開啟 Week09Lab 資料夾內的 Week09Lab.csproj。右側「方案總管」會列出專案檔案。</li><li>在上方工具列選 <code>http</code>，再按綠色三角形（F5）。瀏覽器若沒自動開啟，手動開 http://localhost:5090。</li><li>先送出空表單，再送出小安／xiaoan@example.com／週三晚上。這一段只顯示摘要，還沒有存進 SQL Server。</li></ol><figure class="path-diagram open-project-diagram">
+  <figcaption>Visual Studio 2026 開啟專案示意 · <a href="https://learn.microsoft.com/en-us/visualstudio/get-started/media/visualstudio/open-local-project-from-cloned-repo.png?view=visualstudio" target="_blank" rel="noopener">查看官方開始畫面（已框出選項）</a></figcaption>
+  <div class="path-flow">
+    <div class="path-card"><span>開始畫面選這一項</span><strong>開啟專案或方案</strong><small lang="en">Open a project or solution</small></div>
+    <span class="path-arrow" aria-hidden="true">→</span>
+    <div class="path-card"><span>檔案選擇視窗選這個</span><code>Week09Lab/<strong>Week09Lab.csproj</strong></code></div>
+  </div>
+</figure><div class="vs-guide-shots"><figure class="vs-guide-shot"><a href="images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-start-debugging.png" width="1354" height="64" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="vs-guide-shot"><a href="images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-stop-debugging.png" width="1358" height="64" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">範例專案為 ConsoleApp1。本課啟動設定選 <code>http</code>。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></p></div><p class="note">課前裝好 Visual Studio 2026 Community（Insiders）的 ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK、SQL Server Express、SSMS。套件與本機工具固定在 10.0.15。若網站打不開，<a href="#troubleshoot">看備援與排錯</a>。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>空欄有錯誤；合法假資料有摘要；知道這還不是資料庫保存。</label></p></section><section class="step print-page" id="step-2"><h2>2. 套用第一段：認識六個檔案</h2><ol><li>按偵錯工具列的停止鍵，確認沒有另一份同名專案仍在執行。</li><li>將 Checkpoints/01-Database 裡的檔案與資料夾複製到自己的 Week09Lab 根目錄，保留層級並取代同名檔；包含 .config/dotnet-tools.json。不要把整個 01-Database 外層資料夾放進去。</li><li>用方案總管開啟 <code>Models/Registration.cs</code>、<code>Data/CampusActivityContext.cs</code>、<code>Program.cs</code> 和 <code>appsettings.json</code>。C# 片段已包含在 Checkpoint 完整檔案中。</li><li>在 Visual Studio 選「建置 → 重建方案」。等建置成功再往下走。</li></ol><figure class="path-diagram database-transfer">
+  <figcaption>01-Database · 在 Windows 檔案總管複製</figcaption>
+  <div class="path-flow">
+    <div class="path-card"><span>來源：學生包內的資料夾內容</span><code>Checkpoints/01-Database/</code></div>
+    <span class="path-arrow" aria-hidden="true">→</span>
+    <div class="path-card"><span>貼到：與 Week09Lab.csproj 同一層</span><code><strong>Week09Lab/</strong></code></div>
+  </div>
+  <p class="path-detail">覆蓋 <code>Week09Lab.csproj</code>、<code>Program.cs</code>、<code>appsettings.json</code>；合併 <code>Models</code>、<code>Data</code>、<code>.config</code>，兩個 <code>.cmd</code> 留在根目錄。</p>
+</figure><div class="vs-guide-shots"><figure class="vs-guide-shot vs-guide-explorer"><a href="images/vs2026-solution-explorer.png" target="_blank" rel="noopener"><img src="images/vs2026-solution-explorer.png" width="1356" height="814" alt="Visual Studio 2026 完整編輯畫面，右側是方案總管"></a><figcaption>右側是「方案總管」。本課專案名稱為 Week09Lab。<a href="https://learn.microsoft.com/en-us/visualstudio/ide/quickstart-ide-orientation?view=visualstudio">Microsoft Learn · Visual Studio 2026 介面</a> · <span lang="en">Used with permission from Microsoft.</span></figcaption></figure></div><p class="note">重新建置會清除舊的編譯結果，保留資料庫與 Migration。第一次建置需要網路還原套件。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>重新建置成功，沒有編譯錯誤。</label></p></section><section class="step print-page" id="step-3"><h2>3. Entity 與 Context：一筆資料和一張表</h2><div class="grid"><article class="card"><h3>RegistrationInput</h3><p>保留第六週四個欄位與驗證規則；接收瀏覽器輸入，不讓使用者指定 Id。</p></article><article class="card"><h3>Registration</h3><p>加上資料庫主鍵 Id，形成五個欄位；Email／Note 也會保存。</p></article></div><button class="action secondary sql-copy" data-copy="g-entity">複製程式碼</button><pre class="code" id="g-entity">public int Id { get; set; }
 [Required, StringLength(20)]
 public string DisplayName { get; set; } = string.Empty;
 [Required, StringLength(254)]
@@ -16,13 +104,21 @@ public string Session { get; set; } = string.Empty;
 public string? Note { get; set; }</pre><p class="note">這是 Registration 類別內的屬性節錄；完整檔案已在 Models/Registration.cs。DbSet&lt;Registration&gt; Registrations 對應報名集合；Context 讓 EF Core 讀寫資料庫。</p><button class="action secondary sql-copy" data-copy="g-dbset">複製程式碼</button><pre class="code" id="g-dbset">public DbSet&lt;Registration&gt; Registrations =&gt; Set&lt;Registration&gt;();</pre><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>能指出 Id、DisplayName、Email、Session、Note 五欄，說明 Input 與資料庫紀錄的差別。</label></p></section><section class="step print-page" id="step-4"><h2>4. 連線：由 Program.cs 把 Context 接起來</h2><button class="action secondary sql-copy" data-copy="g-services">複製程式碼</button><pre class="code" id="g-services">builder.Services.AddRazorPages();
 builder.Services.AddDbContext&lt;CampusActivityContext&gt;(options =&gt;
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString(&quot;CampusActivity&quot;)));</pre><p class="note">以上是 Program.cs 的服務註冊節錄。建構式收到的 Context 由 ASP.NET 建立；這一週先認得這個用法，不必背完整相依性注入原理。</p><button class="action secondary sql-copy" data-copy="g-connection">複製程式碼</button><pre class="code" id="g-connection">&quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;</pre><ol><li>上方連線字串是 appsettings.json 的 ConnectionStrings 內一行。檔案已提供完整 JSON，不要把這一行單獨覆蓋整份檔案。</li><li>Server 使用第八週連線成功的執行個體；JSON 的反斜線要寫兩個。SSMS 輸入名稱時只寫一個。</li><li>確認 Database=CampusActivityLab09。不要改為 CampusActivityLab08 或原延伸教材的 CampusActivityDb。</li><li>Trusted_Connection 使用執行網站的 Windows 帳號；本機課堂 TrustServerCertificate=True 僅供已核對目的地的練習環境。</li></ol><p class="note">如果 SQL Server 服務未啟動、帳號沒有建立資料庫權限，請先處理環境，不要先改 C#。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>能在 Program.cs 找到 UseSqlServer；ConnectionStrings 的鍵和程式都叫 CampusActivity；目的地是 Lab09。</label></p></section><section class="step print-page" id="step-5"><h2>5. Migration：先產生變更，再套用到 SQL Server</h2><ol><li>此步使用自己的 Starter 工作副本，已完成第一段且沒有 Migrations 資料夾。網站保持停止，用 Windows 檔案總管開啟 Week09Lab 資料夾。</li><li>雙擊 <code>Create-Migration.cmd</code>。看到 Migrations 資料夾後，再雙擊 <code>Apply-Migration.cmd</code>，這一步才會連到 SQL Server 建庫及建表。</li><li>若工作專案已有自己的 Migrations，直接雙擊 <code>Apply-Migration.cmd</code>。資料庫若來自另一份專案，先請教師核對 MigrationId，不直接套用。</li><li>不要在 SSMS 手動 CREATE TABLE，也不要使用 EnsureCreated；本週交給 Migration 管理新資料庫。</li></ol><p class="note">套用完成時通常顯示 Done；沒有待套用變更也可能顯示資料庫已是最新。遇到同名物件錯誤先核對目的地與 Migration 歷史，不刪學生資料。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>專案有 Migrations，「套用 Migration」沒有報錯。到 SSMS 重新整理後看到 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-6"><h2>6. 第一個停點：用 SSMS 核對五個欄位</h2><ol><li>沿用第八週 Windows Authentication 連線。右鍵 Databases → Refresh，展開 CampusActivityLab09 → Tables。</li><li>確認 dbo.Registrations 的 Columns 有五欄；Id 是 int 主鍵與自動編號，其餘文字欄位長度與 Registration 相同。</li><li>會另外看到 __EFMigrationsHistory；這是 EF Core 的變更紀錄，不是學生報名表。</li><li>在 SSMS 新查詢執行 verify-in-ssms.sql；記下目前筆數。尚未新增時為 0；沿用舊練習資料時不一定為 0。</li></ol><button class="action secondary sql-copy" data-copy="g-verify">複製程式碼</button><pre class="code" id="g-verify">USE CampusActivityLab09;
+        builder.Configuration.GetConnectionString(&quot;CampusActivity&quot;)));</pre><p class="note">以上是 Program.cs 的服務註冊節錄。建構式收到的 Context 由 ASP.NET 建立；這一週先認得這個用法，不必背完整相依性注入原理。</p><button class="action secondary sql-copy" data-copy="g-connection">複製程式碼</button><pre class="code" id="g-connection">&quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;</pre><ol><li>上方連線字串是 appsettings.json 的 ConnectionStrings 內一行。檔案已提供完整 JSON，不要把這一行單獨覆蓋整份檔案。</li><li>Server 使用第八週連線成功的執行個體；JSON 的反斜線要寫兩個。SSMS 輸入名稱時只寫一個。</li><li>確認 Database=CampusActivityLab09。不要改為 CampusActivityLab08 或原延伸教材的 CampusActivityDb。</li><li>Trusted_Connection 使用執行網站的 Windows 帳號；本機課堂 TrustServerCertificate=True 僅供已核對目的地的練習環境。</li></ol><p class="note">如果 SQL Server 服務未啟動、帳號沒有建立資料庫權限，請先處理環境，不要先改 C#。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>能在 Program.cs 找到 UseSqlServer；ConnectionStrings 的鍵和程式都叫 CampusActivity；目的地是 Lab09。</label></p></section><section class="step print-page" id="step-5"><h2>5. Migration：先產生變更，再套用到 SQL Server</h2><ol><li>此步使用自己的 Starter 工作副本，已完成第一段且沒有 Migrations 資料夾。網站保持停止，用 Windows 檔案總管開啟 Week09Lab 資料夾。</li><li>雙擊 <code>Create-Migration.cmd</code>。看到 Migrations 資料夾後，再雙擊 <code>Apply-Migration.cmd</code>，這一步才會連到 SQL Server 建庫及建表。</li><li>若工作專案已有自己的 Migrations，直接雙擊 <code>Apply-Migration.cmd</code>。資料庫若來自另一份專案，先請教師核對 MigrationId，不直接套用。</li><li>不要在 SSMS 手動 CREATE TABLE，也不要使用 EnsureCreated；本週交給 Migration 管理新資料庫。</li></ol><p class="note">套用完成時通常顯示 Done；沒有待套用變更也可能顯示資料庫已是最新。遇到同名物件錯誤先核對目的地與 Migration 歷史，不刪學生資料。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>專案有 Migrations，「套用 Migration」沒有報錯。到 SSMS 重新整理後看到 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-6"><h2>6. 第一個停點：用 SSMS 核對五個欄位</h2><ol><li>沿用第八週 Windows Authentication 連線。右鍵 Databases → Refresh，展開 CampusActivityLab09 → Tables。</li><li>確認 dbo.Registrations 的 Columns 有五欄；Id 是 int 主鍵與自動編號，其餘文字欄位長度與 Registration 相同。</li><li>會另外看到 __EFMigrationsHistory；這是 EF Core 的變更紀錄，不是學生報名表。</li><li>在 SSMS 工具列按「新增查詢」，把 verify-in-ssms.sql 的內容貼到空白編輯區，按 F5。記下目前筆數。<a href="https://gmthu.github.io/aspnet-course/week08/materials/images/new-query.png">查看新增查詢按鈕</a>。尚未新增時為 0；沿用舊練習資料時不一定為 0。</li></ol><button class="action secondary sql-copy" data-copy="g-verify">複製程式碼</button><pre class="code" id="g-verify">USE CampusActivityLab09;
 GO
 SELECT DB_NAME() AS CurrentDatabase;
 SELECT COUNT(*) AS TotalCount FROM dbo.Registrations;
 SELECT TOP (10) Id, DisplayName, Email, Session, Note
 FROM dbo.Registrations
-ORDER BY Id DESC;</pre><p class="note">到這裡先停下核對，再休息 5 分鐘。若不見資料庫，回到 database update 的第一個錯誤，不要直接跳到送表單。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>CurrentDatabase 為 CampusActivityLab09，五欄正確；SELECT 能執行，記下新增前筆數。</label></p></section><section class="step print-page" id="step-7"><h2>7. 第二段：驗證通過後新增一筆</h2><ol><li>保持網站停止，將 Checkpoints/02-Save/Pages 的兩個檔案複製到工作專案 Pages，取代 Index.cshtml 與 Index.cshtml.cs。</li><li>查看 OnPostAsync：ModelState 無效就 return Page()；有效才建立 Registration。下方是保存部分。</li><li>回到 Visual Studio 選「建置 → 重建方案」，再按 F5 啟動網站。輸入小安／xiaoan@example.com／週三晚上／帶手機，只送出一次。</li><li>此段先不顯示清單。看到保存編號後，到 SSMS 重跑 verify-in-ssms.sql，比對五欄與筆數。</li></ol><button class="action secondary sql-copy" data-copy="g-save">複製程式碼</button><pre class="code" id="g-save">var registration = new Registration
+ORDER BY Id DESC;</pre><p class="note">到這裡先停下核對，再休息 5 分鐘。若不見資料庫，回到 database update 的第一個錯誤，不要直接跳到送表單。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>CurrentDatabase 為 CampusActivityLab09，五欄正確；SELECT 能執行，記下新增前筆數。</label></p></section><section class="step print-page" id="step-7"><h2>7. 第二段：驗證通過後新增一筆</h2><ol><li>保持網站停止，將 Checkpoints/02-Save/Pages 的兩個檔案複製到工作專案 Pages，取代 Index.cshtml 與 Index.cshtml.cs。</li><li>查看 OnPostAsync：ModelState 無效就 return Page()；有效才建立 Registration。下方是保存部分。</li><li>回到 Visual Studio 選「建置 → 重建方案」，再按 F5 啟動網站。輸入小安／xiaoan@example.com／週三晚上／帶手機，只送出一次。</li><li>此段先不顯示清單。看到保存編號後，到 SSMS 重跑 verify-in-ssms.sql，比對五欄與筆數。</li></ol><figure class="path-diagram">
+  <figcaption>02-Save · 在 Windows 檔案總管複製</figcaption>
+  <div class="path-flow">
+    <div class="path-card"><span>複製來源</span><code>Checkpoints/02-Save/Pages/</code></div>
+    <span class="path-arrow" aria-hidden="true">→</span>
+    <div class="path-card"><span>貼上目的地</span><code><strong>Week09Lab/Pages/</strong></code></div>
+  </div>
+  <p class="path-detail">覆蓋 <code>Index.cshtml</code> 和 <code>Index.cshtml.cs</code>。</p>
+</figure><button class="action secondary sql-copy" data-copy="g-save">複製程式碼</button><pre class="code" id="g-save">var registration = new Registration
 {
     DisplayName = Input.DisplayName,
     Email = Input.Email,
@@ -30,7 +126,15 @@ ORDER BY Id DESC;</pre><p class="note">到這裡先停下核對，再休息 5 �
     Note = Input.Note
 };
 _db.Registrations.Add(registration);
-await _db.SaveChangesAsync();</pre><p class="note">Add 只是把新增工作交給 Context；await SaveChangesAsync 才寫入。只有成功後才顯示編號並 RedirectToPage。請勿把整段節錄加在原本 OnPost 旁邊造成兩個 handler。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>顯示「已保存報名，編號 …」；SSMS 筆數增加 1，姓名、Email、場次、備註正確。</label></p></section><section class="step print-page" id="step-8"><h2>8. 第三段：GET 查回清單，Razor 顯示資料</h2><ol><li>停止網站，將 Checkpoints/03-Query/Pages 的兩個檔案複製到工作專案 Pages，取代同名檔。</li><li>OnGetAsync 呼叫 LoadRegistrationsAsync。下方查詢取得最近 10 筆，並交給 Registrations 屬性。</li><li>在 Index.cshtml 找到 foreach；它把每筆資料輸出到清單，空集合則顯示「目前沒有報名資料」。</li><li>回 Visual Studio 重建方案並按 F5；應看到剛才那筆資料。先前沒有資料則先新增一筆再查。</li></ol><button class="action secondary sql-copy" data-copy="g-query">複製程式碼</button><pre class="code" id="g-query">Registrations = await _db.Registrations
+await _db.SaveChangesAsync();</pre><p class="note">Add 只是把新增工作交給 Context；await SaveChangesAsync 才寫入。只有成功後才顯示編號並 RedirectToPage。請勿把整段節錄加在原本 OnPost 旁邊造成兩個 handler。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>顯示「已保存報名，編號 …」；SSMS 筆數增加 1，姓名、Email、場次、備註正確。</label></p></section><section class="step print-page" id="step-8"><h2>8. 第三段：GET 查回清單，Razor 顯示資料</h2><ol><li>停止網站，將 Checkpoints/03-Query/Pages 的兩個檔案複製到工作專案 Pages，取代同名檔。</li><li>OnGetAsync 呼叫 LoadRegistrationsAsync。下方查詢取得最近 10 筆，並交給 Registrations 屬性。</li><li>在 Index.cshtml 找到 foreach；它把每筆資料輸出到清單，空集合則顯示「目前沒有報名資料」。</li><li>回 Visual Studio 重建方案並按 F5；應看到剛才那筆資料。先前沒有資料則先新增一筆再查。</li></ol><figure class="path-diagram">
+  <figcaption>03-Query · 在 Windows 檔案總管複製</figcaption>
+  <div class="path-flow">
+    <div class="path-card"><span>複製來源</span><code>Checkpoints/03-Query/Pages/</code></div>
+    <span class="path-arrow" aria-hidden="true">→</span>
+    <div class="path-card"><span>貼上目的地</span><code><strong>Week09Lab/Pages/</strong></code></div>
+  </div>
+  <p class="path-detail">覆蓋 <code>Index.cshtml</code> 和 <code>Index.cshtml.cs</code>。</p>
+</figure><button class="action secondary sql-copy" data-copy="g-query">複製程式碼</button><pre class="code" id="g-query">Registrations = await _db.Registrations
     .AsNoTracking()
     .OrderByDescending(item =&gt; item.Id)
     .Take(10)
