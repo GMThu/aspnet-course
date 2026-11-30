@@ -594,14 +594,33 @@ public string Email { get; set; } = string.Empty;
 [Required, StringLength(20)]
 public string Session { get; set; } = string.Empty;
 [StringLength(100)]
-public string? Note { get; set; }</pre><p class="small">在 <code>Week09Lab/Models/Registration.cs</code> 的 <code>Registration</code> 類別讀這些屬性。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>。Note 選填，其餘文字欄位必填。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body"><pre class="code" id="s-context">public class CampusActivityContext : DbContext
+public string? Note { get; set; }</pre><p class="small">在 <code>Week09Lab/Models/Registration.cs</code> 的 <code>Registration</code> 類別讀這些屬性。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-entity">完整 Entity 程式碼</a>。Note 選填，其餘文字欄位必填。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>09 / 24</span></div></section><section class="slide screenshot-slide" id="slide-10" data-title="Context 是讀寫資料的入口。"><p class="eyebrow">CONTEXT</p><h2>Context 是讀寫資料的入口。</h2><div class="body shot-layout">
+  <div>
+    <p><strong>Starter 一開始沒有 <code>Data</code> 資料夾。</strong></p>
+    <ol>
+      <li>在方案總管右鍵點 <strong>Week09Lab 專案</strong>，選「新增 → 新增資料夾」，命名為 <code>Data</code>。確認它和 <code>Pages</code> 在同一層。</li>
+      <li>右鍵點 <code>Data</code>，選「新增 → 類別」，命名為 <code>CampusActivityContext.cs</code>。開啟新檔，將樣板內容換成<a href="materials/start-here.html#manual-context">完整 Context 程式碼</a>。</li>
+    </ol>
+    <figure class="system-shot">
+      <a href="materials/images/vs2026-add-context-folder.png" target="_blank" rel="noopener">
+        <img src="materials/images/vs2026-add-context-folder.png" width="1256" height="349" alt="方案總管操作示意。右鍵點 Week09Lab 專案，選新增資料夾。新增後，Data 和 Pages 同層，CampusActivityContext.cs 放在 Data 底下。">
+      </a>
+      <figcaption>Visual Studio 方案總管操作示意。<a href="https://learn.microsoft.com/zh-tw/visualstudio/ide/use-solution-explorer?view=visualstudio">Microsoft Learn · 方案總管</a></figcaption>
+    </figure>
+  </div>
+  <div>
+    <pre class="code" id="s-context">public class CampusActivityContext : DbContext
 {
     public CampusActivityContext(
         DbContextOptions&lt;CampusActivityContext&gt; options)
         : base(options) { }
 
-    public DbSet&lt;Registration&gt; Registrations =&gt; Set&lt;Registration&gt;();
-}</pre><p>第八週在 SSMS 用 <code>INSERT</code> 新增、用 <code>SELECT</code> 查詢。這週 C# 透過 <code>CampusActivityContext</code> 操作報名資料。<code>Registrations</code> 對應報名資料表，<code>Add()</code> 將報名列入待保存，<code>SaveChangesAsync()</code> 成功才會寫入。</p><p class="note">在 <code>Week09Lab/Data/CampusActivityContext.cs</code> 查看建構式和 <code>DbSet</code>。在方案總管新增這個檔案，貼入<a href="materials/start-here.html#manual-context">完整 Context 程式碼</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>10 / 24</span></div></section><section class="slide" id="slide-11" data-title="告訴網站：Context 要用 SQL Server。"><p class="eyebrow">PROGRAM.CS</p><h2>告訴網站：Context 要用 SQL Server。</h2><div class="body">
+    public DbSet&lt;Registration&gt; Registrations
+        =&gt; Set&lt;Registration&gt;();
+}</pre>
+    <p>第八週在 SSMS 用 <code>INSERT</code> 新增、用 <code>SELECT</code> 查詢。這週 C# 透過 Context 的 <code>Registrations</code> 操作報名表。<code>Add()</code> 將報名列入待保存，<code>SaveChangesAsync()</code> 成功才會寫入。</p>
+  </div>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>10 / 24</span></div></section><section class="slide" id="slide-11" data-title="告訴網站：Context 要用 SQL Server。"><p class="eyebrow">PROGRAM.CS</p><h2>告訴網站：Context 要用 SQL Server。</h2><div class="body">
 <p class="small">在 <code>Week09Lab/Program.cs</code> 檔案最上方加入這兩行。</p>
 <button class="action secondary sql-copy" data-copy="s-program-usings">複製 using</button>
 <pre class="code" id="s-program-usings">using Microsoft.EntityFrameworkCore;
