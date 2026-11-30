@@ -442,39 +442,6 @@
   margin: 0;
 }
 
-.checkpoint-folder {
-  margin: 0;
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-
-.checkpoint-folder figcaption {
-  margin-bottom: 10px;
-  color: var(--muted);
-  font-size: 18px;
-}
-
-.checkpoint-folder ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.checkpoint-folder li {
-  padding: 4px 9px;
-  font-size: 19px;
-  overflow-wrap: anywhere;
-}
-
-.checkpoint-folder .checkpoint-step {
-  border-left: 3px solid var(--gold);
-  background: #173a42;
-}
-
 .checkpoint-ssms img {
   max-height: 265px;
 }
@@ -490,6 +457,7 @@
 
 @media screen and (max-height: 760px) and (min-width: 800px) {
   .checkpoint-ssms img { max-height: 198px; }
+  #slide-13 .system-shot img { max-height: 292px; }
   .checkpoint-layout p, .checkpoint-layout li { font-size: 18px; }
 }
 
@@ -675,24 +643,19 @@ using Week09Lab.Data;</pre>
     </a>
     <figcaption>Visual Studio 編輯示意。金框是貼入範圍，藍綠框是要核對的伺服器名稱。</figcaption>
   </figure>
-</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body shot-layout checkpoint-layout">
-  <figure class="checkpoint-folder">
-    <figcaption>Windows 檔案總管 · Week09Lab 根目錄示意</figcaption>
-    <ul>
-      <li><code>Week09Lab.csproj</code></li>
-      <li><code>.config/dotnet-tools.json</code></li>
-      <li class="checkpoint-step"><strong>①</strong> <code>Create-Migration.cmd</code></li>
-      <li class="checkpoint-step"><strong>②</strong> <code>Apply-Migration.cmd</code></li>
-      <li><code>Migrations/</code> · 第①步成功後出現</li>
-    </ul>
+</div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>12 / 24</span></div></section><section class="slide screenshot-slide" id="slide-13" data-title="產生檔案，不等於已經建表。"><p class="eyebrow">MIGRATION · 45–60 MIN</p><h2>產生檔案，不等於已經建表。</h2><div class="body">
+  <p class="small">網站保持停止。在 Windows 檔案總管打開 <code>Week09Lab</code> 根目錄。</p>
+  <figure class="system-shot">
+    <a href="materials/images/windows-migration-files.png" target="_blank" rel="noopener">
+      <img src="materials/images/windows-migration-files.png" width="1256" height="420" alt="Windows 檔案總管操作示意。步驟一先雙擊左圖金框中的 Create-Migration.cmd。看到右圖藍綠框中的 Migrations 資料夾後，再雙擊右圖金框中的 Apply-Migration.cmd。兩個工具與 Week09Lab.csproj 在同一層。">
+    </a>
+    <figcaption>Windows 檔案總管操作示意。兩個工具與 <code>Week09Lab.csproj</code> 放在同一層。</figcaption>
   </figure>
-  <div>
-    <ol>
-      <li>網站保持停止。在檔案總管雙擊 <code>Create-Migration.cmd</code>。</li>
-      <li>看到 <code>Migrations</code> 後，雙擊 <code>Apply-Migration.cmd</code>。套用成功再去 SSMS。</li>
-    </ol>
-    <p class="note">已有這份專案自己的 Migration 時，直接做第②步。不手動建表。</p>
-  </div>
+  <ol>
+    <li>先雙擊 <code>Create-Migration.cmd</code>。</li>
+    <li>看到 <code>Migrations</code> 資料夾後，再雙擊 <code>Apply-Migration.cmd</code>。套用成功再去 SSMS 核對。</li>
+  </ol>
+  <p class="note">已有這份專案自己的 Migration 時，直接做第②步。</p>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>13 / 24</span></div></section><section class="slide" id="slide-14" data-title="到 SSMS 看見五個欄位。"><p class="eyebrow">CHECKPOINT 1 · 完成後休息 5 分鐘</p><h2>到 SSMS 看見五個欄位。</h2><div class="body shot-layout checkpoint-layout">
   <div>
     <p>用 SSMS 連到第 12 張的伺服器。開「新增查詢」，貼上 SQL，再按 F5。</p>
