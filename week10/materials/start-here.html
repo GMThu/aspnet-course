@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>東海 ASP.NET｜第十週：修改一筆報名的備註</title>
+<title>第十週｜修改一筆報名的備註・圖文操作指南</title>
 <style>
 :root { color-scheme: light; --ink:#242a29; --muted:#515c56; --accent:#76501b; --line:#d9ded8; --paper:#fffcf6; --panel:#f4f6f2; }
 * { box-sizing:border-box; }
@@ -43,6 +43,45 @@ p code, li code { overflow-wrap:anywhere; }
 details { border:1px solid var(--line); background:var(--panel); border-radius:.4rem; padding:.65rem .9rem; margin:1rem 0; }
 summary { cursor:pointer; font-weight:650; }
 @media print { .screen { break-inside:avoid; } .screen img { max-height:20rem; } }
+
+.guide-pdf { display:inline-block; margin:.28rem .65rem .15rem 0; font-weight:700; }
+.print-only { display:none; }
+@page {
+  size:A4;
+  margin:16mm 17mm 17mm;
+  @bottom-left { content:"東海大學 ASP.NET 課程 · 第十週"; color:#515c56; font:9pt system-ui,sans-serif; }
+  @bottom-right { content:counter(page) " / " counter(pages); color:#515c56; font:9pt system-ui,sans-serif; }
+}
+@media print {
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { font-size:11pt; line-height:1.55; }
+  header { padding-bottom:4mm; }
+  h1 { font-size:28pt; margin:2mm 0 4mm; }
+  h2 { font-size:19pt; margin:5mm 0 3mm; }
+  h3 { font-size:14pt; margin:5mm 0 2.5mm; }
+  p,ul,ol { margin:2mm 0 3mm; }
+  a { text-decoration:underline; }
+  .jump, .guide-pdf { display:none; }
+  .print-only { display:block; }
+  .plan { gap:1mm 4mm; }
+  .note { padding:2mm 3mm; }
+  .print-page { break-before:page; }
+  .example { margin:2mm 0 4mm; break-inside:avoid; }
+  pre { padding:2.5mm 3mm; font-size:9pt; line-height:1.25; overflow-wrap:anywhere; }
+  .screen { margin:2.5mm 0 4mm; }
+  .screen img { max-height:88mm; }
+  .screen figcaption { font-size:9.5pt; }
+  .walk { margin-top:3mm; padding-top:1mm; }
+  .walk h3 { margin-top:2mm; }
+  details { margin-top:0; padding:3mm 3mm 0; }
+  details summary { margin-bottom:2mm; font-size:14pt; }
+  #model-step { margin-top:0; }
+  .record { margin-top:7mm; }
+  .record table { border-collapse:collapse; width:100%; }
+  .record th, .record td { border:1px solid var(--line); padding:3mm; text-align:left; }
+  .record th { width:34%; background:var(--panel); }
+  .record td { height:13mm; }
+}
 </style>
 </head>
 <body>
@@ -52,7 +91,8 @@ summary { cursor:pointer; font-weight:650; }
 <h1>修改一筆報名的備註</h1>
 <p>延續第九週的校園活動報名專案 <code>Week09Lab</code>。新功能只改一個欄位：從「最近 10 筆報名」選一筆，讀出原備註，再儲存新備註。</p>
 <a href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-student.zip" download>下載第十週學生練習包（ZIP）</a>　<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週 EF Core 逐步指南</a>
-<button class="tool" type="button" id="print">列印／另存 PDF</button>
+<a class="guide-pdf" href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-EditNote-Student-Guide.pdf" download>下載圖文指南 PDF</a>
+<button class="tool" type="button" id="print">列印目前指南</button>
 
 <nav class="jump" aria-label="指南目錄">
  <a href="#check">補第九週</a><a href="#edit">貼程式碼</a><a href="#walkthrough">看實機操作</a><a href="#exercise">小練習</a>
@@ -77,7 +117,7 @@ summary { cursor:pointer; font-weight:650; }
 </ol>
 <p class="note">如果本節還卡在建表、儲存或查詢，今天先把這三步做通。修改備註跟著老師看一次示範即可。</p>
 </section>
-<section aria-labelledby="edit">
+<section aria-labelledby="edit" class="print-page">
 <h2 id="edit">二、跟著做：修改備註</h2>
 <p><strong>資料怎麼走</strong>　列表帶入 <code>Id</code> → GET 查出原備註 → POST 驗證新備註 → 儲存後回列表。</p>
 <h3>1. 在列表加上「修改備註」</h3>
@@ -101,7 +141,7 @@ summary { cursor:pointer; font-weight:650; }
         &lt;a asp-page="/Index"&gt;取消&lt;/a&gt;
     &lt;/form&gt;
 &lt;/section&gt;</code></pre></div>
-<h3>3. 讀取與儲存同一筆</h3>
+<h3 id="model-step" class="print-page">3. 讀取與儲存同一筆</h3>
 <p>在 <code>Pages</code> 建立 <code>EditNote.cshtml.cs</code>。<code>FindAsync(id)</code> 用主鍵找到該筆報名。<code>OnGetAsync</code> 把原備註放進表單。<code>OnPostAsync</code> 在驗證通過後只修改 <code>Note</code>，再呼叫 <code>SaveChangesAsync()</code>。</p>
 <div class="example"><button class="tool" type="button" data-copy="model-code">複製程式碼</button><pre><code id="model-code">using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
@@ -152,7 +192,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 }</code></pre></div>
 <p>按 Ctrl+Shift+S 儲存全部，再按 F5 啟動網站。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
 </section>
-<section aria-labelledby="walkthrough">
+<section aria-labelledby="walkthrough" class="print-page">
 <h2 id="walkthrough">三、照實機畫面操作</h2>
 <p>下面用完成版的假資料示範。畫面裡的小安是 <strong>#2</strong>，你操作時請核對自己的報名編號。點圖可以放大。</p>
 <div class="walk">
@@ -164,7 +204,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 <h3>B. 確認編號和原備註</h3>
 <p>標題要顯示你剛才選的編號。看到輸入框已填上原備註後，把文字改成「我會提前 10 分鐘到」。</p>
 <figure class="screen"><a href="images/02-edit-original-note.png"><img src="images/02-edit-original-note.png" loading="lazy" alt="修改報名 2 的備註頁，黃色框的欄位已填入帶手機"></a><figcaption>開啟後會帶入原備註。黃色框內是你要修改的欄位，下方有「儲存備註」。</figcaption></figure>
-<details>
+<details class="print-page">
 <summary>看伺服器收到超長備註時的畫面</summary>
 <p>平常用瀏覽器貼入較長的內容，欄位會先截到 100 字元。這張截圖是在測試時暫時移除瀏覽器輸入上限後，實際送出超長備註得到的回應。課堂小練習直接驗收欄位的上限即可。</p>
 <figure class="screen"><a href="images/03-note-validation.png"><img src="images/03-note-validation.png" loading="lazy" alt="備註編輯頁在輸入框下出現紅字備註最多 100 字，未跳回清單"></a><figcaption>如果伺服器收到超過 100 字元的備註，畫面會留在編輯頁並顯示錯誤。</figcaption></figure>
@@ -176,7 +216,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 <figure class="screen"><a href="images/04-updated-note.png"><img src="images/04-updated-note.png" loading="lazy" alt="報名清單仍顯示小安編號 2，新備註是我會提前 10 分鐘到，另一筆小海仍顯示帶水"></a><figcaption>同一個 #2 已顯示新備註。小海那筆資料仍在，備註也維持原樣。</figcaption></figure>
 </div>
 </section>
-<section aria-labelledby="exercise">
+<section aria-labelledby="exercise" class="print-page">
 <h2 id="exercise">四、小練習：幫小安補一則備註</h2>
 <ol>
 <li>在「最近 10 筆報名」選一筆假資料，記下 <code>Id</code>、原備註和目前總筆數。</li>
@@ -185,6 +225,16 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 </ol>
 <div class="example"><button class="tool" type="button" data-copy="long-note">複製 101 字元測試文字</button><pre><code id="long-note">1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890X</code></pre></div>
 <p><strong>驗收</strong>　只有這一筆的備註改變，姓名、Email、場次以及總筆數都維持原樣。清單最多顯示 10 筆，總筆數可沿用第九週的 SSMS 查詢核對。</p>
+<aside class="print-only record" aria-labelledby="record-title">
+<p>要貼入測試文字，請到<a href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html#long-note">網頁版範例</a>按「複製 101 字元測試文字」。</p>
+<h3 id="record-title">驗收紀錄</h3>
+<table aria-labelledby="record-title"><tbody>
+<tr><th scope="row">報名編號 Id</th><td></td></tr>
+<tr><th scope="row">修改前的備註</th><td></td></tr>
+<tr><th scope="row">重整後顯示的備註</th><td></td></tr>
+<tr><th scope="row">修改前／後的總筆數</th><td>前：<span style="display:inline-block;width:35mm"></span>後：</td></tr>
+</tbody></table>
+</aside>
 </section>
 </main>
 <script>
@@ -205,6 +255,16 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     }
   });
 }
+
+let detailsClosedForPrint = [];
+addEventListener('beforeprint', () => {
+  detailsClosedForPrint = [...document.querySelectorAll('details:not([open])')];
+  detailsClosedForPrint.forEach(item => { item.open = true; });
+  document.querySelectorAll('img[loading="lazy"]').forEach(item => { item.loading = 'eager'; });
+});
+addEventListener('afterprint', () => {
+  detailsClosedForPrint.forEach(item => { item.open = false; });
+});
 </script>
 </body>
 </html>
