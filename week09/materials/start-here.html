@@ -93,6 +93,7 @@ body {
   .save-diff pre { overflow: visible; font-size: 8.5pt; line-height: 1.28; break-inside: avoid; print-color-adjust: exact; }
   .diff-legend { print-color-adjust: exact; }
 }
+.razor-save-diff pre span { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style></head><body><main><section class="print-page"><h1>第九週｜EF Core 表單存取指南</h1><p>2 小時，從第六週的表單接到 SQL Server。每次只完成一段，核對結果再往下。</p><div class="actions no-print"><a class="action" href="Week09-student.zip">下載學生包</a><a class="action" href="Week09-EFCore-Student-Guide.pdf" download>操作指南 PDF</a><a class="action" href="https://gmthu.github.io/aspnet-course/week09/">第九週簡報</a></div><div class="grid"><article class="card"><h3>本週目標</h3><p>驗證失敗不寫入；合法表單新增一列；網頁查回最近 10 筆；關閉網站後資料仍在。</p></article><article class="card"><h3>課前環境</h3><p>Windows、.NET 10 SDK、SQL Server Express、SSMS；第八週 localhost\SQLEXPRESS 連線成功。</p></article></div><p class="note">本週使用新資料庫 <strong>CampusActivityLab09</strong>。第八週 CampusActivityLab08 仍保留；不要對它執行 Migration。本週延續第六週的場次「週三晚上／週六下午」，不使用第八週的上午場示例。</p><h2>學生包怎麼用</h2><ol><li>Starter：可啟動的第六週表單起點，已包含 EF Core 套件設定及 Migration 工具。先複製成自己的 Week09Lab 工作資料夾。</li><li>Checkpoints：各階段的完整參考檔。跟著本指南在自己的 Starter 副本逐段編輯，對照時再開參考檔。每段先停止偵錯，完成編輯後選「建置 → 重建方案」，再依各步驟驗證。</li><li>Complete：含固定 Migration 的獨立示範與比對版。途中落後請留在自己的工作專案，從指南尚未完成的步驟繼續編輯，保留自己的 Migrations。</li><li>課程在 Visual Studio 2026 Community（Insiders）操作，SQL 在 SSMS 執行。首次還原 NuGet 與工具需要網路。</li></ol><p class="small">課堂只用假姓名與 example.com Email；這是練習專案，資料清單未做登入保護，不部署成公開報名服務。</p></section><nav class="no-print"><a href="#step-1">1. 先讓第六週表單跑起來</a><a href="#step-2">2. 核對 Starter 內的套件與工具</a><a href="#step-3">3. 新增 Entity 與 Context</a><a href="#step-4">4. 連線：註冊 Context 並設定連線</a><a href="#step-5">5. Migration：先產生變更，再套用到 SQL Server</a><a href="#step-6">6. 第一個停點：用 SSMS 核對五個欄位</a><a href="#step-7">7. 第二段：驗證通過後新增一筆</a><a href="#step-8">8. 第三段：GET 查回清單，Razor 顯示資料</a><a href="#step-9">9. 保留第六週驗證，再檢查重新整理</a><a href="#step-10">10. 關閉再開，完成自己的驗收</a></nav><section class="step print-page" id="step-1"><h2>1. 先讓第六週表單跑起來</h2><ol><li>下載並解壓學生包，保留 Starter、Checkpoints、Complete 三個資料夾。把 Starter 複製為自己的 Week09Lab 工作資料夾。</li><li>在 Visual Studio 開始畫面選「開啟專案或解決方案」，開啟 Week09Lab 資料夾內的 Week09Lab.csproj。右側「方案總管」會列出專案檔案。</li><li>在上方工具列選 <code>http</code>，再按綠色三角形（F5）。瀏覽器若沒自動開啟，手動開 http://localhost:5090。</li><li>先送出空表單，再送出小安／xiaoan@example.com／週三晚上。這一段只顯示摘要，還沒有存進 SQL Server。</li></ol><p class="small">實機畫面：<a href="images/vs2026-open-project.png">Visual Studio 開始畫面</a>，<a href="images/vs2026-project-picker.png">選取 Week09Lab.csproj</a>。</p><div class="vs-guide-shots"><figure class="vs-guide-shot"><a href="images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-start-debugging.png" width="272" height="36" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="vs-guide-shot"><a href="images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-stop-debugging.png" width="189" height="38" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">兩張圖均為 Week09Lab 實機工具列節錄。</p></div><p class="note">課前裝好 Visual Studio 2026 Community（Insiders）的 ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK、SQL Server Express、SSMS。套件與本機工具固定在 10.0.15。若網站打不開，<a href="#troubleshoot">看備援與排錯</a>。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>空欄有錯誤；合法假資料有摘要；知道這還不是資料庫保存。</label></p></section><section class="step print-page" id="step-2"><h2>2. 核對 Starter 內的套件與工具</h2>
 <p>新版 Starter 已備妥本步驟。在第 1 步驗證表單後，按 Shift+F5 停止偵錯，再核對下列項目。</p>
 <ol>
@@ -280,7 +281,7 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 <span class="diff-context">      {</span></code></pre>
 <p>貼程式時使用第 ③ 段的「複製這段」，只會複製要貼進 VS 的 C#。</p>
 <p class="no-print"><a href="#manual-save-handlers">回到第 ③ 段的程式碼</a> · <a href="#save-view">下一個檔案 Index.cshtml</a></p>
-</section><section class="step print-page" id="save-view"><h2>7. 在表單上方顯示保存編號</h2><p>在 <code>Pages/Index.cshtml</code>，把原本的 <code>&lt;header&gt;</code> 到 <code>&lt;div class="content-grid"&gt;</code> 前一行換成這段。</p><button class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
+</section><section class="step print-page" id="save-view"><h2>7. 在 Index.cshtml 顯示保存編號</h2><p><strong>A．表單上方：</strong>在 <code>Pages/Index.cshtml</code>，選取 <code>&lt;header class="hero"&gt;</code> 到舊的 <code>&lt;div class="notice"&gt;</code> 結尾，換成下面這段。下一行的 <code>&lt;div class="content-grid"&gt;</code> 留著。 <a class="no-print" href="#save-view-header-diff">看表單上方 diff</a></p><button id="copy-manual-save-view" class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
     &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;
     &lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;
     &lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;
@@ -289,13 +290,85 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 @if (!string.IsNullOrEmpty(Model.SavedMessage))
 {
     &lt;section class=&quot;card success&quot; role=&quot;status&quot;&gt;@Model.SavedMessage&lt;/section&gt;
-}</pre><p>再選取檔案後段原本的 <code>&lt;aside&gt;…&lt;/aside&gt;</code>，換成下方內容。保留外層結尾的 <code>&lt;/div&gt;</code>。</p><button class="action secondary sql-copy" data-copy="manual-save-aside">複製這段</button><pre class="code" id="manual-save-aside">&lt;aside&gt;
+}</pre><p><strong>B．右側提示：</strong>從 <code>&lt;aside&gt;</code> 選到 <code>&lt;/aside&gt;</code>，包含兩個標籤。中間的報名表和檔案最後的外層 <code>&lt;/div&gt;</code> 都留著。 <a class="no-print" href="#save-view-aside-diff">看右側 aside diff</a></p><button id="copy-manual-save-aside" class="action secondary sql-copy" data-copy="manual-save-aside">複製這段</button><pre class="code" id="manual-save-aside">&lt;aside&gt;
     &lt;section class=&quot;card&quot;&gt;
         &lt;h2&gt;第二段完成&lt;/h2&gt;
         &lt;p&gt;送出後，請用 SSMS 查詢 dbo.Registrations，確認新增一列。下一段才加入網站清單。&lt;/p&gt;
         &lt;p&gt;按重新整理不會重送 POST；再按一次送出仍會新增一筆。&lt;/p&gt;
     &lt;/section&gt;
-&lt;/aside&gt;</pre><p>存檔、重建方案、按 F5。送出一次小安／xiaoan@example.com／週三晚上／帶手機。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 網站顯示「已保存報名，編號 …」。記下編號，再到 SSMS 查同一筆，總筆數應增加 1。</label></p></section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><button class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
+&lt;/aside&gt;</pre><p>存檔、重建方案、按 F5。送出一次小安／xiaoan@example.com／週三晚上／帶手機。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 網站顯示「已保存報名，編號 …」。記下編號，再到 SSMS 查同一筆，總筆數應增加 1。</label></p></section><section class="step print-page save-diff razor-save-diff" id="save-view-header-diff">
+<h2>7. Index.cshtml 修改前後對照 A．表單上方</h2>
+<p>取代整段 <code>&lt;header&gt;…&lt;/header&gt;</code> 和緊接著的舊注意事項。上方的 <code>@page</code>、<code>@model</code> 和標題設定留著。新的成功提示加在表單前。</p>
+<p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
+<pre aria-label="改前、改後與保留行"><code><span class="diff-context">  @page</span>
+<span class="diff-context">  @model IndexModel</span>
+<span class="diff-context">  @{</span>
+<span class="diff-context">      ViewData[&quot;Title&quot;] = &quot;活動報名&quot;;</span>
+<span class="diff-context">  }</span>
+<span class="diff-removed">- &lt;header class=&quot;hero&quot;&gt;</span>
+<span class="diff-removed">-     &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · 第六週表單起始版&lt;/p&gt;</span>
+<span class="diff-removed">-     &lt;h1&gt;活動報名表：&lt;br /&gt;錯的擋住，對的收到。&lt;/h1&gt;</span>
+<span class="diff-removed">-     &lt;p&gt;這份起始專案展示 Browser → POST → Model Binding → Validation → Razor Page。資料只在本次回應中顯示，尚未寫入資料庫。&lt;/p&gt;</span>
+<span class="diff-removed">- &lt;/header&gt;</span>
+<span class="diff-removed">- </span>
+<span class="diff-removed">- &lt;div class=&quot;notice&quot;&gt;&lt;strong&gt;課堂示範請使用假資料。&lt;/strong&gt;不要輸入真實 Email、密碼、連線字串或 API key。&lt;/div&gt;</span>
+<span class="diff-added">+ &lt;header class=&quot;hero&quot;&gt;</span>
+<span class="diff-added">+     &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;</span>
+<span class="diff-added">+     &lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;</span>
+<span class="diff-added">+     &lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;</span>
+<span class="diff-added">+ &lt;/header&gt;</span>
+<span class="diff-added">+ &lt;div class=&quot;notice&quot;&gt;課堂練習請使用假資料，例如 xiaoan@example.com。&lt;/div&gt;</span>
+<span class="diff-added">+ @if (!string.IsNullOrEmpty(Model.SavedMessage))</span>
+<span class="diff-added">+ {</span>
+<span class="diff-added">+     &lt;section class=&quot;card success&quot; role=&quot;status&quot;&gt;@Model.SavedMessage&lt;/section&gt;</span>
+<span class="diff-added">+ }</span>
+<span class="diff-context">  &lt;div class=&quot;content-grid&quot;&gt;</span>
+<span class="diff-context">      &lt;section class=&quot;card&quot; aria-labelledby=&quot;form-title&quot;&gt;</span></code></pre>
+<p><strong>中間整個表單保留。</strong> 從 <code>&lt;div class="content-grid"&gt;</code> 的開頭到 <code>&lt;aside&gt;</code> 前，包含表單區的 <code>&lt;section&gt;</code>、<code>&lt;form&gt;</code>、四個輸入欄位、場次選項、驗證訊息與送出按鈕。外層 <code>content-grid</code> 最後的關閉標籤也保留。</p>
+<p class="no-print"><a href="#copy-manual-save-view">回到 A 的複製按鈕</a> · <a href="#save-view-aside-diff">看 B．右側提示</a></p>
+</section><section class="step print-page save-diff razor-save-diff" id="save-view-aside-diff">
+<h2>7. Index.cshtml 修改前後對照 B．右側提示</h2>
+<p>從 <code>&lt;aside&gt;</code> 選到 <code>&lt;/aside&gt;</code>。上方關閉表單的 <code>&lt;/form&gt;</code>、<code>&lt;/section&gt;</code>，和最下面關閉 <code>content-grid</code> 的 <code>&lt;/div&gt;</code> 都留著。</p>
+<p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
+<pre aria-label="改前、改後與保留行"><code><span class="diff-context">              &lt;button type=&quot;submit&quot;&gt;送出報名&lt;/button&gt;</span>
+<span class="diff-context">          &lt;/form&gt;</span>
+<span class="diff-context">      &lt;/section&gt;</span>
+<span class="diff-context">  </span>
+<span class="diff-removed">-     &lt;aside&gt;</span>
+<span class="diff-removed">-         @if (Model.Submitted)</span>
+<span class="diff-removed">-         {</span>
+<span class="diff-removed">-             &lt;section class=&quot;card success&quot; aria-live=&quot;polite&quot;&gt;</span>
+<span class="diff-removed">-                 &lt;h2&gt;報名資料已收到&lt;/h2&gt;</span>
+<span class="diff-removed">-                 &lt;dl&gt;</span>
+<span class="diff-removed">-                     &lt;dt&gt;參加者&lt;/dt&gt;&lt;dd&gt;@Model.Input.DisplayName&lt;/dd&gt;</span>
+<span class="diff-removed">-                     &lt;dt&gt;Email&lt;/dt&gt;&lt;dd&gt;@Model.Input.Email&lt;/dd&gt;</span>
+<span class="diff-removed">-                     &lt;dt&gt;場次&lt;/dt&gt;&lt;dd&gt;@Model.Input.Session&lt;/dd&gt;</span>
+<span class="diff-removed">-                     &lt;dt&gt;備註&lt;/dt&gt;&lt;dd&gt;@(string.IsNullOrWhiteSpace(Model.Input.Note) ? &quot;無&quot; : Model.Input.Note)&lt;/dd&gt;</span>
+<span class="diff-removed">-                 &lt;/dl&gt;</span>
+<span class="diff-removed">-                 &lt;p&gt;&lt;strong&gt;本週限制：&lt;/strong&gt;資料尚未寫入資料庫。&lt;/p&gt;</span>
+<span class="diff-removed">-             &lt;/section&gt;</span>
+<span class="diff-removed">-         }</span>
+<span class="diff-removed">- </span>
+<span class="diff-removed">-         &lt;section class=&quot;card checklist&quot;&gt;</span>
+<span class="diff-removed">-             &lt;h2&gt;上課驗收三條路&lt;/h2&gt;</span>
+<span class="diff-removed">-             &lt;ol&gt;</span>
+<span class="diff-removed">-                 &lt;li&gt;必填欄全空：顯示三個錯誤，不出現成功摘要。&lt;/li&gt;</span>
+<span class="diff-removed">-                 &lt;li&gt;Email 輸入 &lt;code&gt;abc&lt;/code&gt;：顯示格式錯誤。&lt;/li&gt;</span>
+<span class="diff-removed">-                 &lt;li&gt;合法假資料：摘要與輸入內容一致。&lt;/li&gt;</span>
+<span class="diff-removed">-             &lt;/ol&gt;</span>
+<span class="diff-removed">-         &lt;/section&gt;</span>
+<span class="diff-removed">-     &lt;/aside&gt;</span>
+<span class="diff-added">+     &lt;aside&gt;</span>
+<span class="diff-added">+         &lt;section class=&quot;card&quot;&gt;</span>
+<span class="diff-added">+             &lt;h2&gt;第二段完成&lt;/h2&gt;</span>
+<span class="diff-added">+             &lt;p&gt;送出後，請用 SSMS 查詢 dbo.Registrations，確認新增一列。下一段才加入網站清單。&lt;/p&gt;</span>
+<span class="diff-added">+             &lt;p&gt;按重新整理不會重送 POST；再按一次送出仍會新增一筆。&lt;/p&gt;</span>
+<span class="diff-added">+         &lt;/section&gt;</span>
+<span class="diff-added">+     &lt;/aside&gt;</span>
+<span class="diff-context">  &lt;/div&gt;</span></code></pre>
+<p>用「複製這段」取得純 Razor。兩個檔案都存好，再重建方案。</p>
+<p class="no-print"><a href="#copy-manual-save-aside">回到 B 的複製按鈕</a> · <a href="#step-8">下一步 加入查詢</a></p>
+</section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><button class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
 
     public async Task OnGetAsync()
     {
