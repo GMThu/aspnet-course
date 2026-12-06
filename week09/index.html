@@ -708,10 +708,8 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
     .ToListAsync();</pre><p>先停止偵錯。在 <code>Pages/Index.cshtml.cs</code>，把空的 <code>OnGet()</code> 換成清單屬性與查詢方法。<a href="materials/start-here.html#query-get-diff">看 OnGet() 修改前後</a>。</p><p class="note">OrderByDescending：大的 Id 在前。Take(10)：限制顯示，不會刪除其餘資料。</p>
   </div>
   <figure class="system-shot">
-    <a href="materials/images/registration-list.png" target="_blank" rel="noopener">
-      <img src="materials/images/registration-list.png" width="465" height="514" alt="最近 10 筆報名清單中，編號 2 的小安排在編號 1 的小晴上方，兩筆都有 Email、場次和備註。">
-    </a>
-    <figcaption>重新整理後仍看得到報名資料。編號 2 排在編號 1 前面。 <a href="materials/images/registration-list.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
+    <a href="materials/images/step8-f5-registration-list.png" target="_blank" rel="noopener"><img src="materials/images/step8-f5-registration-list.png" width="469" height="374" alt="最近 10 筆報名顯示編號 1 的小安，Email 是 xiaoan@example.com，場次是週三晚上，備註是帶手機。"></a>
+    <figcaption>按 F5 開啟後，清單查到第 7 步保存的 #1 小安。<a href="materials/start-here.html#step-8-f5-results">第 8 步實測畫面</a></figcaption>
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>18 / 24</span></div></section><section class="slide" id="slide-19" data-title="把查回來的集合，一筆一筆顯示。"><p class="eyebrow">RAZOR</p><h2>把查回來的集合，一筆一筆顯示。</h2><div class="body"><pre class="code" id="s-razor">@foreach (var item in Model.Registrations)
 {
@@ -730,10 +728,8 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
 }</pre><div class="grid"><article class="card"><h3>表單錯誤</h3><p>return Page() 保留輸入與錯誤訊息。</p></article><article class="card"><h3>已保存資料</h3><p>先 LoadRegistrationsAsync，清單仍會顯示；這裡不呼叫 SaveChanges。</p></article></div>
   </div>
   <figure class="system-shot">
-    <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">
-      <img src="materials/images/registration-validation.png" width="832" height="328" alt="表單的 Email 欄保留 abc 並顯示「Email 格式不正確」，右側清單仍顯示先前保存的兩筆資料。">
-    </a>
-    <figcaption>兩檔存檔，重建方案後按 F5。先確認能查到先前報名，再輸入 abc 測試：應顯示錯誤，清單仍在。 <a href="materials/images/registration-validation.png" target="_blank" rel="noopener">放大畫面</a></figcaption>
+    <a href="materials/images/step8-f5-invalid-email.png" target="_blank" rel="noopener"><img src="materials/images/step8-f5-invalid-email.png" width="1036" height="422" alt="左側 Email 欄保留 abc，並顯示「Email 格式不正確」，右側最近 10 筆報名仍顯示編號 1 的小安。"></a>
+    <figcaption>Email 填成 <code>abc</code> 送出後，畫面顯示錯誤，右側仍列出 #1 小安。<a href="materials/start-here.html#step-8-f5-results">第 8 步實測畫面</a></figcaption>
   </figure>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>20 / 24</span></div></section><section class="slide screenshot-slide" id="slide-21" data-title="用結果驗收，不只看成功文字。"><p class="eyebrow">VERIFY · 105–120 MIN</p><h2>用結果驗收，不只看成功文字。</h2><div class="body shot-layout verify-layout">
   <figure class="system-shot verify-website">

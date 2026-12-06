@@ -444,7 +444,21 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
         }
         &lt;p&gt;依 Id 由大到小，只顯示最近 10 筆；其他資料仍保存在資料庫。&lt;/p&gt;
     &lt;/section&gt;
-&lt;/aside&gt;</pre><p>兩個檔案都存檔後，重建方案並按 F5。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 先前保存在資料庫的報名出現在「最近 10 筆報名」。輸入錯誤時，右側清單仍在。</label></p></section><section class="step print-page save-diff razor-save-diff" id="query-view-diff">
+&lt;/aside&gt;</pre><p>兩個檔案都存檔後，重建方案並按 F5。<a href="#step-8-f5-results">對照下方的兩張實測畫面</a>。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 先前保存在資料庫的報名出現在「最近 10 筆報名」。輸入錯誤時，右側清單仍在。</label></p></section>
+<section class="step print-page" id="step-8-f5-results" aria-labelledby="step-8-f5-title">
+<h2 id="step-8-f5-title">第 8 步 F5 實測畫面</h2>
+<div class="vs-guide-shots">
+  <figure class="vs-guide-shot">
+    <a href="images/step8-f5-registration-list.png" target="_blank" rel="noopener"><img src="images/step8-f5-registration-list.png" width="469" height="374" alt="最近 10 筆報名顯示編號 1 的小安，Email 是 xiaoan@example.com，場次是週三晚上，備註是帶手機。"></a>
+    <figcaption>① 按 F5 開啟報名頁。右側「最近 10 筆報名」顯示第 7 步存入的 #1 小安。請用自己在第 7 步記下的編號核對。</figcaption>
+  </figure>
+  <figure class="vs-guide-shot">
+    <a href="images/step8-f5-invalid-email.png" target="_blank" rel="noopener"><img src="images/step8-f5-invalid-email.png" width="1036" height="422" alt="左側 Email 欄保留 abc，並顯示「Email 格式不正確」，右側最近 10 筆報名仍顯示編號 1 的小安。"></a>
+    <figcaption>② 填入顯示名稱，選好場次，並把 Email 填成 <code>abc</code> 再按「送出報名」。Email 欄下方顯示「Email 格式不正確」，右側仍列出 #1 小安。</figcaption>
+  </figure>
+</div>
+</section>
+<section class="step print-page save-diff razor-save-diff" id="query-view-diff">
 <h2>8. Index.cshtml 修改前後對照</h2>
 <p>找到第 7 步顯示「第二段完成」的 <code>&lt;aside&gt;</code>，從開頭選到 <code>&lt;/aside&gt;</code>，換成「最近 10 筆報名」區塊。對照圖將標籤分行呈現。若 <code>&lt;/aside&gt;</code> 與最後的 <code>&lt;/div&gt;</code> 在同一行，選到 <code>&lt;/aside&gt;</code> 的 <code>&gt;</code> 就停。</p>
 <p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
