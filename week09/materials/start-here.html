@@ -120,16 +120,81 @@ public class CampusActivityContext : DbContext
 using Week09Lab.Data;</pre><button class="action secondary sql-copy" data-copy="manual-program-service">複製這段</button><pre class="code" id="manual-program-service">builder.Services.AddDbContext&lt;CampusActivityContext&gt;(options =&gt;
     options.UseSqlServer(builder.Configuration.GetConnectionString(&quot;CampusActivity&quot;)));</pre><h3>appsettings.json</h3><p>把這一段放在檔案第一個 <code>{</code> 下一行、<code>"Logging"</code> 之前。Server 填 SSMS 連線成功的同一個執行個體，JSON 反斜線寫兩個。</p><button class="action secondary sql-copy" data-copy="manual-connection">複製這段</button><pre class="code" id="manual-connection">  &quot;ConnectionStrings&quot;: {
     &quot;CampusActivity&quot;: &quot;Server=localhost\\SQLEXPRESS;Database=CampusActivityLab09;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True&quot;
-  },</pre><p class="note">這是本機練習的連線設定。存檔後選「建置 → 重建方案」，確認成功才到下一步建立 Migration。<a href="images/vs2026-rebuild-menu.png">查看實機選單</a>。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> Program.cs 的連線鍵和 appsettings.json 都是 CampusActivity，資料庫是 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-5"><h2>5. Migration：先產生變更，再套用到 SQL Server</h2><ol><li>此步使用自己的 Starter 工作副本，已完成步驟 2–4 並重建成功。網站保持停止，用 Windows 檔案總管開啟 Week09Lab 資料夾。</li><li>雙擊 <code>Create-Migration.cmd</code>。看到 Migrations 資料夾後，再雙擊 <code>Apply-Migration.cmd</code>，這一步才會連到 SQL Server 建庫及建表。若看不到 <code>.cmd</code>，用「檢視 → 顯示 → 副檔名」確認，或看<a href="images/windows-migration-files.png">實機檔案總管畫面</a>。</li><li>若工作專案已有自己的 Migrations，直接雙擊 <code>Apply-Migration.cmd</code>。資料庫若來自另一份專案，先請教師核對 MigrationId，不直接套用。</li><li>不要在 SSMS 手動 CREATE TABLE，也不要使用 EnsureCreated；本週交給 Migration 管理新資料庫。</li></ol><p id="migration-fallback"><strong>找不到腳本時</strong>，在含 <code>Week09Lab.csproj</code> 和 <code>.config/dotnet-tools.json</code> 的工作資料夾開啟 PowerShell，依序執行 <code>dotnet tool restore</code>、<code>dotnet ef migrations add InitialCreate</code>、<code>dotnet ef database update</code>。每個指令成功才繼續。有自己的 Migration 時，略過 <code>migrations add</code>。</p><p class="note">套用完成時通常顯示 Done；沒有待套用變更也可能顯示資料庫已是最新。遇到同名物件錯誤先核對目的地與 Migration 歷史，不刪學生資料。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>專案有 Migrations，「套用 Migration」沒有報錯。到 SSMS 重新整理後看到 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-6"><h2>6. 第一個停點：用 SSMS 核對五個欄位</h2><ol><li>沿用第八週的 Windows 驗證連線。在「物件總管」右鍵點「資料庫」並重新整理，展開 CampusActivityLab09 → 資料表。</li><li>展開 dbo.Registrations → 資料行（Columns），確認五欄。Id 是 int 主鍵與自動編號，其餘文字欄位長度與 Registration 相同。<a href="images/ssms-registration-columns.png">查看實機資料行</a>。</li><li>會另外看到 __EFMigrationsHistory；這是 EF Core 的變更紀錄，不是學生報名表。</li><li>在 SSMS 工具列按「新增查詢」，把 verify-in-ssms.sql 的內容貼到空白編輯區，按 F5。記下目前筆數。<a href="images/ssms-checkpoint-empty.png">查看新增查詢及實機結果</a>。尚未新增時為 0；沿用舊練習資料時不一定為 0。</li></ol><button class="action secondary sql-copy" data-copy="g-verify">複製程式碼</button><pre class="code" id="g-verify">USE CampusActivityLab09;
+  },</pre><p class="note">這是本機練習的連線設定。存檔後選「建置 → 重建方案」，確認成功才到下一步建立 Migration。<a href="images/vs2026-rebuild-menu.png">查看實機選單</a>。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> Program.cs 的連線鍵和 appsettings.json 都是 CampusActivity，資料庫是 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-5"><h2>5. Migration：先產生變更，再套用到 SQL Server</h2><ol><li>此步使用自己的 Starter 工作副本，已完成步驟 2–4 並重建成功。網站保持停止，用 Windows 檔案總管開啟 Week09Lab 資料夾。</li><li><strong>Create-Migration.cmd</strong>：在專案根目錄產生 <code>Migrations</code>。看到 <code>…_InitialCreate.cs</code> 與 <code>…ModelSnapshot.cs</code> 代表已產生建表程式碼。這時 SQL Server 的資料庫和資料表還沒有變動。</li><li><strong>Apply-Migration.cmd</strong>：依照 <code>appsettings.json</code> 連線到 SQL Server，必要時建立 <code>CampusActivityLab09</code>，再建立 <code>dbo.Registrations</code> 和 <code>dbo.__EFMigrationsHistory</code>。全新資料表的報名筆數是 <strong>0</strong>，要到第 7 步送出表單才會新增。</li><li>若工作專案已有自己的 Migrations，直接雙擊 <code>Apply-Migration.cmd</code>。資料庫若來自另一份專案，先請教師核對 MigrationId，不直接套用。</li><li>不要在 SSMS 手動 CREATE TABLE，也不要使用 EnsureCreated；本週交給 Migration 管理新資料庫。</li></ol><p id="migration-fallback"><strong>找不到腳本時</strong>，在含 <code>Week09Lab.csproj</code> 和 <code>.config/dotnet-tools.json</code> 的工作資料夾開啟 PowerShell，依序執行 <code>dotnet tool restore</code>、<code>dotnet ef migrations add InitialCreate</code>、<code>dotnet ef database update</code>。每個指令成功才繼續。有自己的 Migration 時，略過 <code>migrations add</code>。</p><p class="note">兩支腳本都會在結尾等你按鍵。<code>Press any key to continue</code> 只表示腳本結束。先往上看是否有 <code>Done.</code>、<code>Build failed</code> 或其他錯誤，再用 <a href="#step-6">第 6 步</a> 到 SSMS 核對。找不到副檔名時用「檢視 → 顯示 → 副檔名」，也可<a href="images/windows-migration-files.png">對照檔案總管</a>。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>專案有 Migrations，「套用 Migration」沒有報錯。到 SSMS 重新整理後看到 CampusActivityLab09。</label></p></section><section class="step print-page" id="step-6"><h2>6. 第一個停點：用 SSMS 核對五個欄位</h2><ol><li>沿用第八週的 Windows 驗證連線。在「物件總管」右鍵點「資料庫」並重新整理，展開 CampusActivityLab09 → 資料表。</li><li>展開 dbo.Registrations → 資料行（Columns），確認五欄。Id 是 int 主鍵與自動編號，其餘文字欄位長度與 Registration 相同。<a href="images/ssms-registration-columns.png">查看實機資料行</a>。</li><li>會另外看到 __EFMigrationsHistory；這是 EF Core 的變更紀錄，不是學生報名表。</li><li>在 SSMS 工具列按「新增查詢」，把 verify-in-ssms.sql 的內容貼到空白編輯區，按 F5。記下目前筆數。<a href="images/ssms-checkpoint-empty.png">查看新增查詢及實機結果</a>。尚未新增時為 0；沿用舊練習資料時不一定為 0。</li></ol><button class="action secondary sql-copy" data-copy="g-verify">複製程式碼</button><pre class="code" id="g-verify">USE CampusActivityLab09;
 GO
 SELECT DB_NAME() AS CurrentDatabase;
 SELECT COUNT(*) AS TotalCount FROM dbo.Registrations;
 SELECT TOP (10) Id, DisplayName, Email, Session, Note
 FROM dbo.Registrations
-ORDER BY Id DESC;</pre><p class="note">到這裡先停下核對，再休息 5 分鐘。若不見資料庫，回到 database update 的第一個錯誤，不要直接跳到送表單。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>CurrentDatabase 為 CampusActivityLab09，五欄正確；SELECT 能執行，記下新增前筆數。</label></p></section><section class="step print-page" id="step-7"><h2>7. 在 PageModel 加入保存流程</h2><p>先停止偵錯。方案總管展開 <code>Pages → Index.cshtml</code>，開啟內嵌的 <code>Index.cshtml.cs</code>。<a href="images/vs2026-index-post-edit.png">查看實機位置</a>，再照下面三個位置修改。</p><h3>檔案最上方</h3><button class="action secondary sql-copy" data-copy="manual-save-usings">複製這段</button><pre class="code" id="manual-save-usings">using Microsoft.EntityFrameworkCore;
+ORDER BY Id DESC;</pre><p class="note">到這裡先停下核對，再休息 5 分鐘。若不見資料庫，回到 database update 的第一個錯誤，不要直接跳到送表單。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>CurrentDatabase 為 CampusActivityLab09，五欄正確；SELECT 能執行，記下新增前筆數。</label></p></section><section class="step print-page" id="step-7"><h2>7. 在 PageModel 加入保存流程</h2><p>先停止偵錯。到方案總管展開 <code>Pages → Index.cshtml</code> 左邊的小箭頭，雙擊下面的 <strong><code>Index.cshtml.cs</code></strong>。<a href="images/vs2026-index-post-edit.png">查看實機位置</a>。本頁改 C#，下一頁再改 <code>Index.cshtml</code>；兩個檔案都存好再重建。下面三段請各貼一次。若已加了 using 和建構函式，往下做第 ③ 段。</p><details class="no-print"><summary>也可複製整份 Index.cshtml.cs（第 7 步完成版）</summary><p>若你的檔案只做了本講義前面的步驟，可在 <code>Index.cshtml.cs</code> 按 Ctrl+A，再用下面整份取代。接著前往<a href="#save-view">同一步的 Index.cshtml</a>。已有自訂程式時，請用下方的分段方式。</p><button class="action secondary sql-copy" data-copy="full-save-model">複製整份 Index.cshtml.cs</button><pre class="code" id="full-save-model">using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Week09Lab.Data;
-using Week09Lab.Models;</pre><h3>IndexModel 類別裡，在 [BindProperty] 前</h3><button class="action secondary sql-copy" data-copy="manual-save-inject">複製這段</button><pre class="code" id="manual-save-inject">    private readonly CampusActivityContext _db;
-    public IndexModel(CampusActivityContext db) { _db = db; }</pre><h3>從 public bool Submitted 開始，到 public class RegistrationInput 前</h3><p>選取舊的 <code>Submitted</code>、<code>OnGet()</code> 和 <code>OnPost()</code>，換成下面這段。保留原本的 <code>RegistrationInput</code>。</p><button class="action secondary sql-copy" data-copy="manual-save-handlers">複製這段</button><pre class="code" id="manual-save-handlers">    [TempData]
+using Week09Lab.Models;
+
+namespace Week09Lab.Pages;
+
+public class IndexModel : PageModel
+{
+    private readonly CampusActivityContext _db;
+    public IndexModel(CampusActivityContext db) { _db = db; }
+
+    [BindProperty]
+    public RegistrationInput Input { get; set; } = new();
+
+    [TempData]
+    public string? SavedMessage { get; set; }
+
+    public void OnGet() { }
+
+    public async Task&lt;IActionResult&gt; OnPostAsync()
+    {
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        var registration = new Registration
+        {
+            DisplayName = Input.DisplayName,
+            Email = Input.Email,
+            Session = Input.Session,
+            Note = Input.Note
+        };
+        _db.Registrations.Add(registration);
+        await _db.SaveChangesAsync();
+        SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;
+        return RedirectToPage();
+    }
+
+    public class RegistrationInput
+    {
+        [Required(ErrorMessage = &quot;請輸入顯示名稱&quot;)]
+        [StringLength(20, ErrorMessage = &quot;顯示名稱最多 20 字&quot;)]
+        [Display(Name = &quot;顯示名稱&quot;)]
+        public string DisplayName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;請輸入 Email&quot;)]
+        [EmailAddress(ErrorMessage = &quot;Email 格式不正確&quot;)]
+        [StringLength(254, ErrorMessage = &quot;Email 最多 254 字&quot;)]
+        [Display(Name = &quot;Email&quot;)]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;請選擇參加場次&quot;)]
+        [RegularExpression(&quot;^(週三晚上|週六下午)$&quot;, ErrorMessage = &quot;請選擇有效場次&quot;)]
+        [StringLength(20)]
+        [Display(Name = &quot;參加場次&quot;)]
+        public string Session { get; set; } = string.Empty;
+
+        [StringLength(100, ErrorMessage = &quot;備註最多 100 字&quot;)]
+        [Display(Name = &quot;備註&quot;)]
+        public string? Note { get; set; }
+    }
+}</pre></details><h3>① 在檔案最上方加入 using</h3><button class="action secondary sql-copy" data-copy="manual-save-usings">複製這段</button><pre class="code" id="manual-save-usings">using Microsoft.EntityFrameworkCore;
+using Week09Lab.Data;
+using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] 前加入建構函式</h3><button class="action secondary sql-copy" data-copy="manual-save-inject">複製這段</button><pre class="code" id="manual-save-inject">    private readonly CampusActivityContext _db;
+    public IndexModel(CampusActivityContext db) { _db = db; }</pre><h3>③ 換掉 Submitted、OnGet() 和 OnPost()</h3><p><strong>選取起點：</strong>從 <code>public bool Submitted { get; set; }</code> 這一行開頭開始。<strong>選取終點：</strong>到 <code>Submitted = true;</code> 下一行、關閉舊 <code>OnPost()</code> 的 <code>}</code> 為止（這個大括號要選進去）。貼上下面這段取代選取內容。</p><p>上方的 <code>[BindProperty]</code> 和 <code>Input</code>，以及下方 <code>public class RegistrationInput</code> 起的整段驗證程式都留著。貼好後，<code>OnPostAsync()</code> 會在 <code>RegistrationInput</code> 的上方。</p><button class="action secondary sql-copy" data-copy="manual-save-handlers">複製這段</button><pre class="code" id="manual-save-handlers">    [TempData]
     public string? SavedMessage { get; set; }
 
     public void OnGet() { }

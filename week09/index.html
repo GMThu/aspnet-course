@@ -629,10 +629,10 @@ using Week09Lab.Data;</pre>
     <figcaption>實機畫面隱藏了 <code>.cmd</code>。可用「檢視 → 顯示 → 副檔名」確認。</figcaption>
   </figure>
   <ol>
-    <li>先雙擊 <code>Create-Migration.cmd</code>。</li>
-    <li>看到 <code>Migrations</code> 資料夾後，再雙擊 <code>Apply-Migration.cmd</code>。套用成功再去 SSMS 核對。</li>
+    <li><code>Create-Migration.cmd</code>：產生專案內的 <code>Migrations</code> 和 <code>InitialCreate</code> 檔案。</li>
+    <li><code>Apply-Migration.cmd</code>：在 SQL Server 建庫、建表。全新表的筆數是 0。</li>
   </ol>
-  <p class="note">已有本專案的 Migration 時做第②步。若找不到 <code>.cmd</code>，請<a href="materials/Week09-student.zip">重新下載學生包</a>或<a href="materials/start-here.html#migration-fallback">使用 PowerShell 指令</a>。</p>
+  <p class="note">看到 <code>Press any key</code> 時先往上找 <code>Done.</code> 或錯誤，再到下一張用 SSMS 核對。缺少腳本可<a href="materials/start-here.html#migration-fallback">使用 PowerShell</a>。</p>
 </div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>13 / 24</span></div></section><section class="slide" id="slide-14" data-title="到 SSMS 看見五個欄位。"><p class="eyebrow">CHECKPOINT 1 · 完成後休息 5 分鐘</p><h2>到 SSMS 看見五個欄位。</h2><div class="body shot-layout checkpoint-layout">
   <div>
     <p>用 SSMS 連到第 12 張的伺服器。開「新增查詢」，貼上 SQL，再按 F5。</p>
@@ -659,12 +659,12 @@ ORDER BY Id DESC;</pre>
   </div>
   <div class="registration-edit-views">
     <div id="registration-post-edit">
-      <p class="small"><strong>① Index.cshtml.cs</strong> 在方案總管展開 <code>Index.cshtml</code> 找到此檔。從 <code>public bool Submitted</code> 選到舊 <code>OnPost()</code> 的最後一個 <code>}</code>，保留 <code>RegistrationInput</code>。</p>
+      <p class="small"><strong>① Index.cshtml.cs</strong> 在方案總管展開 <code>Index.cshtml</code> 找到此檔。從 <code>public bool Submitted</code> 選到 <code>Submitted = true;</code> 下一行的 <code>}</code>（含大括號）。保留 <code>public class RegistrationInput</code> 起的內容。</p>
       <figure class="system-shot">
         <a href="materials/images/vs2026-index-post-edit.png" target="_blank" rel="noopener">
           <img src="materials/images/vs2026-index-post-edit.png" width="1104" height="426" alt="Visual Studio 編輯器顯示 Index.cshtml.cs 的 using，右側方案總管顯示它內嵌在 Index.cshtml 下。">
         </a>
-        <figcaption><a href="materials/start-here.html#step-7">using 和 Context 的位置</a> · <a href="materials/start-here.html#manual-save-handlers">複製保存程式碼</a></figcaption>
+        <figcaption><a href="materials/start-here.html#step-7">分段位置及整份 Index.cshtml.cs</a> · <a href="materials/start-here.html#manual-save-handlers">複製替換片段</a></figcaption>
       </figure>
     </div>
     <div id="registration-view-edit">
