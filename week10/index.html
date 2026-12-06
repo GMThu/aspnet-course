@@ -1,170 +1,208 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>東海 ASP.NET｜第十週：修改一筆報名的備註</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>ASP.NET Week 10｜修改一筆報名的備註</title>
+<meta name="description" content="東海 ASP.NET 課程第十週，先補完新增與查詢，再用 Razor Pages 修改一筆報名的備註。">
 <style>
-:root { color-scheme: light; --ink:#242a29; --muted:#515c56; --accent:#76501b; --line:#d9ded8; --paper:#fffcf6; --panel:#f4f6f2; }
-* { box-sizing:border-box; }
-body { margin:0; font:1rem/1.7 system-ui, "Noto Sans TC", sans-serif; color:var(--ink); background:var(--paper); }
-main { width:min(100% - 2rem, 51rem); margin:auto; padding:2.5rem 0 3.5rem; }
-header { border-bottom:1px solid var(--line); padding-bottom:1.5rem; }
-.eyebrow { color:var(--accent); font-weight:700; letter-spacing:.04em; margin:0; }
-h1,h2,h3 { line-height:1.3; }
-h1 { font-size:clamp(1.9rem, 5vw, 3rem); margin:.35rem 0 .75rem; }
-h2 { font-size:1.5rem; margin:2.2rem 0 .75rem; }
-h3 { font-size:1.1rem; margin:1.5rem 0 .5rem; }
-p, ul, ol { margin:.6rem 0 1rem; }
-li + li { margin-top:.4rem; }
-a { color:#285c4c; text-underline-offset:.17em; }
-.plan { display:grid; grid-template-columns:auto 1fr; gap:.28rem .95rem; margin:.8rem 0 0; }
-.plan dt { color:var(--muted); font-variant-numeric:tabular-nums; }
-.plan dd { margin:0; }
-.note { border-left:3px solid #a37333; padding:.55rem .8rem; background:#f8f1e5; }
-.example { background:var(--panel); border:1px solid var(--line); border-radius:.45rem; margin:.8rem 0 1.2rem; }
-.tool { padding:.28rem .65rem; margin:.45rem .65rem 0; font:inherit; font-size:.84rem; border:1px solid #a0aa9d; border-radius:.3rem; background:white; color:var(--ink); cursor:pointer; }
-pre { overflow:auto; padding:.65rem .9rem .9rem; margin:0; font-size:.88rem; line-height:1.5; tab-size:4; }
-p code, li code { overflow-wrap:anywhere; }
-@media print {
-  body { background:white; }
-  main { width:auto; padding:0; }
-  .tool { display:none; }
-  pre { white-space:pre-wrap; overflow:visible; }
-  h2,h3 { break-after:avoid; }
-}
-</style>
-</head>
-<body>
-<main>
-<header>
-<p class="eyebrow">東海大學 ASP.NET 課程 · 第十週學生講義</p>
-<h1>修改一筆報名的備註</h1>
-<p>延續第九週的校園活動報名專案 <code>Week09Lab</code>。新功能只改一個欄位：從「最近 10 筆報名」選一筆，讀出原備註，再儲存新備註。</p>
-<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週 EF Core 逐步指南</a>
-<button class="tool" type="button" id="print">列印／另存 PDF</button>
-</header>
-<section aria-labelledby="plan">
-<h2 id="plan">上課流程（120 分鐘）</h2>
-<dl class="plan">
-<dt>0–65 分</dt><dd>從上次的進度接續，完成新增、查回清單和重開驗收。</dd>
-<dt>65–90 分</dt><dd>跟做「修改備註」。</dd>
-<dt>90–110 分</dt><dd>完成課堂小練習。</dd>
-<dt>110–120 分</dt><dd>保留給除錯和同學互相驗收。</dd>
-</dl>
-</section>
-<section aria-labelledby="check">
-<h2 id="check">一、把第九週的流程跑通</h2>
-<ol>
-<li>開啟自己的 <code>Week09Lab</code>，確認它使用 <code>CampusActivityLab09</code>。從第九週指南尚未完成的地方繼續，保留你的連線設定與 Migration。</li>
-<li>送出一筆合法假資料，例如「小安／xiaoan@example.com／週三晚上」，記下清單上的 <code>Id</code>。</li>
-<li>停止偵錯再用 F5 重開。看到同一個 <code>Id</code> 仍在「最近 10 筆報名」，就可以往下做。</li>
-</ol>
-<p class="note">如果本節還卡在建表、儲存或查詢，今天先把這三步做通。修改備註跟著老師看一次示範即可。</p>
-</section>
-<section aria-labelledby="edit">
-<h2 id="edit">二、跟著做：修改備註</h2>
-<p><strong>資料怎麼走</strong>　列表帶入 <code>Id</code> → GET 查出原備註 → POST 驗證新備註 → 儲存後回列表。</p>
-<h3>1. 在列表加上「修改備註」</h3>
-<p>打開 <code>Pages/Index.cshtml</code>，找到 <code>foreach (var item in Model.Registrations)</code>。在每筆 <code>&lt;li&gt;</code> 裡，將這一行放到顯示報名編號的 <code>&lt;strong&gt;</code> 下一行。</p>
-<div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
-<h3>2. 新增備註表單</h3>
-<p>在 <code>Pages</code> 建立 <code>EditNote.cshtml</code>，貼上以下內容。表單送出時會把該筆報名的 <code>Id</code> 傳回同一頁。</p>
-<div class="example"><button class="tool" type="button" data-copy="page-code">複製程式碼</button><pre><code id="page-code">@page
-@model EditNoteModel
-@{ ViewData["Title"] = "修改備註"; }
+:root{color-scheme:dark;--bg:#07151a;--panel:#102a31;--panel2:#173a42;--ink:#f8f4e8;--muted:#b8ccd0;--line:#37616a;--lime:#dcf58f;--cyan:#64ddd2;--gold:#f5bd62;--coral:#ff8976;--ok:#9fe2a5;--shadow:0 28px 70px #0008}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}body{overflow:hidden}.viewport{position:fixed;inset:0 0 74px}.deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:top left}.slide{display:none;position:absolute;inset:0;padding:72px 92px 68px;overflow:hidden;background:radial-gradient(circle at 92% 3%,#1f666a44,transparent 30%),linear-gradient(145deg,#0c2027,#07151a 68%);border:1px solid #2b515b}.slide.active{display:block;animation:fade .18s ease}.slide:after{content:"";position:absolute;right:-120px;bottom:-175px;width:410px;height:410px;border:1px solid #64ddd222;border-radius:50%;pointer-events:none}@keyframes fade{from{opacity:.35}to{opacity:1}}h1,h2,h3,p{margin-top:0}h1{font-size:78px;line-height:1.06;letter-spacing:-3px;margin-bottom:26px}h2{font-size:54px;line-height:1.14;letter-spacing:-1.6px;margin-bottom:26px}h3{font-size:26px;line-height:1.3;margin-bottom:10px}p,li{font-size:24px;line-height:1.5}.lead{font-size:30px;line-height:1.5;color:var(--muted);max-width:1160px}.eyebrow{font-size:17px;font-weight:900;letter-spacing:3px;color:var(--lime);text-transform:uppercase;margin-bottom:16px}.accent{color:var(--lime)}.cyan{color:var(--cyan)}.gold{color:var(--gold)}.coral{color:var(--coral)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.grid.three{grid-template-columns:repeat(3,1fr)}.card{padding:24px 27px;background:#102a31dd;border:1px solid var(--line);border-radius:10px}.card strong{color:var(--lime)}.card p,.card li{font-size:21px}.number{display:grid;place-items:center;width:48px;height:48px;margin-bottom:15px;border:1px solid var(--cyan);color:var(--cyan);font-size:21px;font-weight:900;border-radius:50%}.code{padding:21px 25px;background:#040d10;border:1px solid #37616a;border-radius:9px;color:#d9edf0;font:19px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.code .hi{color:var(--lime)}.code .key{color:var(--cyan)}.code .bad{color:var(--coral)}.note,.success,.warning{padding:17px 21px;border-radius:8px;font-size:21px;line-height:1.5}.note{background:#11343d;border:1px solid #35717d}.success{background:#173a27;border:1px solid #4f8f5d}.warning{background:#3b241f;border:1px solid #955b4f}.flow{display:flex;align-items:stretch;gap:10px;margin-top:28px}.flow .step{flex:1;min-width:0;padding:21px 13px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:9px}.flow .step.active{border-color:var(--lime);box-shadow:0 0 0 3px #dcf58f25;background:#1b3b35}.flow .step b{display:block;color:var(--lime);font-size:17px;margin-bottom:8px}.flow .step span{font-size:18px}.arrow{display:grid;place-items:center;color:var(--cyan);font-size:30px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:22px}.action,.toolbtn{min-height:46px;padding:9px 18px;border:1px solid var(--lime);border-radius:7px;background:var(--lime);color:#142214;font:inherit;font-weight:900;text-decoration:none;cursor:pointer}.action.secondary,.toolbtn{background:transparent;color:var(--ink);border-color:var(--line)}.action.cyan-btn{background:var(--cyan);border-color:var(--cyan);color:#092124}.action:focus-visible,.toolbtn:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:4px}.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.journey article{min-height:150px;padding:22px;background:var(--panel);border-top:5px solid var(--cyan)}.journey b{display:block;font-size:26px;color:var(--lime);margin-bottom:8px}.journey span{font-size:18px;color:var(--muted)}.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center}.compare .arrow{font-size:54px}.model-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.model-pair article{padding:24px;border:1px solid var(--line);background:var(--panel)}.model-pair h3{color:var(--lime)}.database{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:center}.db-icon{display:grid;place-items:center;width:230px;height:230px;border:2px solid var(--cyan);border-radius:50%;font-size:35px;font-weight:900;color:var(--cyan);box-shadow:inset 0 0 65px #64ddd21f}.section-chip{display:inline-flex;padding:7px 15px;border:1px solid var(--cyan);color:var(--cyan);font-weight:900;letter-spacing:1px;border-radius:999px;margin-bottom:18px}.practice-slide{background:linear-gradient(120deg,#112b18,#081f20 70%)}.practice-head{display:flex;justify-content:space-between;align-items:start;gap:28px}.practice-head h2{margin-bottom:12px}.practice-time{display:flex;align-items:baseline;gap:10px;color:var(--lime)}.practice-time strong{font-size:88px;line-height:.8}.practice-time span{font-size:24px;font-weight:900}.practice-demo{display:inline-block;color:var(--cyan);font-size:18px;font-weight:900}.practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}.practice-grid .card{padding:17px 21px}.practice-grid h3{color:var(--lime)}.practice-grid li{font-size:18px;line-height:1.35}.teacher-now{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:13px 17px;background:#0b1710;border:1px dashed #64865b}.teacher-now p{font-size:16px;line-height:1.3;margin:0}.check{display:flex;gap:11px;align-items:flex-start;margin-top:10px;font-size:18px}.check input{width:23px;height:23px;accent-color:var(--lime)}.quiz-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.quiz-option{min-height:48px;border:1px solid var(--line);background:#102a31;color:var(--ink);font:inherit;font-weight:800;border-radius:8px;cursor:pointer}.quiz-option:hover,.quiz-option:focus-visible{border-color:var(--cyan)}.quiz-option.correct{background:#1b4a31;border-color:#8ceeb2}.quiz-option.wrong{background:#54281f;border-color:var(--coral)}.quiz-feedback{margin:10px 0 0;color:var(--muted);font-weight:800;min-height:28px}.footerline{position:absolute;left:92px;right:92px;bottom:22px;display:flex;justify-content:space-between;color:#92aeb2;font-size:15px}.toolbar{position:fixed;inset:auto 0 0;height:74px;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#040b0eef;border-top:1px solid #284851;z-index:20}.tools{display:flex;gap:8px;align-items:center}.toolbtn{min-height:44px;padding:7px 13px;font-size:15px}.counter{font:800 17px ui-monospace,monospace;color:var(--lime);min-width:90px;text-align:center}.progress{position:fixed;left:0;bottom:73px;height:3px;background:var(--lime);z-index:21;transition:width .2s}.overview{position:fixed;inset:0;z-index:30;padding:30px;background:#071317f7;overflow:auto}.overview-head{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:auto}.overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:1200px;margin:22px auto}.overview-grid button{min-height:104px;padding:15px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);cursor:pointer}.overview-grid b{display:block;color:var(--lime);margin-bottom:7px}.overview-grid span{font-size:15px}[hidden]{display:none!important}.reading body{overflow:auto}.reading .viewport{position:static}.reading .deck{position:static;width:auto;height:auto;transform:none!important}.reading .slide{display:block;position:relative;min-height:720px;margin:20px auto;max-width:1300px}.reading .toolbar,.reading .progress{display:none}.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.timeline article{padding:25px;background:var(--panel);border:1px solid var(--line)}.timeline strong{display:block;font-size:45px;color:var(--lime)}.test-table{width:100%;border-collapse:collapse;margin-top:14px}.test-table th,.test-table td{border:1px solid var(--line);padding:13px 16px;text-align:left;font-size:19px}.test-table th{color:var(--lime);background:#123039}.callout{font-size:28px;padding:22px;border-left:7px solid var(--lime);background:#122f37}.small{font-size:17px;color:var(--muted)}
+@media(max-height:760px) and (min-width:800px){.viewport{inset:0 0 64px}.toolbar{height:64px}.progress{bottom:63px}.deck{height:650px}.slide{padding:36px 68px 42px}h1{font-size:58px}h2{font-size:40px}h3{font-size:23px}p,li{font-size:22px}.lead{font-size:26px}.card{padding:14px 17px}.card p,.card li{font-size:18px}.footerline{left:68px;right:68px;bottom:13px}.journey article{min-height:112px;padding:14px}.journey b{font-size:21px}.practice-time strong{font-size:66px}.practice-grid{gap:10px;margin-top:7px}.practice-grid .card{padding:8px 13px}.practice-grid li{font-size:16px;line-height:1.18}.teacher-now{padding:7px 11px}.teacher-now p{font-size:14px;line-height:1.2}.check{font-size:15px;margin-top:5px}.code{font-size:16px;line-height:1.34;padding:13px 17px}.flow{gap:7px;margin-top:16px}.flow .step{padding:12px 8px}.flow .step span{font-size:15px}.timeline article{padding:16px}.timeline strong{font-size:34px}.callout{font-size:21px;padding:9px 14px}.test-table th,.test-table td{padding:8px 11px;font-size:16px}}
+@media(max-width:720px), (max-height:480px) and (max-width:900px){html,body{max-width:100%;overflow-x:hidden}body{overflow-y:auto}.viewport{position:static;max-width:100%;overflow:hidden}.deck{position:static;width:100%;max-width:100%;height:auto;transform:none!important}.slide{display:block;position:relative;inset:auto;width:100%;max-width:100%;min-height:0;margin:0 0 12px;padding:32px 30px 60px 20px;overflow:hidden}.slide:not(.active){display:block}.slide>*{min-width:0}.toolbar,.progress{display:none}h1{font-size:42px;letter-spacing:-1px}h2{font-size:33px;letter-spacing:-.5px}h3{font-size:23px}h1,h2,h3,p,.lead,.eyebrow{max-width:100%;overflow-wrap:anywhere}p,li,.lead{font-size:18px}.grid,.grid.three,.journey,.compare,.model-pair,.database,.practice-grid,.teacher-now,.timeline{grid-template-columns:minmax(0,1fr)}.practice-head{display:block}.practice-time{margin:17px 0}.practice-time strong{font-size:66px}.db-icon{width:180px;height:180px}.flow{display:grid;grid-template-columns:1fr}.flow .arrow,.compare .arrow{transform:rotate(90deg)}.footerline{left:20px;right:20px}.overview{display:none}.code{max-width:100%;font-size:15px;overflow-wrap:anywhere}.test-table{display:block;max-width:100%;overflow-x:auto}.actions{display:grid;grid-template-columns:1fr}.action{text-align:center}.teacher-now{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:16in 9in;margin:0}@media(max-width:700px){.quiz-row{grid-template-columns:1fr 1fr}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}html,body{background:#fff}body{overflow:visible}.viewport,.deck{position:static!important;width:auto;height:auto;transform:none!important}.toolbar,.progress,.overview{display:none!important}.slide{display:block!important;position:relative!important;width:16in;height:9in;min-height:9in;page-break-after:always;overflow:hidden;padding:50px 64px 46px;background:#0b1c21!important}.slide:last-child{page-break-after:auto}h1{font-size:50px}h2{font-size:37px}h3{font-size:19px}p,li,.lead{font-size:15px}.card p,.card li{font-size:13px}.code{font-size:12px}.practice-grid li{font-size:12px}.practice-time strong{font-size:58px}.teacher-now p{font-size:11px}.footerline{left:64px;right:64px;bottom:15px}.flow .step{padding:13px 8px}.flow .step span{font-size:12px}.journey article{min-height:110px}.journey span{font-size:13px}.test-table th,.test-table td{font-size:12px;padding:8px 10px}.callout{font-size:20px;padding:12px}}
 
-&lt;section class="card"&gt;
+.reading .slide{min-height:0;padding-bottom:76px}.reading body{padding-bottom:70px}.reading .toolbar{display:flex}.reading .progress{display:block}.reading .slide:after{display:none}.reading .overview{display:block}.reading .viewport{padding-bottom:80px}.slide .body{max-height:660px}.reading .slide .body{max-height:none}.code{font-size:23px;line-height:1.5}.sql-copy{font-size:17px;margin:10px 0}.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b2027}.mockbar{padding:12px 18px;background:#24434b;color:var(--lime);font-size:20px}.mockbody{padding:20px;font-size:22px;line-height:1.8}.tiny{font-size:17px}.checklist{display:grid;gap:10px}.checklist label{padding:12px;background:var(--panel);font-size:22px}.checklist input{width:22px;height:22px;accent-color:var(--lime)}details{padding:14px 18px;border:1px solid var(--line);margin-top:14px}summary{cursor:pointer;font-size:22px;color:var(--cyan)}.mini-nav{font-size:18px;margin-bottom:20px}.mini-nav a{color:var(--cyan)}
+@media(max-height:760px) and (min-width:800px){.code{font-size:20px}.slide .body{max-height:480px}.mockbody{font-size:20px}.checklist label{font-size:19px}}
+@media(max-width:720px){.code{font-size:16px}.slide .body{max-height:none}.reading .slide{margin:0}.reading .toolbar{display:flex;height:auto;min-height:60px;flex-wrap:wrap}.reading .tools{flex-wrap:wrap}.reading .overview{display:block}.overview-grid{grid-template-columns:1fr 1fr}.toolbar .optional{display:none}.mockbody{font-size:17px}.checklist label{font-size:18px}.reading .slide{padding:30px 20px 65px}.reading .footerline{position:static;margin-top:20px}.reading .viewport{padding-bottom:140px}}
+@media print{.reading .toolbar,.reading .progress,.sql-copy,.no-print{display:none!important}.reading body{padding:0}.reading .viewport{padding:0}.reading .slide,.slide{margin:0!important;max-width:none!important;min-height:9in!important;height:9in!important;padding:45px 64px 48px!important;break-after:page}.code{font-size:19px}.mockbody{font-size:20px}.checklist label{font-size:19px}.slide .body{max-height:none}.footerline{position:absolute!important}.reading .slide:last-child{break-after:auto}details>div{display:block} .mini-nav{font-size:15px}}
+
+@media screen and (max-height:760px) and (min-width:800px){.sql-copy{min-height:36px;margin:2px 0;padding:5px 12px}.code{margin-top:10px;margin-bottom:10px}.slide .small{font-size:16px}}
+@media print{h1{font-size:68px}h2{font-size:48px}h3{font-size:25px}p,li,.lead{font-size:22px}.card p,.card li{font-size:20px}.small{font-size:17px}.test-table th,.test-table td{font-size:18px;padding:10px 14px}.callout{font-size:24px}.code{font-size:21px}.note,.warning{font-size:20px}.slide:after{display:none}}
+
+.shot-layout{display:grid;grid-template-columns:1fr 1.12fr;gap:30px;align-items:start}.system-shot{margin:0;text-align:center}.system-shot img{display:block;max-width:100%;max-height:480px;width:auto;height:auto;object-fit:contain;margin:0 auto;border-radius:6px;background:#0b1724}.system-shot figcaption{font-size:16px;line-height:1.5;color:var(--muted);text-align:left;margin-top:12px}.system-shot a{color:var(--cyan)}.screenshot-slide h2{font-size:46px;margin-bottom:22px}.screenshot-slide .eyebrow{margin-bottom:14px}.screenshot-slide ol{margin:0 0 14px;padding-left:30px}.screenshot-slide li{font-size:23px;line-height:1.5;margin-bottom:8px}.screenshot-slide .code{font-size:19px;line-height:1.45;margin:8px 0 16px;padding:16px 20px}.screenshot-slide .note,.screenshot-slide .warning{font-size:20px;padding:13px 16px;margin:12px 0}.screenshot-slide .small{font-size:17px;line-height:1.5}.screenshot-slide .sql-copy{margin:0;min-height:38px;padding:6px 13px}.reading .system-shot img{max-height:550px}.reading .shot-layout{grid-template-columns:1fr 1fr}
+@media screen and (max-height:760px) and (min-width:800px){.screenshot-slide{padding-top:28px}.screenshot-slide h2{font-size:34px;margin-bottom:16px}.screenshot-slide .eyebrow{font-size:14px;margin-bottom:8px}.system-shot img{max-height:350px}.system-shot figcaption{font-size:14px;line-height:1.35;margin-top:8px}.screenshot-slide li{font-size:20px;margin-bottom:5px;line-height:1.35}.screenshot-slide .code{font-size:18px;line-height:1.35;margin:6px 0 10px;padding:10px 16px}.screenshot-slide .note,.screenshot-slide .warning{font-size:17px;padding:10px 13px;margin:8px 0}.screenshot-slide .small{font-size:16px;line-height:1.35}.screenshot-slide .sql-copy{font-size:15px;min-height:32px;padding:4px 10px}}
+@media(max-width:720px){.shot-layout,.reading .shot-layout{grid-template-columns:minmax(0,1fr);gap:22px}.screenshot-slide h2{font-size:30px}.system-shot img{max-height:480px}.system-shot figcaption{font-size:14px}.screenshot-slide li{font-size:18px}.screenshot-slide .code{font-size:14px}.screenshot-slide .note,.screenshot-slide .warning{font-size:17px}.screenshot-slide .small{font-size:15px}}
+@media print{.system-shot img{max-height:440px}.system-shot figcaption{font-size:15px}.screenshot-slide h2{font-size:42px}.screenshot-slide li{font-size:21px;line-height:1.4}.screenshot-slide .code{font-size:18px;line-height:1.4}.screenshot-slide .note,.screenshot-slide .warning{font-size:19px}.screenshot-slide .small{font-size:16px}.shot-layout,.reading .shot-layout{grid-template-columns:1fr 1.12fr}.system-shot a{color:#64ddd2}}
+.slide a{color:var(--cyan)}.slide a.action.secondary{color:var(--ink)}.slide a.action:not(.secondary){color:#142214}
+.body .journey + .note,.example-pair,.test-table + .note,.actions + .small{margin-top:22px}
+.code-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px;align-items:start}
+.code{margin-top:0;margin-bottom:0}.compact{font-size:18px;line-height:1.27}
+.code-layout p{font-size:21px}.slide .body > ol{padding-left:1.55em}
+#deck:focus{outline:none}
+@media screen and (max-height:760px) and (min-width:800px){
+ .compact{font-size:16px;line-height:1.18}.code-layout p{font-size:18px}
+ .example-pair,.body .journey + .note,.test-table + .note{margin-top:13px}
+}
+@media screen and (max-width:720px){.code-layout{grid-template-columns:minmax(0,1fr);gap:15px}.compact{font-size:14px}.code-layout p{font-size:18px}.flow .arrow{min-height:24px}}
+@media print{.compact{font-size:17px;line-height:1.24}.slide{inset:auto!important}}
+</style></head>
+<body data-key="thu-week10-registration-note"><main class="viewport"><div class="deck" id="deck" tabindex="-1">
+<section class="slide" id="slide-1" data-title="修改一筆報名的備註">
+<p class="eyebrow">WEEK 10 · 120 MIN</p>
+<h1>修改一筆報名的備註</h1>
+<div class="body"><p class="lead">先補完第九週的新增與查詢。<br>再從同一份報名清單選一筆，讀出原備註並儲存修改。</p>
+<div class="actions"><a class="action" href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html">逐步操作指南</a><a class="action secondary no-print" href="https://gmthu.github.io/aspnet-course/week10/ASP.NET-Week10.pdf">簡報 PDF</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週逐步指南</a></div>
+<p class="small">沿用 Week09Lab 及 CampusActivityLab09。</p></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>01 / 10</span></div>
+</section>
+<section class="slide" id="slide-2" data-title="先完成上週，再進入修改實作">
+<p class="eyebrow">PLAN · 課堂節奏</p>
+<h2>先完成上週，再進入修改實作</h2>
+<div class="body"><div class="journey">
+ <article><b>0–65 分鐘</b><span>補完新增、查詢與重開驗收</span></article>
+ <article><b>65–90 分鐘</b><span>跟做修改備註</span></article>
+ <article><b>90–110 分鐘</b><span>完成一題課堂練習</span></article>
+ <article><b>110–120 分鐘</b><span>除錯與互相驗收</span></article>
+</div>
+<p class="note">還在建表、儲存或查詢的同學，今天先把第九週流程做通。修改備註可以先看老師示範。</p></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>02 / 10</span></div>
+</section>
+<section class="slide" id="slide-3" data-title="重開網站後，還找得到同一筆報名">
+<p class="eyebrow">CHECKPOINT · 第九週驗收</p>
+<h2>重開網站後，還找得到同一筆報名</h2>
+<div class="body"><div class="shot-layout">
+ <div><ol><li>開啟自己的 Week09Lab，沿用原本的連線設定和 Migration。</li>
+ <li>送出一筆合法假資料，記下清單上的 <code>Id</code>。</li>
+ <li>停止偵錯，再按 F5 重開。確認最近 10 筆報名仍看得到同一個 <code>Id</code>。</li></ol>
+ <p><a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">回第九週逐步指南</a></p></div>
+ <figure class="system-shot"><a href="https://gmthu.github.io/aspnet-course/week09/materials/images/registration-saved.png"><img src="https://gmthu.github.io/aspnet-course/week09/materials/images/registration-saved.png" width="832" height="366" alt="第九週的報名頁，清單顯示已儲存的小安報名"></a><figcaption>第九週實機畫面。先記下報名編號。</figcaption></figure>
+</div></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>03 / 10</span></div>
+</section>
+<section class="slide" id="slide-4" data-title="用報名編號找到同一筆資料">
+<p class="eyebrow">FLOW · 修改一筆資料</p>
+<h2>用報名編號找到同一筆資料</h2>
+<div class="body"><div class="flow">
+ <div class="step active"><b>清單</b><span>點「修改備註」</span></div><span class="arrow" aria-hidden="true">→</span>
+ <div class="step"><b>GET</b><span>依 Id 讀出原備註</span></div><span class="arrow" aria-hidden="true">→</span>
+ <div class="step"><b>POST</b><span>驗證送出的新備註</span></div><span class="arrow" aria-hidden="true">→</span>
+ <div class="step"><b>儲存</b><span>只更新 Note，回清單</span></div>
+</div>
+<div class="grid example-pair">
+ <article class="card"><h3>修改前</h3><p>報名 #2　小安<br>備註：帶手機</p></article>
+ <article class="card"><h3>修改後</h3><p>報名 #2　小安<br><strong>備註：我會提前 10 分鐘到</strong></p></article>
+</div></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>04 / 10</span></div>
+</section>
+<section class="slide" id="slide-5" data-title="在原專案加一個編輯頁">
+<p class="eyebrow">MAP · 實作檔案</p>
+<h2>在原專案加一個編輯頁</h2>
+<div class="body"><table class="test-table">
+<thead><tr><th scope="col">檔案</th><th scope="col">要做的事</th></tr></thead>
+<tbody><tr><td><code>Pages/Index.cshtml</code></td><td>每筆報名加上「修改備註」連結。</td></tr>
+<tr><td><code>Pages/EditNote.cshtml</code></td><td>新增一個備註欄和儲存按鈕。</td></tr>
+<tr><td><code>Pages/EditNote.cshtml.cs</code></td><td>依 Id 讀取報名、驗證輸入，再儲存備註。</td></tr></tbody>
+</table><p class="note">兩個新檔的完整內容可從<a href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html#edit">逐步指南</a>複製。沿用原本的 Registrations 資料表。</p></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>05 / 10</span></div>
+</section>
+<section class="slide" id="slide-6" data-title="讓每筆報名的連結帶上 Id">
+<p class="eyebrow">STEP 1 · 首頁清單</p>
+<h2>讓每筆報名的連結帶上 Id</h2>
+<div class="body"><p>在 <code>Pages/Index.cshtml</code> 找到 <code>foreach (var item in Model.Registrations)</code>，把這一行放進每筆的 <code>&lt;li&gt;</code>，接在報名編號下方。</p>
+<pre class="code " id="link-code">&lt;a asp-page=&quot;/EditNote&quot; asp-route-id=&quot;@item.Id&quot;&gt;修改備註&lt;/a&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="link-code">複製程式碼</button>
+<p class="note">點報名 #2 的連結，網址會帶 <code>?id=2</code>。先完成下一張的編輯頁，再開網站測試。</p></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>06 / 10</span></div>
+</section>
+<section class="slide" id="slide-7" data-title="表單只顯示一個備註欄">
+<p class="eyebrow">STEP 2 · RAZOR 表單</p>
+<h2>表單只顯示一個備註欄</h2>
+<div class="body"><div class="code-layout">
+ <div><pre class="code compact" id="page-code">@page
+@model EditNoteModel
+@{ ViewData[&quot;Title&quot;] = &quot;修改備註&quot;; }
+
+&lt;section class=&quot;card&quot;&gt;
     &lt;h1&gt;修改報名 #@Model.Id 的備註&lt;/h1&gt;
 
-    &lt;form asp-page="/EditNote" asp-route-id="@Model.Id" method="post"&gt;
-        &lt;label asp-for="Note"&gt;備註（選填，最多 100 字）&lt;/label&gt;
-        &lt;textarea asp-for="Note" rows="4"&gt;&lt;/textarea&gt;
-        &lt;span asp-validation-for="Note" class="field-error"&gt;&lt;/span&gt;
+    &lt;form asp-page=&quot;/EditNote&quot; asp-route-id=&quot;@Model.Id&quot; method=&quot;post&quot;&gt;
+        &lt;label asp-for=&quot;Note&quot;&gt;備註（選填，最多 100 字）&lt;/label&gt;
+        &lt;textarea asp-for=&quot;Note&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+        &lt;span asp-validation-for=&quot;Note&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
 
-        &lt;button type="submit"&gt;儲存備註&lt;/button&gt;
-        &lt;a asp-page="/Index"&gt;取消&lt;/a&gt;
+        &lt;button type=&quot;submit&quot;&gt;儲存備註&lt;/button&gt;
+        &lt;a asp-page=&quot;/Index&quot;&gt;取消&lt;/a&gt;
     &lt;/form&gt;
-&lt;/section&gt;</code></pre></div>
-<h3>3. 讀取與儲存同一筆</h3>
-<p>在 <code>Pages</code> 建立 <code>EditNote.cshtml.cs</code>。<code>FindAsync(id)</code> 用主鍵找到該筆報名。<code>OnGetAsync</code> 把原備註放進表單。<code>OnPostAsync</code> 在驗證通過後只修改 <code>Note</code>，再呼叫 <code>SaveChangesAsync()</code>。</p>
-<div class="example"><button class="tool" type="button" data-copy="model-code">複製程式碼</button><pre><code id="model-code">using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Week09Lab.Data;
-
-namespace Week09Lab.Pages;
-
-public class EditNoteModel(CampusActivityContext db) : PageModel
+&lt;/section&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="page-code">複製程式碼</button></div>
+ <div><p>在 <code>Pages</code> 新增 <code>EditNote.cshtml</code>，貼上完整頁面。</p>
+ <p><code>asp-route-id</code> 會把同一個報名編號帶回 POST。</p>
+ <p><code>asp-validation-for</code> 會在備註欄下顯示錯誤。</p></div>
+</div></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>07 / 10</span></div>
+</section>
+<section class="slide" id="slide-8" data-title="依 Id 將原備註帶進表單">
+<p class="eyebrow">STEP 3 · GET 讀取</p>
+<h2>依 Id 將原備註帶進表單</h2>
+<div class="body"><div class="code-layout">
+ <div><pre class="code compact">public async Task&lt;IActionResult&gt; OnGetAsync(int id)
 {
-    public int Id { get; private set; }
-
-    [BindProperty]
-    [StringLength(100, ErrorMessage = "備註最多 100 字")]
-    public string? Note { get; set; }
-
-    public async Task&lt;IActionResult&gt; OnGetAsync(int id)
+    var registration = await db.Registrations.FindAsync(id);
+    if (registration is null)
     {
-        var registration = await db.Registrations.FindAsync(id);
-        if (registration is null)
-        {
-            return NotFound();
-        }
+        return NotFound();
+    }
 
-        Id = registration.Id;
-        Note = registration.Note;
+    Id = registration.Id;
+    Note = registration.Note;
+    return Page();
+}</pre></div>
+ <div><p>在 <code>Pages</code> 新增 <code>EditNote.cshtml.cs</code>，貼入<a href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html#edit">指南的完整 PageModel</a>。</p>
+ <p><code>FindAsync(id)</code> 依主鍵查找報名。</p>
+ <p>找到後，把原有的 <code>Note</code> 放進表單欄位。</p></div>
+</div></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>08 / 10</span></div>
+</section>
+<section class="slide" id="slide-9" data-title="驗證通過後才更新 Note">
+<p class="eyebrow">STEP 3 · POST 儲存</p>
+<h2>驗證通過後才更新 Note</h2>
+<div class="body"><div class="code-layout">
+ <div><pre class="code compact">public async Task&lt;IActionResult&gt; OnPostAsync(int id)
+{
+    var registration = await db.Registrations.FindAsync(id);
+    if (registration is null)
+    {
+        return NotFound();
+    }
+
+    Id = registration.Id;
+    if (!ModelState.IsValid)
+    {
         return Page();
     }
 
-    public async Task&lt;IActionResult&gt; OnPostAsync(int id)
-    {
-        var registration = await db.Registrations.FindAsync(id);
-        if (registration is null)
-        {
-            return NotFound();
-        }
-
-        Id = registration.Id;
-        if (!ModelState.IsValid)
-        {
-            return Page();
-        }
-
-        registration.Note = Note;
-        await db.SaveChangesAsync();
-        return RedirectToPage("/Index");
-    }
-}</code></pre></div>
-<p>存檔後按 F5。在首頁選一筆報名，點「修改備註」，確認畫面顯示對應的 <code>Id</code> 和原備註。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+    registration.Note = Note;
+    await db.SaveChangesAsync();
+    return RedirectToPage(&quot;/Index&quot;);
+}</pre></div>
+ <div><p>備註可留空，最多 100 字元。</p>
+ <p>輸入不合規時，<code>return Page()</code> 會保留表單並顯示錯誤。</p>
+ <p>成功時，改寫查到的 <code>Note</code>，儲存後回到清單。</p></div>
+</div></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>09 / 10</span></div>
 </section>
-<section aria-labelledby="exercise">
-<h2 id="exercise">三、小練習：幫小安補一則備註</h2>
-<ol>
-<li>在「最近 10 筆報名」選一筆假資料，記下 <code>Id</code>、原備註和目前總筆數。</li>
-<li>點「修改備註」，貼上超過 100 個字元的文字並送出。確認頁面顯示「備註最多 100 字」。按「取消」回清單，核對原備註。</li>
-<li>重新開啟同一筆，將備註改成「我會提前 10 分鐘到」。儲存後按重新整理，確認新備註仍在同一個 <code>Id</code> 上。</li>
-</ol>
-<p><strong>驗收</strong>　只有這一筆的備註改變，姓名、Email、場次以及總筆數都維持原樣。清單最多顯示 10 筆，總筆數可沿用第九週的 SSMS 查詢核對。</p>
+<section class="slide practice-slide" id="slide-10" data-title="小練習：幫小安補一則備註">
+<p class="eyebrow">PRACTICE · 20 MIN</p>
+<h2>小練習：幫小安補一則備註</h2>
+<div class="body"><ol><li>挑一筆假資料，記下報名 Id、原備註和目前總筆數。</li>
+<li>貼上超過 100 字元的備註並送出。看到錯誤後，按「取消」回清單核對原備註。</li>
+<li>再編輯同一筆，把備註改成「我會提前 10 分鐘到」。儲存後重新整理首頁。</li></ol>
+<div class="checklist"><label><input type="checkbox" data-check="note">同一個 Id 顯示新備註。</label>
+<label><input type="checkbox" data-check="unchanged">姓名、Email、場次和總筆數都維持原樣。</label></div>
+<p class="small">清單最多顯示 10 筆，總筆數可以用第九週的 SSMS 查詢核對。</p></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>10 / 10</span></div>
 </section>
-</main>
-<script>
-document.getElementById('print').addEventListener('click', () => window.print());
-for (const button of document.querySelectorAll('[data-copy]')) {
-  button.addEventListener('click', async () => {
-    const code = document.getElementById(button.dataset.copy);
-    try {
-      await navigator.clipboard.writeText(code.textContent);
-      button.textContent = '已複製';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = '已選取，請手動複製';
-    }
-  });
-}
-</script>
-</body>
-</html>
+</div></main><div class="progress" id="progress"></div><nav class="toolbar" aria-label="簡報操作"><div class="tools"><button class="toolbtn" id="prev">← 上一頁</button><button class="toolbtn" id="next">下一頁 →</button><button class="toolbtn" id="overviewBtn">目錄</button><span class="counter" id="counter"></span></div><div class="tools"><button class="toolbtn" id="readingBtn">閱讀模式</button><button class="toolbtn optional" id="fullscreenBtn">全螢幕</button><button class="toolbtn" id="printBtn">列印／PDF</button><button class="toolbtn optional" id="resetBtn">重設進度</button></div></nav><section class="overview" id="overview" hidden><div class="overview-head"><h2>第十週目錄</h2><button class="toolbtn" id="closeOverview">關閉</button></div><div class="overview-grid" id="overviewGrid"></div></section><script>'use strict';
+const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck'),key=document.body.dataset.key;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let current=0;const q=Number(new URLSearchParams(location.search).get('slide'));current=Number.isInteger(q)&&q>0?q-1:read(key,0);if(!Number.isFinite(current))current=0;
+function fit(){if(document.documentElement.classList.contains('reading')||innerWidth<=720){deck.style.transform='none';deck.style.left='0';deck.style.top='0';return}const h=innerHeight<=760?650:900,bar=innerHeight<=760?64:74,s=Math.min(innerWidth/1600,(innerHeight-bar)/h);deck.style.transform=`scale(${s})`;deck.style.left=`${Math.max(0,(innerWidth-1600*s)/2)}px`;deck.style.top=`${Math.max(0,(innerHeight-bar-h*s)/2)}px`}
+function show(n,scroll=false){current=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===current));document.getElementById('counter').textContent=`${current+1} / ${slides.length}`;document.getElementById('progress').style.width=`${(current+1)/slides.length*100}%`;save(key,current);fit();if(scroll&&document.documentElement.classList.contains('reading'))slides[current].scrollIntoView({block:'start'})}
+function mode(){const on=document.documentElement.classList.toggle('reading');document.getElementById('readingBtn').textContent=on?'返回簡報':'閱讀模式';fit();if(on)slides[current].scrollIntoView();else scrollTo(0,0)}
+if(innerWidth<=720){document.documentElement.classList.add('reading');document.getElementById('readingBtn').textContent='返回簡報'}
+document.getElementById('prev').onclick=()=>show(current-1,true);document.getElementById('next').onclick=()=>show(current+1,true);document.getElementById('readingBtn').onclick=mode;document.getElementById('printBtn').onclick=()=>print();document.getElementById('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+const overview=document.getElementById('overview');document.getElementById('overviewBtn').onclick=()=>{overview.hidden=false;overview.querySelector('button').focus()};document.getElementById('closeOverview').onclick=()=>{overview.hidden=true;document.getElementById('overviewBtn').focus()};
+slides.forEach((s,i)=>{let b=document.createElement('button');b.textContent=`${i+1}｜${s.dataset.title}`;b.onclick=()=>{overview.hidden=true;show(i,true);deck.focus({preventScroll:true})};document.getElementById('overviewGrid').append(b)});
+addEventListener('resize',fit);addEventListener('keydown',e=>{if(document.querySelector('.image-viewer[open]'))return;if(e.key==='Escape'){overview.hidden=true;return}if(e.target.closest('input,textarea,button,a,summary,select')||!overview.hidden)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1,true)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1,true)}if(e.key==='Home')show(0,true);if(e.key==='End')show(slides.length-1,true)});
+let checks=read(key+'-checks',{});document.querySelectorAll('[data-check]').forEach(i=>{i.checked=!!checks[i.dataset.check];i.onchange=()=>{checks[i.dataset.check]=i.checked;save(key+'-checks',checks)}});
+document.getElementById('resetBtn').onclick=()=>{checks={};save(key+'-checks',checks);document.querySelectorAll('[data-check]').forEach(i=>i.checked=false);show(0,true)};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='已複製'}catch{b.textContent='請選取下方內容手動複製'}});show(current);
+
+</script></body></html>
