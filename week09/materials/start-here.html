@@ -368,7 +368,7 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 <span class="diff-context">  &lt;/div&gt;</span></code></pre>
 <p>用「複製這段」取得純 Razor。兩個檔案都存好，再重建方案。</p>
 <p class="no-print"><a href="#copy-manual-save-aside">回到 B 的複製按鈕</a> · <a href="#step-8">下一步 加入查詢</a></p>
-</section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><button class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
+</section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><p class="no-print"><a href="#query-get-diff">看 A．替換 OnGet()</a></p><button id="copy-manual-query-get" class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
 
     public async Task OnGetAsync()
     {
@@ -382,7 +382,48 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
             .OrderByDescending(item =&gt; item.Id)
             .Take(10)
             .ToListAsync();
-    }</pre><p>回到同檔的 <code>OnPostAsync()</code>。在 <code>if (!ModelState.IsValid)</code> 的區塊中，把下面這一行放在 <code>return Page();</code> 前。</p><button class="action secondary sql-copy" data-copy="manual-query-error">複製這段</button><pre class="code" id="manual-query-error">            await LoadRegistrationsAsync();</pre></section><section class="step print-page" id="query-view"><h2>8. 在網頁右側顯示最近報名</h2><p>在 <code>Pages/Index.cshtml</code>，只把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成這段。保留表單及檔案最後的外層 <code>&lt;/div&gt;</code>。</p><button class="action secondary sql-copy" data-copy="manual-list-view">複製這段</button><pre class="code" id="manual-list-view">&lt;aside&gt;
+    }</pre><p>回到同檔的 <code>OnPostAsync()</code>。在 <code>if (!ModelState.IsValid)</code> 的區塊中，把下面這一行放在 <code>return Page();</code> 前。</p><p class="no-print"><a href="#query-error-diff">看 B．插入一行</a></p><button id="copy-manual-query-error" class="action secondary sql-copy" data-copy="manual-query-error">複製這段</button><pre class="code" id="manual-query-error">            await LoadRegistrationsAsync();</pre></section><section class="step print-page save-diff" id="query-model-diff">
+<h2>8. Index.cshtml.cs 修改前後對照</h2>
+<p>在方案總管展開 <code>Pages → Index.cshtml</code>，開啟底下的 <code>Index.cshtml.cs</code>。</p>
+<p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
+<h3 id="query-get-diff">A．只替換空的 OnGet()</h3>
+<p>把第 7 步留下的 <code>public void OnGet() { }</code> 整行換成清單屬性、<code>OnGetAsync()</code> 和 <code>LoadRegistrationsAsync()</code>。上面的 <code>SavedMessage</code> 和下面的 <code>OnPostAsync()</code> 方法宣告保留。</p>
+<pre aria-label="修改前後及保留行"><code><span class="diff-context">      [TempData]</span>
+<span class="diff-context">      public string? SavedMessage { get; set; }</span>
+<span class="diff-context">  </span>
+<span class="diff-context">  </span>
+<span class="diff-removed">-     public void OnGet() { }</span>
+<span class="diff-added">+     public List&lt;Registration&gt; Registrations { get; set; } = [];</span>
+<span class="diff-added">+ </span>
+<span class="diff-added">+     public async Task OnGetAsync()</span>
+<span class="diff-added">+     {</span>
+<span class="diff-added">+         await LoadRegistrationsAsync();</span>
+<span class="diff-added">+     }</span>
+<span class="diff-added">+ </span>
+<span class="diff-added">+     private async Task LoadRegistrationsAsync()</span>
+<span class="diff-added">+     {</span>
+<span class="diff-added">+         Registrations = await _db.Registrations</span>
+<span class="diff-added">+             .AsNoTracking()</span>
+<span class="diff-added">+             .OrderByDescending(item =&gt; item.Id)</span>
+<span class="diff-added">+             .Take(10)</span>
+<span class="diff-added">+             .ToListAsync();</span>
+<span class="diff-added">+     }</span>
+<span class="diff-context">  </span>
+<span class="diff-context">      public async Task&lt;IActionResult&gt; OnPostAsync()</span></code></pre>
+<p class="no-print"><a href="#copy-manual-query-get">回到 A 的複製按鈕</a></p>
+<h3 id="query-error-diff">B．在驗證失敗時新增一行</h3>
+<p>在 <code>OnPostAsync()</code> 的 <code>if (!ModelState.IsValid)</code> 裡，把綠色那行插在 <code>return Page();</code> 正上方，兩行都留在同一對大括號裡。下方的新增、保存、重新導向與 <code>RegistrationInput</code> 都保留。</p>
+<pre aria-label="修改前後及保留行"><code><span class="diff-context">      public async Task&lt;IActionResult&gt; OnPostAsync()</span>
+<span class="diff-context">      {</span>
+<span class="diff-context">          if (!ModelState.IsValid)</span>
+<span class="diff-context">          {</span>
+<span class="diff-added">+             await LoadRegistrationsAsync();</span>
+<span class="diff-context">              return Page();</span>
+<span class="diff-context">          }</span>
+<span class="diff-context">  </span>
+<span class="diff-context">          var registration = new Registration</span></code></pre>
+<p class="no-print"><a href="#copy-manual-query-error">回到 B 的複製按鈕</a> · <a href="#query-view-diff">看 Index.cshtml</a></p>
+</section><section class="step print-page" id="query-view"><h2>8. 在網頁右側顯示最近報名</h2><p>在 <code>Pages/Index.cshtml</code>，只把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成這段。保留表單及檔案最後的外層 <code>&lt;/div&gt;</code>。</p><p class="no-print"><a href="#query-view-diff">看右側 aside diff</a></p><button id="copy-manual-list-view" class="action secondary sql-copy" data-copy="manual-list-view">複製這段</button><pre class="code" id="manual-list-view">&lt;aside&gt;
     &lt;section class=&quot;card&quot; aria-labelledby=&quot;list-title&quot;&gt;
         &lt;h2 id=&quot;list-title&quot;&gt;最近 10 筆報名&lt;/h2&gt;
         @if (Model.Registrations.Count == 0)
@@ -403,7 +444,47 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
         }
         &lt;p&gt;依 Id 由大到小，只顯示最近 10 筆；其他資料仍保存在資料庫。&lt;/p&gt;
     &lt;/section&gt;
-&lt;/aside&gt;</pre><p>兩個檔案都存檔後，重建方案並按 F5。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 先前保存在資料庫的報名出現在「最近 10 筆報名」。輸入錯誤時，右側清單仍在。</label></p></section><section class="step print-page" id="step-9"><h2>9. 保留第六週驗證，再檢查重新整理</h2><ol><li>先確認清單已有合法紀錄，再送出空姓名／空 Email／空場次；應顯示錯誤而不新增。</li><li>Email 改成 abc 再送出；應顯示格式錯誤。程式也限制 Email 254 字與允許的場次值。</li><li>注意無效 POST 的分支仍會讀回清單，因此錯誤旁邊的已存報名不會消失。</li><li>送出另一筆合法假資料。成功後網址是 GET 頁面；按重新整理不應再新增。重複按「送出」仍可能產生另一筆，重新導向並非防重送鎖。</li></ol><button class="action secondary sql-copy" data-copy="g-invalid">複製程式碼</button><pre class="code" id="g-invalid">if (!ModelState.IsValid)
+&lt;/aside&gt;</pre><p>兩個檔案都存檔後，重建方案並按 F5。</p><p class="success"><label><input type="checkbox"> <strong>完成判準</strong> 先前保存在資料庫的報名出現在「最近 10 筆報名」。輸入錯誤時，右側清單仍在。</label></p></section><section class="step print-page save-diff razor-save-diff" id="query-view-diff">
+<h2>8. Index.cshtml 修改前後對照</h2>
+<p>找到第 7 步顯示「第二段完成」的 <code>&lt;aside&gt;</code>，從開頭選到 <code>&lt;/aside&gt;</code>，換成「最近 10 筆報名」區塊。對照圖將標籤分行呈現。若 <code>&lt;/aside&gt;</code> 與最後的 <code>&lt;/div&gt;</code> 在同一行，選到 <code>&lt;/aside&gt;</code> 的 <code>&gt;</code> 就停。</p>
+<p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
+<pre aria-label="修改前後及保留行"><code><span class="diff-context">              &lt;button type=&quot;submit&quot;&gt;送出報名&lt;/button&gt;</span>
+<span class="diff-context">          &lt;/form&gt;</span>
+<span class="diff-context">      &lt;/section&gt;</span>
+<span class="diff-context">  </span>
+<span class="diff-removed">-     &lt;aside&gt;</span>
+<span class="diff-removed">-         &lt;section class=&quot;card&quot;&gt;</span>
+<span class="diff-removed">-             &lt;h2&gt;第二段完成&lt;/h2&gt;</span>
+<span class="diff-removed">-             &lt;p&gt;送出後，請用 SSMS 查詢 dbo.Registrations，確認新增一列。下一段才加入網站清單。&lt;/p&gt;</span>
+<span class="diff-removed">-             &lt;p&gt;按重新整理不會重送 POST；再按一次送出仍會新增一筆。&lt;/p&gt;</span>
+<span class="diff-removed">-         &lt;/section&gt;</span>
+<span class="diff-removed">-     &lt;/aside&gt;</span>
+<span class="diff-added">+     &lt;aside&gt;</span>
+<span class="diff-added">+         &lt;section class=&quot;card&quot; aria-labelledby=&quot;list-title&quot;&gt;</span>
+<span class="diff-added">+             &lt;h2 id=&quot;list-title&quot;&gt;最近 10 筆報名&lt;/h2&gt;</span>
+<span class="diff-added">+             @if (Model.Registrations.Count == 0)</span>
+<span class="diff-added">+             {</span>
+<span class="diff-added">+                 &lt;p id=&quot;empty-list&quot;&gt;目前沒有報名資料，請先新增一筆。&lt;/p&gt;</span>
+<span class="diff-added">+             }</span>
+<span class="diff-added">+             else</span>
+<span class="diff-added">+             {</span>
+<span class="diff-added">+                 &lt;ul class=&quot;registration-list&quot;&gt;</span>
+<span class="diff-added">+                 @foreach (var item in Model.Registrations)</span>
+<span class="diff-added">+                 {</span>
+<span class="diff-added">+                     &lt;li data-registration-id=&quot;@item.Id&quot;&gt;</span>
+<span class="diff-added">+                         &lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;</span>
+<span class="diff-added">+                         &lt;p&gt;@item.Email&lt;br /&gt;@item.Session&lt;br /&gt;@(string.IsNullOrWhiteSpace(item.Note) ? &quot;無備註&quot; : item.Note)&lt;/p&gt;</span>
+<span class="diff-added">+                     &lt;/li&gt;</span>
+<span class="diff-added">+                 }</span>
+<span class="diff-added">+                 &lt;/ul&gt;</span>
+<span class="diff-added">+             }</span>
+<span class="diff-added">+             &lt;p&gt;依 Id 由大到小，只顯示最近 10 筆；其他資料仍保存在資料庫。&lt;/p&gt;</span>
+<span class="diff-added">+         &lt;/section&gt;</span>
+<span class="diff-added">+     &lt;/aside&gt;</span>
+<span class="diff-context">  &lt;/div&gt;</span></code></pre>
+<p>上方的成功提示和整份報名表保留，包含欄位、驗證訊息和送出按鈕。檔案最後關閉 <code>content-grid</code> 的 <code>&lt;/div&gt;</code> 也保留。</p>
+<p class="no-print"><a href="#copy-manual-list-view">回到清單區塊的複製按鈕</a></p>
+</section><section class="step print-page" id="step-9"><h2>9. 保留第六週驗證，再檢查重新整理</h2><ol><li>先確認清單已有合法紀錄，再送出空姓名／空 Email／空場次；應顯示錯誤而不新增。</li><li>Email 改成 abc 再送出；應顯示格式錯誤。程式也限制 Email 254 字與允許的場次值。</li><li>注意無效 POST 的分支仍會讀回清單，因此錯誤旁邊的已存報名不會消失。</li><li>送出另一筆合法假資料。成功後網址是 GET 頁面；按重新整理不應再新增。重複按「送出」仍可能產生另一筆，重新導向並非防重送鎖。</li></ol><button class="action secondary sql-copy" data-copy="g-invalid">複製程式碼</button><pre class="code" id="g-invalid">if (!ModelState.IsValid)
 {
     await LoadRegistrationsAsync();
     return Page();
