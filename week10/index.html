@@ -34,13 +34,19 @@
 }
 @media screen and (max-width:720px){.code-layout{grid-template-columns:minmax(0,1fr);gap:15px}.compact{font-size:14px}.code-layout p{font-size:18px}.flow .arrow{min-height:24px}}
 @media print{.compact{font-size:17px;line-height:1.24}.slide{inset:auto!important}}
+
+.week10-browser figure {margin:0}
+.week10-browser img {display:block;width:min(100%,520px);height:auto;aspect-ratio:52/27;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:7px}
+.week10-browser figcaption {font-size:17px;color:var(--muted);margin-top:5px}
+.week10-browser + .small {margin-top:9px}
+@media screen and (max-height:760px) and (min-width:800px) {.week10-browser img{width:min(100%,445px)}}
 </style></head>
 <body data-key="thu-week10-registration-note"><main class="viewport"><div class="deck" id="deck" tabindex="-1">
 <section class="slide" id="slide-1" data-title="修改一筆報名的備註">
 <p class="eyebrow">WEEK 10 · 120 MIN</p>
 <h1>修改一筆報名的備註</h1>
 <div class="body"><p class="lead">先補完第九週的新增與查詢。<br>再從同一份報名清單選一筆，讀出原備註並儲存修改。</p>
-<div class="actions"><a class="action" href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-student.zip" download>學生練習包</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html">逐步操作指南</a><a class="action secondary no-print" href="https://gmthu.github.io/aspnet-course/week10/ASP.NET-Week10.pdf">簡報 PDF</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週逐步指南</a></div>
+<div class="actions"><a class="action" href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-student.zip" download>學生練習包</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html">圖文逐步指南</a><a class="action secondary no-print" href="https://gmthu.github.io/aspnet-course/week10/ASP.NET-Week10.pdf">簡報 PDF</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週逐步指南</a></div>
 <p class="small">沿用 Week09Lab 及 CampusActivityLab09。</p></div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>01 / 10</span></div>
 </section>
@@ -77,10 +83,10 @@
  <div class="step"><b>POST</b><span>驗證送出的新備註</span></div><span class="arrow" aria-hidden="true">→</span>
  <div class="step"><b>儲存</b><span>只更新 Note，回清單</span></div>
 </div>
-<div class="grid example-pair">
- <article class="card"><h3>修改前</h3><p>報名 #2　小安<br>備註：帶手機</p></article>
- <article class="card"><h3>修改後</h3><p>報名 #2　小安<br><strong>備註：我會提前 10 分鐘到</strong></p></article>
-</div></div>
+<div class="grid example-pair week10-browser">
+ <figure class="screen"><a href="https://gmthu.github.io/aspnet-course/week10/materials/images/01-list-edit-link.png"><img src="materials/images/01-list-edit-link.png" loading="lazy" alt="最近 10 筆報名清單，編號 2 的修改備註連結以黃框標出"></a><figcaption>實機畫面：修改前的 #2，備註是「帶手機」。</figcaption></figure>
+ <figure class="screen"><a href="https://gmthu.github.io/aspnet-course/week10/materials/images/04-updated-note.png"><img src="materials/images/04-updated-note.png" loading="lazy" alt="存檔後清單上的編號 2，備註顯示我會提前 10 分鐘到"></a><figcaption>實機畫面：修改後仍是 #2，清單顯示新備註。</figcaption></figure>
+</div><p class="small"><a href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html#walkthrough">看完整實機操作圖文</a></p></div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>04 / 10</span></div>
 </section>
 <section class="slide" id="slide-5" data-title="在原專案加一個編輯頁">
@@ -182,8 +188,8 @@
 <p class="eyebrow">PRACTICE · 20 MIN</p>
 <h2>小練習：幫小安補一則備註</h2>
 <div class="body"><ol><li>挑一筆假資料，記下報名 Id、原備註和目前總筆數。</li>
-<li>貼上超過 100 字元的備註並送出。看到錯誤後，按「取消」回清單核對原備註。</li>
-<li>再編輯同一筆，把備註改成「我會提前 10 分鐘到」。儲存後重新整理首頁。</li></ol>
+<li>貼上<a href="https://gmthu.github.io/aspnet-course/week10/materials/start-here.html#long-note">圖文指南的 101 字元範例</a>，確認末尾的 X 沒留在欄位。</li>
+<li>把欄位內容改成「我會提前 10 分鐘到」。儲存後重新整理首頁。</li></ol>
 <div class="checklist"><label><input type="checkbox" data-check="note">同一個 Id 顯示新備註。</label>
 <label><input type="checkbox" data-check="unchanged">姓名、Email、場次和總筆數都維持原樣。</label></div>
 <p class="small">清單最多顯示 10 筆，總筆數可以用第九週的 SSMS 查詢核對。</p></div>

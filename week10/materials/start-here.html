@@ -33,16 +33,30 @@ p code, li code { overflow-wrap:anywhere; }
   pre { white-space:pre-wrap; overflow:visible; }
   h2,h3 { break-after:avoid; }
 }
+
+.jump { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-top:1rem; }
+.jump a { font-weight:650; }
+.screen { margin:1rem 0 1.65rem; }
+.screen img { display:block; width:auto; height:auto; max-width:100%; max-height:34rem; border:1px solid var(--line); border-radius:.45rem; }
+.screen figcaption { margin-top:.45rem; color:var(--muted); font-size:.91rem; }
+.walk { border-top:1px solid var(--line); padding-top:.25rem; margin-top:1.2rem; }
+details { border:1px solid var(--line); background:var(--panel); border-radius:.4rem; padding:.65rem .9rem; margin:1rem 0; }
+summary { cursor:pointer; font-weight:650; }
+@media print { .screen { break-inside:avoid; } .screen img { max-height:20rem; } }
 </style>
 </head>
 <body>
 <main>
 <header>
-<p class="eyebrow">東海大學 ASP.NET 課程 · 第十週學生講義</p>
+<p class="eyebrow">東海大學 ASP.NET 課程 · 第十週圖文逐步指南</p>
 <h1>修改一筆報名的備註</h1>
 <p>延續第九週的校園活動報名專案 <code>Week09Lab</code>。新功能只改一個欄位：從「最近 10 筆報名」選一筆，讀出原備註，再儲存新備註。</p>
 <a href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-student.zip" download>下載第十週學生練習包（ZIP）</a>　<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週 EF Core 逐步指南</a>
 <button class="tool" type="button" id="print">列印／另存 PDF</button>
+
+<nav class="jump" aria-label="指南目錄">
+ <a href="#check">補第九週</a><a href="#edit">貼程式碼</a><a href="#walkthrough">看實機操作</a><a href="#exercise">小練習</a>
+</nav>
 </header>
 <section aria-labelledby="plan">
 <h2 id="plan">上課流程（120 分鐘）</h2>
@@ -67,10 +81,10 @@ p code, li code { overflow-wrap:anywhere; }
 <h2 id="edit">二、跟著做：修改備註</h2>
 <p><strong>資料怎麼走</strong>　列表帶入 <code>Id</code> → GET 查出原備註 → POST 驗證新備註 → 儲存後回列表。</p>
 <h3>1. 在列表加上「修改備註」</h3>
-<p>打開 <code>Pages/Index.cshtml</code>，找到 <code>foreach (var item in Model.Registrations)</code>。在每筆 <code>&lt;li&gt;</code> 裡，將這一行放到顯示報名編號的 <code>&lt;strong&gt;</code> 下一行。</p>
+<p>在 Visual Studio 右側的「方案總管」展開 <code>Pages</code>，開啟 <code>Index.cshtml</code>。按 Ctrl+F 搜尋 <code>foreach (var item in Model.Registrations)</code>，把下面的連結貼到顯示報名編號的 <code>&lt;strong&gt;</code> 下一行。</p><figure class="screen"><a href="../../week09/materials/images/vs2026-index-view-edit.png"><img src="../../week09/materials/images/vs2026-index-view-edit.png" loading="lazy" alt="Visual Studio 已開啟 Index.cshtml，右側方案總管展開 Pages 資料夾"></a><figcaption>第九週的 Visual Studio 實機畫面。第十週同樣從這個 Pages 資料夾開啟 Index.cshtml。</figcaption></figure>
 <div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
 <h3>2. 新增備註表單</h3>
-<p>在 <code>Pages</code> 建立 <code>EditNote.cshtml</code>，貼上以下內容。表單送出時會把該筆報名的 <code>Id</code> 傳回同一頁。</p>
+<p>在方案總管對 <code>Pages</code> 按右鍵，選「加入 → 新增項目」，建立 <code>EditNote.cshtml</code>。若選擇 Razor 頁面範本時同時產生兩個檔案，直接使用現有的同名檔案，分別貼上這兩步的程式碼。表單送出時會把該筆報名的 <code>Id</code> 傳回同一頁。</p>
 <div class="example"><button class="tool" type="button" data-copy="page-code">複製程式碼</button><pre><code id="page-code">@page
 @model EditNoteModel
 @{ ViewData["Title"] = "修改備註"; }
@@ -136,15 +150,40 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
         return RedirectToPage("/Index");
     }
 }</code></pre></div>
-<p>存檔後按 F5。在首頁選一筆報名，點「修改備註」，確認畫面顯示對應的 <code>Id</code> 和原備註。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+<p>按 Ctrl+Shift+S 儲存全部，再按 F5 啟動網站。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+</section>
+<section aria-labelledby="walkthrough">
+<h2 id="walkthrough">三、照實機畫面操作</h2>
+<p>下面用完成版的假資料示範。畫面裡的小安是 <strong>#2</strong>，你操作時請核對自己的報名編號。點圖可以放大。</p>
+<div class="walk">
+<h3>A. 找到自己的報名，點「修改備註」</h3>
+<p>網站首頁找到「最近 10 筆報名」，核對姓名與編號，再點同一列的「修改備註」。例如畫面中的小安原本寫的是「帶手機」。</p>
+<figure class="screen"><a href="images/01-list-edit-link.png"><img src="images/01-list-edit-link.png" loading="lazy" alt="報名清單的小安編號 2，黃色框標出同一筆的修改備註連結"></a><figcaption>黃色框是 #2 的「修改備註」連結，下一筆小海有自己的連結。</figcaption></figure>
+</div>
+<div class="walk">
+<h3>B. 確認編號和原備註</h3>
+<p>標題要顯示你剛才選的編號。看到輸入框已填上原備註後，把文字改成「我會提前 10 分鐘到」。</p>
+<figure class="screen"><a href="images/02-edit-original-note.png"><img src="images/02-edit-original-note.png" loading="lazy" alt="修改報名 2 的備註頁，黃色框的欄位已填入帶手機"></a><figcaption>開啟後會帶入原備註。黃色框內是你要修改的欄位，下方有「儲存備註」。</figcaption></figure>
+<details>
+<summary>看伺服器收到超長備註時的畫面</summary>
+<p>平常用瀏覽器貼入較長的內容，欄位會先截到 100 字元。這張截圖是在測試時暫時移除瀏覽器輸入上限後，實際送出超長備註得到的回應。課堂小練習直接驗收欄位的上限即可。</p>
+<figure class="screen"><a href="images/03-note-validation.png"><img src="images/03-note-validation.png" loading="lazy" alt="備註編輯頁在輸入框下出現紅字備註最多 100 字，未跳回清單"></a><figcaption>如果伺服器收到超過 100 字元的備註，畫面會留在編輯頁並顯示錯誤。</figcaption></figure>
+</details>
+</div>
+<div class="walk">
+<h3>C. 儲存並重新整理，核對同一筆</h3>
+<p>點「儲存備註」會回到首頁。按 Ctrl+R 或瀏覽器的重新整理，再看同一個編號的備註。</p>
+<figure class="screen"><a href="images/04-updated-note.png"><img src="images/04-updated-note.png" loading="lazy" alt="報名清單仍顯示小安編號 2，新備註是我會提前 10 分鐘到，另一筆小海仍顯示帶水"></a><figcaption>同一個 #2 已顯示新備註。小海那筆資料仍在，備註也維持原樣。</figcaption></figure>
+</div>
 </section>
 <section aria-labelledby="exercise">
-<h2 id="exercise">三、小練習：幫小安補一則備註</h2>
+<h2 id="exercise">四、小練習：幫小安補一則備註</h2>
 <ol>
 <li>在「最近 10 筆報名」選一筆假資料，記下 <code>Id</code>、原備註和目前總筆數。</li>
-<li>點「修改備註」，貼上超過 100 個字元的文字並送出。確認頁面顯示「備註最多 100 字」。按「取消」回清單，核對原備註。</li>
-<li>重新開啟同一筆，將備註改成「我會提前 10 分鐘到」。儲存後按重新整理，確認新備註仍在同一個 <code>Id</code> 上。</li>
+<li>點「修改備註」，清空原備註後貼上下方的 101 字元測試文字。貼上後確認末尾的 <code>X</code> 沒有留在欄位。</li>
+<li>將欄位內容改成「我會提前 10 分鐘到」。儲存後重新整理，確認新備註仍在同一個 <code>Id</code> 上。</li>
 </ol>
+<div class="example"><button class="tool" type="button" data-copy="long-note">複製 101 字元測試文字</button><pre><code id="long-note">1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890X</code></pre></div>
 <p><strong>驗收</strong>　只有這一筆的備註改變，姓名、Email、場次以及總筆數都維持原樣。清單最多顯示 10 筆，總筆數可沿用第九週的 SSMS 查詢核對。</p>
 </section>
 </main>
