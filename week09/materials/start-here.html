@@ -79,6 +79,20 @@ body {
   .path-diagram { break-inside: avoid; }
 }
 @media print { pre.code { break-inside: avoid; } }
+
+.save-diff { padding: 12px 0 6px; }
+.save-diff pre { overflow-x: auto; padding: 9px 0; white-space: pre; border: 1px solid var(--line); background: #f3f7f7; font: 13px/1.38 Consolas, monospace; }
+.save-diff pre span { display: inline-block; min-width: 100%; padding: 0 10px; }
+.diff-removed { background: #ffebe9; color: #841d1d; }
+.diff-added { background: #dafbe1; color: #144c25; }
+.diff-context { color: #30434c; }
+.diff-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 .65em; }
+.diff-legend span { padding: 2px 7px; border-radius: 4px; }
+@media print {
+  .save-diff { padding: 0; }
+  .save-diff pre { overflow: visible; font-size: 8.5pt; line-height: 1.28; break-inside: avoid; print-color-adjust: exact; }
+  .diff-legend { print-color-adjust: exact; }
+}
 </style></head><body><main><section class="print-page"><h1>第九週｜EF Core 表單存取指南</h1><p>2 小時，從第六週的表單接到 SQL Server。每次只完成一段，核對結果再往下。</p><div class="actions no-print"><a class="action" href="Week09-student.zip">下載學生包</a><a class="action" href="Week09-EFCore-Student-Guide.pdf" download>操作指南 PDF</a><a class="action" href="https://gmthu.github.io/aspnet-course/week09/">第九週簡報</a></div><div class="grid"><article class="card"><h3>本週目標</h3><p>驗證失敗不寫入；合法表單新增一列；網頁查回最近 10 筆；關閉網站後資料仍在。</p></article><article class="card"><h3>課前環境</h3><p>Windows、.NET 10 SDK、SQL Server Express、SSMS；第八週 localhost\SQLEXPRESS 連線成功。</p></article></div><p class="note">本週使用新資料庫 <strong>CampusActivityLab09</strong>。第八週 CampusActivityLab08 仍保留；不要對它執行 Migration。本週延續第六週的場次「週三晚上／週六下午」，不使用第八週的上午場示例。</p><h2>學生包怎麼用</h2><ol><li>Starter：可啟動的第六週表單起點，已包含 EF Core 套件設定及 Migration 工具。先複製成自己的 Week09Lab 工作資料夾。</li><li>Checkpoints：各階段的完整參考檔。跟著本指南在自己的 Starter 副本逐段編輯，對照時再開參考檔。每段先停止偵錯，完成編輯後選「建置 → 重建方案」，再依各步驟驗證。</li><li>Complete：含固定 Migration 的獨立示範與比對版。途中落後請留在自己的工作專案，從指南尚未完成的步驟繼續編輯，保留自己的 Migrations。</li><li>課程在 Visual Studio 2026 Community（Insiders）操作，SQL 在 SSMS 執行。首次還原 NuGet 與工具需要網路。</li></ol><p class="small">課堂只用假姓名與 example.com Email；這是練習專案，資料清單未做登入保護，不部署成公開報名服務。</p></section><nav class="no-print"><a href="#step-1">1. 先讓第六週表單跑起來</a><a href="#step-2">2. 核對 Starter 內的套件與工具</a><a href="#step-3">3. 新增 Entity 與 Context</a><a href="#step-4">4. 連線：註冊 Context 並設定連線</a><a href="#step-5">5. Migration：先產生變更，再套用到 SQL Server</a><a href="#step-6">6. 第一個停點：用 SSMS 核對五個欄位</a><a href="#step-7">7. 第二段：驗證通過後新增一筆</a><a href="#step-8">8. 第三段：GET 查回清單，Razor 顯示資料</a><a href="#step-9">9. 保留第六週驗證，再檢查重新整理</a><a href="#step-10">10. 關閉再開，完成自己的驗收</a></nav><section class="step print-page" id="step-1"><h2>1. 先讓第六週表單跑起來</h2><ol><li>下載並解壓學生包，保留 Starter、Checkpoints、Complete 三個資料夾。把 Starter 複製為自己的 Week09Lab 工作資料夾。</li><li>在 Visual Studio 開始畫面選「開啟專案或解決方案」，開啟 Week09Lab 資料夾內的 Week09Lab.csproj。右側「方案總管」會列出專案檔案。</li><li>在上方工具列選 <code>http</code>，再按綠色三角形（F5）。瀏覽器若沒自動開啟，手動開 http://localhost:5090。</li><li>先送出空表單，再送出小安／xiaoan@example.com／週三晚上。這一段只顯示摘要，還沒有存進 SQL Server。</li></ol><p class="small">實機畫面：<a href="images/vs2026-open-project.png">Visual Studio 開始畫面</a>，<a href="images/vs2026-project-picker.png">選取 Week09Lab.csproj</a>。</p><div class="vs-guide-shots"><figure class="vs-guide-shot"><a href="images/vs2026-start-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-start-debugging.png" width="272" height="36" alt="Visual Studio 2026 工具列的綠色開始偵錯鍵"></a><figcaption>綠色三角形啟動偵錯（F5）。</figcaption></figure><figure class="vs-guide-shot"><a href="images/vs2026-stop-debugging.png" target="_blank" rel="noopener"><img src="images/vs2026-stop-debugging.png" width="189" height="38" alt="Visual Studio 2026 工具列的紅色停止偵錯鍵"></a><figcaption>紅色方塊停止偵錯（Shift+F5）。</figcaption></figure><p class="small">兩張圖均為 Week09Lab 實機工具列節錄。</p></div><p class="note">課前裝好 Visual Studio 2026 Community（Insiders）的 ASP.NET 和網頁程式開發工作負載，以及 .NET 10 SDK、SQL Server Express、SSMS。套件與本機工具固定在 10.0.15。若網站打不開，<a href="#troubleshoot">看備援與排錯</a>。</p><p class="success"><label><input type="checkbox"> <strong>看到這個才往下：</strong>空欄有錯誤；合法假資料有摘要；知道這還不是資料庫保存。</label></p></section><section class="step print-page" id="step-2"><h2>2. 核對 Starter 內的套件與工具</h2>
 <p>新版 Starter 已備妥本步驟。在第 1 步驗證表單後，按 Shift+F5 停止偵錯，再核對下列項目。</p>
 <ol>
@@ -194,7 +208,7 @@ public class IndexModel : PageModel
 }</pre></details><h3>① 在檔案最上方加入 using</h3><button class="action secondary sql-copy" data-copy="manual-save-usings">複製這段</button><pre class="code" id="manual-save-usings">using Microsoft.EntityFrameworkCore;
 using Week09Lab.Data;
 using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] 前加入建構函式</h3><button class="action secondary sql-copy" data-copy="manual-save-inject">複製這段</button><pre class="code" id="manual-save-inject">    private readonly CampusActivityContext _db;
-    public IndexModel(CampusActivityContext db) { _db = db; }</pre><h3>③ 換掉 Submitted、OnGet() 和 OnPost()</h3><p><strong>選取起點：</strong>從 <code>public bool Submitted { get; set; }</code> 這一行開頭開始。<strong>選取終點：</strong>到 <code>Submitted = true;</code> 下一行、關閉舊 <code>OnPost()</code> 的 <code>}</code> 為止（這個大括號要選進去）。貼上下面這段取代選取內容。</p><p>上方的 <code>[BindProperty]</code> 和 <code>Input</code>，以及下方 <code>public class RegistrationInput</code> 起的整段驗證程式都留著。貼好後，<code>OnPostAsync()</code> 會在 <code>RegistrationInput</code> 的上方。</p><button class="action secondary sql-copy" data-copy="manual-save-handlers">複製這段</button><pre class="code" id="manual-save-handlers">    [TempData]
+    public IndexModel(CampusActivityContext db) { _db = db; }</pre><h3>③ 換掉 Submitted、OnGet() 和 OnPost()</h3><p><strong>選取起點：</strong>從 <code>public bool Submitted { get; set; }</code> 這一行開頭開始。<strong>選取終點：</strong>到 <code>Submitted = true;</code> 下一行、關閉舊 <code>OnPost()</code> 的 <code>}</code> 為止（這個大括號要選進去）。貼上下面這段取代選取內容。</p><p>上方的 <code>[BindProperty]</code> 和 <code>Input</code>，以及下方 <code>public class RegistrationInput</code> 起的整段驗證程式都留著。貼好後，<code>OnPostAsync()</code> 會在 <code>RegistrationInput</code> 的上方。</p><p class="no-print"><a href="#save-handlers-diff">查看第 ③ 段的修改前後對照</a>。</p><button class="action secondary sql-copy" data-copy="manual-save-handlers">複製這段</button><pre class="code" id="manual-save-handlers">    [TempData]
     public string? SavedMessage { get; set; }
 
     public void OnGet() { }
@@ -217,7 +231,56 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
         await _db.SaveChangesAsync();
         SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;
         return RedirectToPage();
-    }</pre></section><section class="step print-page" id="save-view"><h2>7. 在表單上方顯示保存編號</h2><p>在 <code>Pages/Index.cshtml</code>，把原本的 <code>&lt;header&gt;</code> 到 <code>&lt;div class="content-grid"&gt;</code> 前一行換成這段。</p><button class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
+    }</pre></section><section class="step print-page save-diff" id="save-handlers-diff">
+<h2>7. ③ <code>Index.cshtml.cs</code> 修改前後對照</h2>
+<p>從 <code>Submitted</code> 那一行到舊 <code>OnPost()</code> 的結尾是這次要替換的範圍。</p>
+<p class="diff-legend"><span class="diff-removed"><code>-</code> 原本，移除</span><span class="diff-added"><code>+</code> 改成，加入</span><span class="diff-context">無符號，保留</span></p>
+<pre aria-label="改前、改後與保留行"><code><span class="diff-context">      [BindProperty]</span>
+<span class="diff-context">      public RegistrationInput Input { get; set; } = new();</span>
+<span class="diff-removed">-     public bool Submitted { get; set; }</span>
+<span class="diff-removed">- </span>
+<span class="diff-removed">-     public void OnGet()</span>
+<span class="diff-removed">-     {</span>
+<span class="diff-removed">-     }</span>
+<span class="diff-removed">- </span>
+<span class="diff-removed">-     public void OnPost()</span>
+<span class="diff-removed">-     {</span>
+<span class="diff-removed">-         if (!ModelState.IsValid)</span>
+<span class="diff-removed">-         {</span>
+<span class="diff-removed">-             return;</span>
+<span class="diff-removed">-         }</span>
+<span class="diff-removed">- </span>
+<span class="diff-removed">-         Submitted = true;</span>
+<span class="diff-removed">-     }</span>
+<span class="diff-added">+     [TempData]</span>
+<span class="diff-added">+     public string? SavedMessage { get; set; }</span>
+<span class="diff-added">+ </span>
+<span class="diff-added">+     public void OnGet() { }</span>
+<span class="diff-added">+ </span>
+<span class="diff-added">+     public async Task&lt;IActionResult&gt; OnPostAsync()</span>
+<span class="diff-added">+     {</span>
+<span class="diff-added">+         if (!ModelState.IsValid)</span>
+<span class="diff-added">+         {</span>
+<span class="diff-added">+             return Page();</span>
+<span class="diff-added">+         }</span>
+<span class="diff-added">+ </span>
+<span class="diff-added">+         var registration = new Registration</span>
+<span class="diff-added">+         {</span>
+<span class="diff-added">+             DisplayName = Input.DisplayName,</span>
+<span class="diff-added">+             Email = Input.Email,</span>
+<span class="diff-added">+             Session = Input.Session,</span>
+<span class="diff-added">+             Note = Input.Note</span>
+<span class="diff-added">+         };</span>
+<span class="diff-added">+         _db.Registrations.Add(registration);</span>
+<span class="diff-added">+         await _db.SaveChangesAsync();</span>
+<span class="diff-added">+         SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;</span>
+<span class="diff-added">+         return RedirectToPage();</span>
+<span class="diff-added">+     }</span>
+<span class="diff-context">      public class RegistrationInput</span>
+<span class="diff-context">      {</span></code></pre>
+<p>貼程式時使用第 ③ 段的「複製這段」，只會複製要貼進 VS 的 C#。</p>
+<p class="no-print"><a href="#manual-save-handlers">回到第 ③ 段的程式碼</a> · <a href="#save-view">下一個檔案 Index.cshtml</a></p>
+</section><section class="step print-page" id="save-view"><h2>7. 在表單上方顯示保存編號</h2><p>在 <code>Pages/Index.cshtml</code>，把原本的 <code>&lt;header&gt;</code> 到 <code>&lt;div class="content-grid"&gt;</code> 前一行換成這段。</p><button class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
     &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;
     &lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;
     &lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;
