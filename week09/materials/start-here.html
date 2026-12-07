@@ -281,7 +281,86 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 <span class="diff-context">      {</span></code></pre>
 <p>貼程式時使用第 ③ 段的「複製這段」，只會複製要貼進 VS 的 C#。</p>
 <p class="no-print"><a href="#manual-save-handlers">回到第 ③ 段的程式碼</a> · <a href="#save-view">下一個檔案 Index.cshtml</a></p>
-</section><section class="step print-page" id="save-view"><h2>7. 在 Index.cshtml 顯示保存編號</h2><p><strong>A．表單上方：</strong>在 <code>Pages/Index.cshtml</code>，選取 <code>&lt;header class="hero"&gt;</code> 到舊的 <code>&lt;div class="notice"&gt;</code> 結尾，換成下面這段。下一行的 <code>&lt;div class="content-grid"&gt;</code> 留著。 <a class="no-print" href="#save-view-header-diff">看表單上方 diff</a></p><button id="copy-manual-save-view" class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
+</section><section class="step print-page" id="save-view"><h2>7. 在 Index.cshtml 顯示保存編號</h2>
+<div class="no-print" id="save-view-full">
+  <h3>完整 Index.cshtml</h3>
+  <p>也可以一次貼完整檔案。在 <code>Pages/Index.cshtml</code> 按 Ctrl+A 選取全部，貼上後按 Ctrl+S。這是第 7 步的版本，右側會顯示「第二段完成」。</p>
+  <button type="button" class="action secondary sql-copy" data-copy="manual-save-view-full">複製完整檔案</button>
+  <details>
+    <summary>展開完整程式碼</summary>
+    <pre class="code" id="manual-save-view-full">@page
+@model IndexModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;活動報名&quot;;
+}
+
+&lt;header class=&quot;hero&quot;&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;
+    &lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;
+    &lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;notice&quot;&gt;課堂練習請使用假資料，例如 xiaoan@example.com。&lt;/div&gt;
+
+@if (!string.IsNullOrEmpty(Model.SavedMessage))
+{
+    &lt;section class=&quot;card success&quot; role=&quot;status&quot;&gt;
+        @Model.SavedMessage
+    &lt;/section&gt;
+}
+
+&lt;div class=&quot;content-grid&quot;&gt;
+    &lt;section class=&quot;card&quot; aria-labelledby=&quot;form-title&quot;&gt;
+        &lt;h2 id=&quot;form-title&quot;&gt;校園攝影散步報名&lt;/h2&gt;
+
+        &lt;form method=&quot;post&quot; novalidate&gt;
+            &lt;div asp-validation-summary=&quot;ModelOnly&quot;
+                 class=&quot;validation-summary&quot;
+                 role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.DisplayName&quot;&gt;&lt;/label&gt;
+                &lt;input asp-for=&quot;Input.DisplayName&quot; autocomplete=&quot;off&quot; /&gt;
+                &lt;span asp-validation-for=&quot;Input.DisplayName&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Email&quot;&gt;&lt;/label&gt;
+                &lt;input asp-for=&quot;Input.Email&quot; autocomplete=&quot;off&quot; /&gt;
+                &lt;span asp-validation-for=&quot;Input.Email&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Session&quot;&gt;&lt;/label&gt;
+                &lt;select asp-for=&quot;Input.Session&quot;&gt;
+                    &lt;option value=&quot;&quot;&gt;請選擇參加場次&lt;/option&gt;
+                    &lt;option value=&quot;週三晚上&quot;&gt;週三晚上&lt;/option&gt;
+                    &lt;option value=&quot;週六下午&quot;&gt;週六下午&lt;/option&gt;
+                &lt;/select&gt;
+                &lt;span asp-validation-for=&quot;Input.Session&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Note&quot;&gt;備註（選填，最多 100 字）&lt;/label&gt;
+                &lt;textarea asp-for=&quot;Input.Note&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+                &lt;span asp-validation-for=&quot;Input.Note&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;button type=&quot;submit&quot;&gt;送出報名&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/section&gt;
+
+    &lt;aside&gt;
+        &lt;section class=&quot;card&quot;&gt;
+            &lt;h2&gt;第二段完成&lt;/h2&gt;
+            &lt;p&gt;送出後，請用 SSMS 查詢 dbo.Registrations，確認新增一列。下一段才加入網站清單。&lt;/p&gt;
+            &lt;p&gt;按重新整理不會重送 POST；再按一次送出仍會新增一筆。&lt;/p&gt;
+        &lt;/section&gt;
+    &lt;/aside&gt;
+&lt;/div&gt;</pre>
+  </details>
+</div>
+<h3>分段修改與 Git diff</h3><p><strong>A．表單上方：</strong>在 <code>Pages/Index.cshtml</code>，選取 <code>&lt;header class="hero"&gt;</code> 到舊的 <code>&lt;div class="notice"&gt;</code> 結尾，換成下面這段。下一行的 <code>&lt;div class="content-grid"&gt;</code> 留著。 <a class="no-print" href="#save-view-header-diff">看表單上方 diff</a></p><button id="copy-manual-save-view" class="action secondary sql-copy" data-copy="manual-save-view">複製這段</button><pre class="code" id="manual-save-view">&lt;header class=&quot;hero&quot;&gt;
     &lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;
     &lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;
     &lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;
