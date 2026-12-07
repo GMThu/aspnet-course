@@ -705,7 +705,7 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
     .AsNoTracking()
     .OrderByDescending(item =&gt; item.Id)
     .Take(10)
-    .ToListAsync();</pre><p>先停止偵錯。在 <code>Pages/Index.cshtml.cs</code>，把空的 <code>OnGet()</code> 換成清單屬性與查詢方法。<a href="materials/start-here.html#query-get-diff">看 OnGet() 修改前後</a>。</p><p class="note">OrderByDescending：大的 Id 在前。Take(10)：限制顯示，不會刪除其餘資料。</p>
+    .ToListAsync();</pre><p>先停止偵錯。在 <code>Pages/Index.cshtml.cs</code>，把空的 <code>OnGet()</code> 換成清單屬性與查詢方法。<a href="materials/start-here.html#query-get-diff">看 OnGet() 修改前後</a> · <a href="materials/start-here.html#query-model-full">完整 Index.cshtml.cs</a>。</p><p class="note">OrderByDescending：大的 Id 在前。Take(10)：限制顯示，不會刪除其餘資料。</p>
   </div>
   <figure class="system-shot">
     <a href="materials/images/step8-f5-registration-list.png" target="_blank" rel="noopener"><img src="materials/images/step8-f5-registration-list.png" width="469" height="374" alt="最近 10 筆報名顯示編號 1 的小安，Email 是 xiaoan@example.com，場次是週三晚上，備註是帶手機。"></a>
@@ -717,7 +717,7 @@ return RedirectToPage();</pre><ol><li>輸入小安、xiaoan@example.com、週三
         #@item.Id · @item.DisplayName
         &lt;p&gt;@item.Email · @item.Session&lt;/p&gt;
     &lt;/li&gt;
-}</pre><p class="note">打開 <code>Pages/Index.cshtml</code>，把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成新的清單區塊。表單保留。<a href="materials/start-here.html#query-view-diff">看 aside 修改前後</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>19 / 24</span></div></section><section class="slide screenshot-slide" id="slide-20" data-title="驗證失敗時，清單也要讀回來。"><p class="eyebrow">INVALID POST</p><h2>驗證失敗時，清單也要讀回來。</h2>
+}</pre><p class="note">打開 <code>Pages/Index.cshtml</code>，把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成新的清單區塊。表單保留。<a href="materials/start-here.html#query-view-diff">看 aside 修改前後</a> · <a href="materials/start-here.html#query-view-full">完整 Index.cshtml</a>。</p></div><div class="footerline"><span>第九週｜EF Core × SQL Server · 每段先核對結果</span><span>19 / 24</span></div></section><section class="slide screenshot-slide" id="slide-20" data-title="驗證失敗時，清單也要讀回來。"><p class="eyebrow">INVALID POST</p><h2>驗證失敗時，清單也要讀回來。</h2>
 <div class="body shot-layout">
   <div>
     <p class="small">在 <code>Pages/Index.cshtml.cs → OnPostAsync</code> 的驗證失敗分支，在 <code>return Page();</code> 前插入 <code>await LoadRegistrationsAsync();</code>。<a href="materials/start-here.html#query-error-diff">看新增位置</a>。</p>

@@ -447,7 +447,98 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 <span class="diff-context">  &lt;/div&gt;</span></code></pre>
 <p>用「複製這段」取得純 Razor。兩個檔案都存好，再重建方案。</p>
 <p class="no-print"><a href="#copy-manual-save-aside">回到 B 的複製按鈕</a> · <a href="#step-8">下一步 加入查詢</a></p>
-</section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><p class="no-print"><a href="#query-get-diff">看 A．替換 OnGet()</a></p><button id="copy-manual-query-get" class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
+</section><section class="step print-page" id="step-8"><h2>8. 在 PageModel 加入查詢</h2>
+<div class="no-print" id="query-model-full">
+  <h3>完整 Index.cshtml.cs</h3>
+  <p>也可以一次貼完整檔案。在 <code>Pages/Index.cshtml.cs</code> 按 Ctrl+A 選取全部，貼上後按 Ctrl+S。這份包含第 7 步的保存流程，以及第 8 步的查詢和驗證失敗處理。</p>
+  <button type="button" class="action secondary sql-copy" data-copy="manual-query-model-full">複製完整檔案</button>
+  <details>
+    <summary>展開完整程式碼</summary>
+    <pre class="code" id="manual-query-model-full">using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using Week09Lab.Data;
+using Week09Lab.Models;
+
+namespace Week09Lab.Pages;
+
+public class IndexModel : PageModel
+{
+    private readonly CampusActivityContext _db;
+    public IndexModel(CampusActivityContext db) { _db = db; }
+
+    [BindProperty]
+    public RegistrationInput Input { get; set; } = new();
+
+    [TempData]
+    public string? SavedMessage { get; set; }
+
+    public List&lt;Registration&gt; Registrations { get; set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        await LoadRegistrationsAsync();
+    }
+
+    private async Task LoadRegistrationsAsync()
+    {
+        Registrations = await _db.Registrations
+            .AsNoTracking()
+            .OrderByDescending(item =&gt; item.Id)
+            .Take(10)
+            .ToListAsync();
+    }
+
+    public async Task&lt;IActionResult&gt; OnPostAsync()
+    {
+        if (!ModelState.IsValid)
+        {
+            await LoadRegistrationsAsync();
+            return Page();
+        }
+
+        var registration = new Registration
+        {
+            DisplayName = Input.DisplayName,
+            Email = Input.Email,
+            Session = Input.Session,
+            Note = Input.Note
+        };
+        _db.Registrations.Add(registration);
+        await _db.SaveChangesAsync();
+        SavedMessage = $&quot;已保存報名，編號 {registration.Id}&quot;;
+        return RedirectToPage();
+    }
+
+    public class RegistrationInput
+    {
+        [Required(ErrorMessage = &quot;請輸入顯示名稱&quot;)]
+        [StringLength(20, ErrorMessage = &quot;顯示名稱最多 20 字&quot;)]
+        [Display(Name = &quot;顯示名稱&quot;)]
+        public string DisplayName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;請輸入 Email&quot;)]
+        [EmailAddress(ErrorMessage = &quot;Email 格式不正確&quot;)]
+        [StringLength(254, ErrorMessage = &quot;Email 最多 254 字&quot;)]
+        [Display(Name = &quot;Email&quot;)]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = &quot;請選擇參加場次&quot;)]
+        [RegularExpression(&quot;^(週三晚上|週六下午)$&quot;, ErrorMessage = &quot;請選擇有效場次&quot;)]
+        [StringLength(20)]
+        [Display(Name = &quot;參加場次&quot;)]
+        public string Session { get; set; } = string.Empty;
+
+        [StringLength(100, ErrorMessage = &quot;備註最多 100 字&quot;)]
+        [Display(Name = &quot;備註&quot;)]
+        public string? Note { get; set; }
+    }
+}
+</pre>
+  </details>
+</div>
+<h3>分段修改與 Git diff</h3><p>停止偵錯。在 <code>Pages/Index.cshtml.cs</code> 找到空的 <code>OnGet()</code>，只把這個方法換成下方的清單屬性、<code>OnGetAsync()</code> 和查詢方法。</p><p class="no-print"><a href="#query-get-diff">看 A．替換 OnGet()</a></p><button id="copy-manual-query-get" class="action secondary sql-copy" data-copy="manual-query-get">複製這段</button><pre class="code" id="manual-query-get">    public List&lt;Registration&gt; Registrations { get; set; } = [];
 
     public async Task OnGetAsync()
     {
@@ -502,7 +593,83 @@ using Week09Lab.Models;</pre><h3>② 在 IndexModel 類別裡、[BindProperty] �
 <span class="diff-context">  </span>
 <span class="diff-context">          var registration = new Registration</span></code></pre>
 <p class="no-print"><a href="#copy-manual-query-error">回到 B 的複製按鈕</a> · <a href="#query-view-diff">看 Index.cshtml</a></p>
-</section><section class="step print-page" id="query-view"><h2>8. 在網頁右側顯示最近報名</h2><p>在 <code>Pages/Index.cshtml</code>，只把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成這段。保留表單及檔案最後的外層 <code>&lt;/div&gt;</code>。</p><p class="no-print"><a href="#query-view-diff">看右側 aside diff</a></p><button id="copy-manual-list-view" class="action secondary sql-copy" data-copy="manual-list-view">複製這段</button><pre class="code" id="manual-list-view">&lt;aside&gt;
+</section><section class="step print-page" id="query-view"><h2>8. 在網頁右側顯示最近報名</h2>
+<div class="no-print" id="query-view-full">
+  <h3>完整 Index.cshtml</h3>
+  <p>也可以一次貼完整檔案。在 <code>Pages/Index.cshtml</code> 按 Ctrl+A 選取全部，貼上後按 Ctrl+S。這份包含保存提示、報名表和右側的「最近 10 筆報名」。</p>
+  <button type="button" class="action secondary sql-copy" data-copy="manual-query-view-full">複製完整檔案</button>
+  <details>
+    <summary>展開完整程式碼</summary>
+    <pre class="code" id="manual-query-view-full">@page
+@model IndexModel
+@{ ViewData[&quot;Title&quot;] = &quot;活動報名&quot;; }
+&lt;header class=&quot;hero&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;WEEK 09 · EF CORE × SQL SERVER&lt;/p&gt;&lt;h1&gt;新增一筆報名，&lt;br /&gt;再把它查回來。&lt;/h1&gt;&lt;p&gt;延續第六週的表單：顯示名稱、Email、場次、備註。&lt;/p&gt;&lt;/header&gt;
+&lt;div class=&quot;notice&quot;&gt;課堂練習請使用假資料，例如 xiaoan@example.com。&lt;/div&gt;
+@if (!string.IsNullOrEmpty(Model.SavedMessage))
+{
+    &lt;section class=&quot;card success&quot; role=&quot;status&quot;&gt;@Model.SavedMessage&lt;/section&gt;
+}
+&lt;div class=&quot;content-grid&quot;&gt;
+    &lt;section class=&quot;card&quot; aria-labelledby=&quot;form-title&quot;&gt;
+        &lt;h2 id=&quot;form-title&quot;&gt;校園攝影散步報名&lt;/h2&gt;
+        &lt;form method=&quot;post&quot; novalidate&gt;
+            &lt;div asp-validation-summary=&quot;ModelOnly&quot; class=&quot;validation-summary&quot; role=&quot;alert&quot;&gt;&lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.DisplayName&quot;&gt;&lt;/label&gt;
+                &lt;input asp-for=&quot;Input.DisplayName&quot; autocomplete=&quot;off&quot; /&gt;
+                &lt;span asp-validation-for=&quot;Input.DisplayName&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Email&quot;&gt;&lt;/label&gt;
+                &lt;input asp-for=&quot;Input.Email&quot; autocomplete=&quot;off&quot; /&gt;
+                &lt;span asp-validation-for=&quot;Input.Email&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Session&quot;&gt;&lt;/label&gt;
+                &lt;select asp-for=&quot;Input.Session&quot;&gt;
+                    &lt;option value=&quot;&quot;&gt;請選擇參加場次&lt;/option&gt;
+                    &lt;option value=&quot;週三晚上&quot;&gt;週三晚上&lt;/option&gt;
+                    &lt;option value=&quot;週六下午&quot;&gt;週六下午&lt;/option&gt;
+                &lt;/select&gt;
+                &lt;span asp-validation-for=&quot;Input.Session&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;field&quot;&gt;
+                &lt;label asp-for=&quot;Input.Note&quot;&gt;備註（選填，最多 100 字）&lt;/label&gt;
+                &lt;textarea asp-for=&quot;Input.Note&quot; rows=&quot;4&quot;&gt;&lt;/textarea&gt;
+                &lt;span asp-validation-for=&quot;Input.Note&quot; class=&quot;field-error&quot;&gt;&lt;/span&gt;
+            &lt;/div&gt;
+
+            &lt;button type=&quot;submit&quot;&gt;送出報名&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/section&gt;
+
+&lt;aside&gt;&lt;section class=&quot;card&quot; aria-labelledby=&quot;list-title&quot;&gt;&lt;h2 id=&quot;list-title&quot;&gt;最近 10 筆報名&lt;/h2&gt;
+@if (Model.Registrations.Count == 0)
+{
+    &lt;p id=&quot;empty-list&quot;&gt;目前沒有報名資料，請先新增一筆。&lt;/p&gt;
+}
+else
+{
+    &lt;ul class=&quot;registration-list&quot;&gt;
+    @foreach (var item in Model.Registrations)
+    {
+        &lt;li data-registration-id=&quot;@item.Id&quot;&gt;
+            &lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;
+            &lt;p&gt;@item.Email&lt;br /&gt;@item.Session&lt;br /&gt;@(string.IsNullOrWhiteSpace(item.Note) ? &quot;無備註&quot; : item.Note)&lt;/p&gt;
+        &lt;/li&gt;
+    }
+    &lt;/ul&gt;
+}
+&lt;p&gt;依 Id 由大到小，只顯示最近 10 筆；其他資料仍保存在資料庫。&lt;/p&gt;
+&lt;/section&gt;&lt;/aside&gt;&lt;/div&gt;
+</pre>
+  </details>
+</div>
+<h3>分段修改與 Git diff</h3><p>在 <code>Pages/Index.cshtml</code>，只把上一段的 <code>&lt;aside&gt;…&lt;/aside&gt;</code> 換成這段。保留表單及檔案最後的外層 <code>&lt;/div&gt;</code>。</p><p class="no-print"><a href="#query-view-diff">看右側 aside diff</a></p><button id="copy-manual-list-view" class="action secondary sql-copy" data-copy="manual-list-view">複製這段</button><pre class="code" id="manual-list-view">&lt;aside&gt;
     &lt;section class=&quot;card&quot; aria-labelledby=&quot;list-title&quot;&gt;
         &lt;h2 id=&quot;list-title&quot;&gt;最近 10 筆報名&lt;/h2&gt;
         @if (Model.Registrations.Count == 0)
