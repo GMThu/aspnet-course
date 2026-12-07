@@ -758,4 +758,37 @@ WHERE Id = 1; -- 改成自己記下的 Id</pre><p class="note">若從零試跑 C
 <button class="action secondary sql-copy" data-copy="g-run-fallback">複製備援指令</button><pre class="code" id="g-run-fallback">dotnet --version
 dotnet build -t:Rebuild
 dotnet run --no-build --launch-profile http</pre>
-<p><strong>找不到專案／dotnet 指令：</strong>先 Get-ChildItem *.csproj；確認 .NET 10 SDK 安裝完成，重開終端機。</p><p><strong>dotnet ef 找不到／版本不同：</strong>在工作專案根目錄 dotnet tool restore；確認工作專案有 .config/dotnet-tools.json，工具固定 10.0.15。</p><p><strong>編譯找不到 DbContext／UseSqlServer：</strong>核對 csproj 的 SqlServer／Design 套件、<code>Models/Registration.cs</code> 和命名空間。若 <code>CampusActivityContext.cs</code> 的最後一個 <code>}</code> 後還有內容，按步驟 3 全檔取代後重建。</p><p><strong>連線逾時／登入或憑證錯誤：</strong>先用同一 Windows 帳號在 SSMS 連同一執行個體；確認服務和帳號權限。若 SSMS 顯示<a href="images/ssms-local-certificate-error.png">憑證鏈結不受信任</a>，先確認連的是這台電腦的課堂 SQL Express。可沿用第八週已成功的連線，或由教師核對本機連線的「信任伺服器憑證」選項。</p><p><strong>Invalid object name／資料表不存在：</strong>確認 Lab09、database update 已成功、Tables Refresh；不能只做 migrations add。</p><p><strong>Migration 同名／物件已存在：</strong>保留原工作專案與 Migrations，從指南尚未完成的步驟繼續編輯。Complete 與自行產生的 InitialCreate 編號不同，不可混用；不刪表、不改 Migration 歷史，請教師核對。</p><p>驗收紀錄：工作資料夾＿＿＿＿；資料庫＿＿＿＿；新增前／後筆數＿＿＿＿；Id＿＿＿＿；重開結果＿＿＿＿。</p><p class="small">完整記錄使用 acceptance.txt。資料庫連線尚未成功時，不以畫面示意代替驗收。</p></section><p class="no-print"><a href="https://learn.microsoft.com/en-us/ef/core/providers/sql-server/">SQL Server provider</a> · <a href="https://learn.microsoft.com/en-us/ef/core/cli/dotnet">EF Core CLI</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0">Razor Pages 與 EF Core</a></p></main><script>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='已複製'}catch{b.textContent='請手動選取程式碼複製'}});</script></body></html>
+<p><strong>找不到專案／dotnet 指令：</strong>先 Get-ChildItem *.csproj；確認 .NET 10 SDK 安裝完成，重開終端機。</p><p><strong>dotnet ef 找不到／版本不同：</strong>在工作專案根目錄 dotnet tool restore；確認工作專案有 .config/dotnet-tools.json，工具固定 10.0.15。</p><p><strong>編譯找不到 DbContext／UseSqlServer：</strong>核對 csproj 的 SqlServer／Design 套件、<code>Models/Registration.cs</code> 和命名空間。若 <code>CampusActivityContext.cs</code> 的最後一個 <code>}</code> 後還有內容，按步驟 3 全檔取代後重建。</p><p><strong>連線逾時／登入或憑證錯誤：</strong>先用同一 Windows 帳號在 SSMS 連同一執行個體；確認服務和帳號權限。若 SSMS 顯示<a href="images/ssms-local-certificate-error.png">憑證鏈結不受信任</a>，先確認連的是這台電腦的課堂 SQL Express。可沿用第八週已成功的連線，或由教師核對本機連線的「信任伺服器憑證」選項。</p><p><strong>Invalid object name／資料表不存在：</strong>確認 Lab09、database update 已成功、Tables Refresh；不能只做 migrations add。</p><p><strong>Migration 同名／物件已存在：</strong>保留原工作專案與 Migrations，從指南尚未完成的步驟繼續編輯。Complete 與自行產生的 InitialCreate 編號不同，不可混用；不刪表、不改 Migration 歷史，請教師核對。</p><p>驗收紀錄：工作資料夾＿＿＿＿；資料庫＿＿＿＿；新增前／後筆數＿＿＿＿；Id＿＿＿＿；重開結果＿＿＿＿。</p><p class="small">完整記錄使用 acceptance.txt。資料庫連線尚未成功時，不以畫面示意代替驗收。</p></section><p class="no-print"><a href="https://learn.microsoft.com/en-us/ef/core/providers/sql-server/">SQL Server provider</a> · <a href="https://learn.microsoft.com/en-us/ef/core/cli/dotnet">EF Core CLI</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0">Razor Pages 與 EF Core</a></p></main><script>
+function copyFromLocalFile(text, button) {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position: fixed; opacity: 0; pointer-events: none';
+    document.body.append(field);
+    try {
+        field.select();
+        if (!document.execCommand('copy')) throw new Error('Copy failed');
+    } finally {
+        field.remove();
+        button.focus({ preventScroll: true });
+    }
+}
+
+document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+        const code = document.getElementById(button.dataset.copy);
+        try {
+            if (location.protocol === 'file:' || !navigator.clipboard) {
+                copyFromLocalFile(code.textContent, button);
+            } else {
+                await navigator.clipboard.writeText(code.textContent);
+            }
+            button.textContent = '已複製';
+        } catch {
+            const details = code.closest('details');
+            if (details) details.open = true;
+            button.textContent = '請手動選取程式碼複製';
+        }
+    });
+});
+</script></body></html>
