@@ -268,6 +268,21 @@ WHERE Id = @Id;
 
 SELECT COUNT(*) AS TotalCount
 FROM dbo.Registrations;</code></pre></div>
+<h3 id="ssms-before-after">SSMS 實機圖：同一筆，修改前後怎麼比</h3>
+<ol>
+  <li><strong>橘框看 Id：</strong>兩張圖都找 Id = 2 的小安。查詢結果左邊的灰色數字是顯示順序，真正的報名編號在 <code>Id</code> 欄。</li>
+  <li><strong>綠框看 Note：</strong>同一筆的備註從「帶手機」變成「我會提前 10 分鐘到」。<code>DisplayName</code>、<code>Email</code> 和 <code>Session</code> 應一致。</li>
+  <li><strong>藍框看 TotalCount：</strong>看下方獨立結果表，修改前後都是 2，表示沒有新增或刪除報名。</li>
+</ol>
+<p class="small">實機圖把 #1 小海也列出來供對照。上方可複製的 SQL 會依你填的 <code>@Id</code> 查目標那一筆，<code>TotalCount</code> 一樣會算整張表。</p>
+<figure class="screen">
+  <a href="images/16-ssms-before.png"><img src="images/16-ssms-before.png" width="1110" height="573" loading="lazy" alt="SSMS 修改前結果，橘框標示 Id 2 小安，綠框標示 Note 為帶手機，藍框標示 TotalCount 為 2。"></a>
+  <figcaption>修改前：小安的 Id 都是 2，這一刻的 Note 是「帶手機」，下方 TotalCount 是 2。</figcaption>
+</figure>
+<figure class="screen">
+  <a href="images/16-ssms-after.png"><img src="images/16-ssms-after.png" width="1110" height="573" loading="lazy" alt="SSMS 修改後結果，橘框標示 Id 2 小安，綠框標示 Note 為我會提前 10 分鐘到，藍框標示 TotalCount 為 2。"></a>
+  <figcaption>修改後：小安的 Id 都是 2，這一刻的 Note 是「我會提前 10 分鐘到」，下方 TotalCount 是 2。</figcaption>
+</figure>
 <div class="record">
 <table aria-label="本機測試前後的 SQL Server 結果">
 <caption>本機 SQL Server 實測結果</caption>
