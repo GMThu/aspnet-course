@@ -147,7 +147,8 @@ summary { cursor:pointer; font-weight:650; }
 <div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
 <h3 id="form-step">2. 新增備註表單</h3>
 <ol>
-<li>在方案總管選 <code>Pages</code>，可按 Shift+F2 開啟快速新增，輸入 <code>EditNote.cshtml</code>。也可以選 <code>Week09Lab</code> 專案，再按 Ctrl+Shift+A。看到左側路徑顯示專案根目錄時，輸入 <code>Pages&#92;EditNote.cshtml</code>，然後按「加入」。若已從 <code>Pages</code> 資料夾開啟「加入 → 新增項目」，檔名只填 <code>EditNote.cshtml</code>。若顯示完整範本清單，選「Razor 頁面」，把檔名設為 <code>EditNote.cshtml</code>。</li>
+<li>在方案總管選 <code>Pages</code>，按 Shift+F2 開啟「新增項目」。確認檔名欄左側顯示 <code>Pages&#92;</code>。<strong>在檔名欄按 Ctrl+A</strong> 選完整個 <code>FileName.cs</code>，輸入 <code>EditNote.cshtml</code>，確認結尾是 <code>.cshtml</code>，再按「加入」。</li>
+<li>也可在 <code>Week09Lab</code> 專案上按 Ctrl+Shift+A。看到欄位左側是專案根目錄時，同樣先全選預設檔名，再輸入 <code>Pages&#92;EditNote.cshtml</code>。若顯示完整範本清單，選「Razor 頁面」，檔名填 <code>EditNote.cshtml</code>。</li>
 <li>在新開啟的 <code>EditNote.cshtml</code> 編輯器按 Ctrl+A，貼入下方完整檔案。第一行應是 <code>@page</code>，第二行應是 <code>@model EditNoteModel</code>。</li>
 <li>展開 <code>EditNote.cshtml</code> 左側箭頭。Visual Studio 可能已自動生成 <code>EditNote.cshtml.cs</code>，下一步直接開啟它即可。</li>
 </ol>
@@ -171,7 +172,7 @@ summary { cursor:pointer; font-weight:650; }
 &lt;/section&gt;</code></pre></div>
 <h3 id="model-step" class="print-page">3. 讀取與儲存同一筆</h3>
 <ol>
-<li>在方案總管開啟 <code>Pages/EditNote.cshtml.cs</code>。如果第 2 步已有自動產生的同名檔案，使用那一份。沒有時，在 <code>Pages</code> 新增 <code>EditNote.cshtml.cs</code>。</li>
+<li>在方案總管開啟 <code>Pages/EditNote.cshtml.cs</code>。如果第 2 步已自動產生同名檔案，直接展開 <code>EditNote.cshtml</code> 的小箭頭並開啟它。沒有時，在 <code>Pages</code> 按 Shift+F2，在檔名欄按 Ctrl+A，再輸入 <code>EditNote.cshtml.cs</code>。</li>
 <li>在該檔案按 Ctrl+A，貼上以下完整檔案，確認有 <code>OnGetAsync</code> 和 <code>OnPostAsync</code>。GET 用 <code>Id</code> 讀出原備註，POST 驗證通過後才改 <code>Note</code> 並儲存。</li>
 </ol>
 <div class="example"><button class="tool" type="button" data-copy="model-code">複製程式碼</button><pre><code id="model-code">using System.ComponentModel.DataAnnotations;
@@ -246,6 +247,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 <p>實測送出超過 100 字元時，伺服器回到同一筆的編輯頁，顯示紅色錯誤，資料庫的備註和筆數都保留。</p>
 <figure class="screen"><a href="images/13-live-validation.png"><img src="images/13-live-validation.png" loading="lazy" alt="編輯頁留在 #2，備註欄下出現備註最多 100 字的錯誤"></a><figcaption>伺服器會再次驗證字數。課堂只要完成上方的瀏覽器貼上測試。</figcaption></figure></details></div>
 <div class="walk"><h3>D. 貼上新備註，保存後重新整理</h3>
+<p class="note"><strong>儲存前先留一份對照</strong>　到<a href="#sql-check">下方的 SSMS 驗收</a>執行查詢，記下同一個編號的五個欄位與 <code>TotalCount</code>。這個查詢分頁留著，網頁儲存後回到同一分頁再執行一次。</p>
 <p>把測試文字全選後改成「我會提前 10 分鐘到」，按「儲存備註」。系統會回首頁。按 Ctrl+R，找同一個編號確認新備註仍在。</p>
 <figure class="screen"><a href="images/14-live-save.png"><img src="images/14-live-save.png" loading="lazy" alt="同一個 #2 的備註已填入我會提前 10 分鐘到，儲存備註按鈕在下方"></a><figcaption>送出前先看標題的 #2，再按「儲存備註」。</figcaption></figure>
 <figure class="screen"><a href="images/15-live-updated.png"><img src="images/15-live-updated.png" loading="lazy" alt="首頁 #2 小安顯示新備註我會提前 10 分鐘到，#1 小海仍顯示帶水"></a><figcaption>重整後 #2 顯示新備註，#1 的備註仍是帶水。</figcaption></figure></div>
@@ -255,7 +257,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 <ol>
 <li>在 SSMS 用 Windows 驗證連到 <code>appsettings.json</code> 使用的同一個 SQL Server。點「新增查詢」，在上方資料庫下拉選單選自己的課堂資料庫，通常是 <code>CampusActivityLab09</code>。</li>
 <li>把下方 SQL 貼到查詢編輯器。把 <code>@Id</code> 的 <code>2</code> 換成自己的報名編號，再按「執行」或 F5。先看 <code>CurrentDatabase</code> 是否正確，再抄下該列和 <code>TotalCount</code>。</li>
-<li>網頁儲存備註後重跑同一份 SQL。比較前後的 <code>Id</code>、<code>DisplayName</code>、<code>Email</code>、<code>Session</code> 和 <code>TotalCount</code>。這些值都相同，只有 <code>Note</code> 變成新備註。</li>
+<li>網頁儲存備註後，在同一個查詢分頁重跑同一份 SQL。比較前後的 <code>Id</code>、<code>DisplayName</code>、<code>Email</code>、<code>Session</code> 和 <code>TotalCount</code>。這些值都相同，只有 <code>Note</code> 變成新備註。</li>
 </ol>
 <div class="example"><button class="tool" type="button" data-copy="verify-note">複製驗收 SQL</button><pre><code id="verify-note">SELECT DB_NAME() AS CurrentDatabase;
 
