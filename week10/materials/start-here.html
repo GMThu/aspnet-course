@@ -89,6 +89,12 @@ summary { cursor:pointer; font-weight:650; }
 .steps dt { font-weight:700; margin-top:.7rem; }
 .steps dd { margin:.15rem 0 .55rem; }
 .tree { background:var(--panel); border:1px solid var(--line); border-radius:.4rem; padding:.55rem .75rem; margin-bottom:1rem; }
+@media print {
+  .ssms-comparison, [aria-labelledby="walkthrough"] .walk { break-inside:avoid; }
+  .ssms-comparison h3 { margin-top:0; }
+  .ssms-comparison .screen { margin:2.5mm 0 4mm; }
+  .ssms-comparison .screen img { max-height:74mm; }
+}
 </style>
 </head>
 <body>
@@ -145,7 +151,7 @@ summary { cursor:pointer; font-weight:650; }
       &lt;p&gt;@item.Email…&lt;/p&gt;</code></pre></div>
 <p>下方按鈕會複製要新增的那一行。保留原有的 <code>&lt;li&gt;</code>、<code>&lt;strong&gt;</code> 和欄位內容。也可以搜尋 <code>@item.DisplayName</code> 找到同一行。</p>
 <div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
-<h3 id="form-step">2. 新增備註表單</h3>
+<h3 id="form-step" class="print-page">2. 新增備註表單</h3>
 <ol>
 <li>在方案總管選 <code>Pages</code>，按 Shift+F2 開啟「新增項目」。確認檔名欄左側顯示 <code>Pages&#92;</code>。<strong>在檔名欄按 Ctrl+A</strong> 選完整個 <code>FileName.cs</code>，輸入 <code>EditNote.cshtml</code>，確認結尾是 <code>.cshtml</code>，再按「加入」。</li>
 <li>也可在 <code>Week09Lab</code> 專案上按 Ctrl+Shift+A。看到欄位左側是專案根目錄時，同樣先全選預設檔名，再輸入 <code>Pages&#92;EditNote.cshtml</code>。若顯示完整範本清單，選「Razor 頁面」，檔名填 <code>EditNote.cshtml</code>。</li>
@@ -223,8 +229,6 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
     }
 }</code></pre></div>
 <p>按 Ctrl+Shift+S 儲存全部，確認兩個 EditNote 檔案都在 <code>Pages</code> 下。工具列選 <code>http</code>，按綠色三角形或 F5。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
-<figure class="screen"><a href="images/07-vs-edit-page.jpg"><img src="images/07-vs-edit-page.jpg" loading="lazy" alt="報名專案在 Visual Studio 中開啟 EditNote.cshtml，右側展開的檔案底下有 EditNote.cshtml.cs，頂端為綠色 http 啟動按鈕"></a><figcaption>確認右側的 EditNote 頁面和 PageModel 都在 <code>Pages</code>，上方綠色三角形旁顯示 <code>http</code>。</figcaption></figure>
-<p class="note"><strong>停點</strong>　首頁每筆報名都出現自己的「修改備註」連結。建置失敗時先看「錯誤清單」第一個錯誤，核對兩個 EditNote 檔名、<code>@model EditNoteModel</code> 和 <code>namespace Week09Lab.Pages;</code>。</p>
 </section>
 <section aria-labelledby="walkthrough" class="print-page">
 <h2 id="walkthrough">三、照實機畫面操作</h2>
@@ -233,6 +237,8 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 ├─ Index.cshtml          清單上的修改連結
 ├─ EditNote.cshtml       修改備註畫面
 └─ EditNote.cshtml.cs    讀取與儲存</code></pre>
+<figure class="screen"><a href="images/07-vs-edit-page.jpg"><img src="images/07-vs-edit-page.jpg" loading="lazy" alt="報名專案在 Visual Studio 中開啟 EditNote.cshtml，右側展開的檔案底下有 EditNote.cshtml.cs，頂端為綠色 http 啟動按鈕"></a><figcaption>確認右側的 EditNote 頁面和 PageModel 都在 <code>Pages</code>，上方綠色三角形旁顯示 <code>http</code>。</figcaption></figure>
+<p class="note"><strong>停點</strong>　首頁每筆報名都出現自己的「修改備註」連結。建置失敗時先看「錯誤清單」第一個錯誤，核對兩個 EditNote 檔名、<code>@model EditNoteModel</code> 和 <code>namespace Week09Lab.Pages;</code>。</p>
 <p>以下畫面來自這台電腦上從學生包 <code>Starter</code> 修改後以 F5 啟動的網站。示範選的是 <strong>#2 小安</strong>，請依自己的清單編號操作。點圖可放大。</p>
 <div class="walk"><h3>A. 先認編號，再點同一筆的「修改備註」</h3>
 <p>在右側「最近 10 筆報名」找到小安。這次要改的是 #2，點它那一列的連結。#1 小海是用來比對的第二筆。</p>
@@ -268,6 +274,20 @@ WHERE Id = @Id;
 
 SELECT COUNT(*) AS TotalCount
 FROM dbo.Registrations;</code></pre></div>
+<div class="record">
+<table aria-label="本機測試前後的 SQL Server 結果">
+<caption>本機 SQL Server 實測結果</caption>
+<thead><tr><th scope="col">核對項目</th><th scope="col">修改前</th><th scope="col">修改後</th></tr></thead>
+<tbody>
+<tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td></tr>
+<tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>帶水</td></tr>
+<tr><th scope="row">TotalCount</th><td>2</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note"><strong>新連線遇到憑證錯誤</strong>　先回到第九週已成功連線的 SSMS 工作階段，再用同一個執行個體和正確的資料庫跑查詢。需要對照時可開啟<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#troubleshoot">第九週的連線排錯</a>。</p>
+<p class="note"><strong>查不到時</strong>　先看 <code>CurrentDatabase</code>，並確認輸入的是網頁那筆的編號。網站右側只列最近 10 筆，SSMS 可查整張表。</p>
+<div class="ssms-comparison print-page">
 <h3 id="ssms-before-after">SSMS 實機圖：同一筆，修改前後怎麼比</h3>
 <ol>
   <li><strong>橘框看 Id：</strong>兩張圖都找 Id = 2 的小安。查詢結果左邊的灰色數字是顯示順序，真正的報名編號在 <code>Id</code> 欄。</li>
@@ -283,19 +303,7 @@ FROM dbo.Registrations;</code></pre></div>
   <a href="images/16-ssms-after.png"><img src="images/16-ssms-after.png" width="1110" height="573" loading="lazy" alt="SSMS 修改後結果，橘框標示 Id 2 小安，綠框標示 Note 為我會提前 10 分鐘到，藍框標示 TotalCount 為 2。"></a>
   <figcaption>修改後：小安的 Id 都是 2，這一刻的 Note 是「我會提前 10 分鐘到」，下方 TotalCount 是 2。</figcaption>
 </figure>
-<div class="record">
-<table aria-label="本機測試前後的 SQL Server 結果">
-<caption>本機 SQL Server 實測結果</caption>
-<thead><tr><th scope="col">核對項目</th><th scope="col">修改前</th><th scope="col">修改後</th></tr></thead>
-<tbody>
-<tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td></tr>
-<tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>帶水</td></tr>
-<tr><th scope="row">TotalCount</th><td>2</td><td>2</td></tr>
-</tbody>
-</table>
 </div>
-<p class="note"><strong>新連線遇到憑證錯誤</strong>　先回到第九週已成功連線的 SSMS 工作階段，再用同一個執行個體和正確的資料庫跑查詢。需要對照時可開啟<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#troubleshoot">第九週的連線排錯</a>。</p>
-<p class="note"><strong>查不到時</strong>　先看 <code>CurrentDatabase</code>，並確認輸入的是網頁那筆的編號。網站右側只列最近 10 筆，SSMS 可查整張表。</p>
 </section>
 <section aria-labelledby="exercise" class="print-page">
 <h2 id="exercise">五、小練習：幫小安補一則備註</h2>
