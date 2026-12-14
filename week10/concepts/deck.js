@@ -1,0 +1,219 @@
+'use strict';
+const one = (s, root = document) => root.querySelector(s);
+const all = (s, root = document) => Array.from(root.querySelectorAll(s));
+const root = document.documentElement;
+const slides = all('.slide');
+const narrow = matchMedia('(max-width:900px)');
+const pad = n => String(n).padStart(2, '0');
+let reading = false;
+let prefersReading = false;
+let current = 0;
+
+function requestedSlide() {
+  const n = Number(new URL(location.href).searchParams.get('slide'));
+  return Number.isInteger(n) && n >= 1 && n <= slides.length ? n - 1 : 0;
+}
+function updateNumber(i) {
+  current = i;
+  slides.forEach((slide, j) => slide.classList.toggle('active', j === i));
+  one('#counter').textContent = pad(i + 1) + ' / ' + slides.length;
+  one('#prev').disabled = !i;
+  one('#next').disabled = i === slides.length - 1;
+  root.style.setProperty('--done', 100 * (i + 1) / slides.length + '%');
+  all('.chapters button').forEach((btn, j) => {
+    if (i === j) btn.setAttribute('aria-current','page');
+    else btn.removeAttribute('aria-current');
+  });
+  const url = new URL(location.href);
+  if (i === 0) url.searchParams.delete('slide');
+  else url.searchParams.set('slide', i + 1);
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
+function go(i) {
+  updateNumber(Math.min(slides.length-1, Math.max(0,i)));
+  if (reading) slides[current].scrollIntoView({block:'start'});
+}
+function layout(force = false) {
+  const nextReading = prefersReading || narrow.matches;
+  if (nextReading) requestAnimationFrame(() => {
+    all('.scroll-table').forEach(wrap => wrap.classList.toggle('wide', one('table',wrap).scrollWidth > wrap.clientWidth + 1));
+  });
+  const available = innerHeight - one('#bar').offsetHeight;
+  root.style.setProperty('--scale', Math.min(innerWidth / 1440, available / 810));
+  if (force || reading !== nextReading) {
+    reading = nextReading;
+    root.classList.toggle('present', !reading);
+    root.classList.toggle('reading', reading);
+    one('#mode').textContent = reading ? '返回簡報' : '閱讀模式';
+    if (reading) slides[current].scrollIntoView({block:'start'});
+    else scrollTo(0,0);
+  }
+}
+let ticking = false;
+addEventListener('scroll', () => {
+  if (!reading || ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    if (!reading) return;
+    const end = innerHeight + scrollY >= root.scrollHeight - 2;
+    const i = end ? slides.length - 1 : slides.findLastIndex(s => s.getBoundingClientRect().top <= 0.24 * innerHeight);
+    if (i >= 0 && i !== current) updateNumber(i);
+  });
+},{passive:true});
+addEventListener('resize', () => layout());
+one('#mode').onclick = () => { prefersReading = !prefersReading; layout(true); };
+one('#prev').onclick = () => go(current - 1);
+one('#next').onclick = () => go(current + 1);
+one('.start').onclick = () => { go(1); document.activeElement.blur(); };
+
+const groups = new Map();
+slides.forEach((slide,i) => {
+  const name = slide.dataset.group;
+  if (!groups.has(name)) {
+    const section = document.createElement('section');
+    const title = document.createElement('h3');
+    title.textContent = name;
+    section.append(title);
+    one('.chapters').append(section);
+    groups.set(name,section);
+  }
+  const link = document.createElement('button');
+  const number = document.createElement('b');
+  number.textContent = pad(i + 1);
+  link.append(number, slide.dataset.title);
+  link.onclick = () => { one('#contents').close(); go(i); };
+  groups.get(name).append(link);
+});
+one('#toc').onclick = () => {
+  const list = one('#contents');
+  list.showModal();
+  one('[aria-current]',list).scrollIntoView({block:'center'});
+};
+one('#help').onclick = () => one('#keys').showModal();
+all('dialog').forEach(d => {
+  one('.close',d).onclick = () => d.close();
+  d.addEventListener('click',ev => {
+    const box = d.getBoundingClientRect();
+    if (ev.target === d && (ev.clientX < box.left || ev.clientX > box.right || ev.clientY < box.top || ev.clientY > box.bottom)) d.close();
+  });
+});
+all('.zoom').forEach(btn => btn.onclick = () => {
+  const img = one('img',btn);
+  const viewer = one('#viewer');
+  one('img',viewer).src = img.src;
+  one('img',viewer).alt = img.alt;
+  one('#image-title').textContent = img.alt;
+  viewer.showModal();
+  one('.image-area').scrollLeft = 0;
+});
+const fullscreen = one('#fullscreen');
+if (!document.fullscreenEnabled) fullscreen.hidden = true;
+fullscreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+  } catch { fullscreen.textContent='可按 F11'; }
+};
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
+  layout();
+});
+
+function reveal(slide, show = !slide.classList.contains('shown')) {
+  const btn = one('.reveal',slide);
+  if (!btn) return;
+  slide.classList.toggle('shown', show);
+  btn.setAttribute('aria-expanded',String(show));
+  btn.textContent = show ? '收起解答' : btn.dataset.cta;
+  all('.tests td',slide).forEach(td => td.setAttribute('aria-hidden',String(!show)));
+  if (show && reading && slide === slides[current]) {
+    const qa = one('.qa',slide);
+    if (qa.getBoundingClientRect().bottom > innerHeight - one('#bar').offsetHeight) {
+      qa.scrollIntoView({block:'center'});
+    }
+  }
+}
+all('.qa').forEach(box => {
+  const slide = box.closest('.slide');
+  const btn = one('.reveal',box);
+  one('.answer',box).id = slide.id + '-answer';
+  btn.setAttribute('aria-controls',slide.id + '-answer');
+  btn.onclick = () => reveal(slide);
+  reveal(slide,false);
+});
+function selectOne(group, onPick) {
+  const options = all('button',group);
+  options.forEach((btn,i) => btn.onclick = () => {
+    options.forEach(item => item.setAttribute('aria-pressed',String(item === btn)));
+    onPick(i);
+  });
+}
+all('.choices').forEach(group => {
+  all('button',group)[Number(group.dataset.correct)].classList.add('correct');
+  selectOne(group, () => reveal(group.closest('.slide'),false));
+});
+const stations = all('.route-notes p');
+stations[0].classList.add('current');
+selectOne(one('.route'),i => stations.forEach((p,j) => p.classList.toggle('current', i === j)));
+const ranks = one('.ranks');
+const original = all('div',ranks);
+const rankNote = one('.sorter p');
+const defaultSort = rankNote.textContent;
+selectOne(one('.sorter'),i => {
+  const latest = original.find(item => item.classList.contains('mine'));
+  ranks.replaceChildren(...(i ? [latest,...original.filter(item => item !== latest)] : original));
+  ranks.setAttribute('aria-label',i ? '假設小安最後修改，其他報名順序不變' : '依報名編號排序');
+  rankNote.textContent = i ? '假設已有修改時間，#2 最後更新，就會排到第一。其餘紀錄在這個例子中維持原本順序。' : defaultSort;
+});
+let swapped = false;
+one('#swap').onclick = () => {
+  swapped = !swapped;
+  all('.event-row').forEach(row => row.append(row.children[2]));
+  one('#order').textContent = swapped ? '先由管理員儲存，再由小安儲存。' : '先由小安儲存，再由管理員儲存。';
+  one('#last-value').textContent = swapped ? '「帶相機」' : '「會晚到」';
+};
+all('.copy').forEach(btn => {
+  let done;
+  btn.onclick = async () => {
+    const block = document.getElementById(btn.dataset.copy);
+    const text = all('p',block).map(p => '【' + one('strong',p).innerText + '】' + one('span',p).innerText).join('\n\n');
+    let success = false;
+    try { await navigator.clipboard.writeText(text); success = true; }
+    catch {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try { success = document.execCommand('copy'); } catch {}
+      field.remove();
+      btn.focus({preventScroll:true});
+    }
+    if (!success) getSelection().selectAllChildren(block);
+    btn.textContent = success ? '已複製完整提示詞' : '已選取，請手動複製';
+    clearTimeout(done);
+    done = setTimeout(() => { btn.textContent='複製完整提示詞'; },3200);
+  };
+});
+addEventListener('keydown',e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || one('dialog[open]')) return;
+  const key = e.key.toLowerCase();
+  const slide = slides[current];
+  if (key === ' ' && e.target.closest('button,a') && (reading || e.target.matches(':focus-visible'))) return;
+  if (key === 'arrowright' || key === 'pagedown') go(current + 1);
+  else if (key === 'arrowleft' || key === 'pageup') go(current - 1);
+  else if (key === 'home') go(0);
+  else if (key === 'end') go(slides.length - 1);
+  else if (key === 'a') reveal(slide);
+  else if (key === 'm') one('#toc').click();
+  else if (key === 'f') fullscreen.click();
+  else if (key === ' ' && !reading) {
+    if (one('.qa',slide) && !slide.classList.contains('shown')) reveal(slide,true);
+    else go(current+1);
+  } else return;
+  e.preventDefault();
+});
+root.classList.add('js');
+updateNumber(requestedSlide());
+layout(true);
