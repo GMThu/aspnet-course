@@ -7,8 +7,8 @@
 <title>AI 寫好了，怎麼驗收？｜東海 ASP.NET 第 10 週觀念課</title>
 <meta name="description" content="用校園攝影散步報名系統，從資料流、EF Core、CRUD、授權和同時編輯，練習向 AI 描述需求與核對測試證據。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="deck.css?v=persistence">
-<script defer src="deck.js?v=persistence"></script>
+<link rel="stylesheet" href="deck.css?v=excel8">
+<script defer src="deck.js?v=excel8"></script>
 </head>
 <body>
 <main id="stage" aria-label="第十週觀念課簡報"><div id="slides">
@@ -218,19 +218,89 @@ await <mark data-part="save">db.SaveChangesAsync()</mark>;</code></pre></div>
 <div class="choices" role="group" aria-label="選一個答案" data-correct="0"><button type="button" aria-pressed="false"><b>A</b>各場次幾筆報名？</button><button type="button" aria-pressed="false"><b>B</b>今天有幾人報名？</button><button type="button" aria-pressed="false"><b>C</b>有幾人已經繳費？</button></div></div>
   <div class="qa"><div class="query"><h3>只靠這五欄，哪一題有足夠的資料可以回答？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>選 A。</b>按 Session 分組就能統計。場次和報名日期是兩件事。要回答 B、C，還得記錄報名時間和繳費狀態。</div></div></div>
 </section>
-<section class="slide migration" id="s8" data-group="追蹤報名資料" data-title="執行兩支 Migration 後，有幾筆報名？" aria-labelledby="title8">
+<section class="slide migration" id="s8" data-group="追蹤報名資料" data-title="用 Excel 報名表看懂 Migration" data-stage="1" aria-labelledby="title8">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">08</span></header>
-  <h2 id="title8">執行兩支 Migration 後，有幾筆報名？</h2><p class="lead">假設這次使用全新的 CampusActivityLab09，還沒有人送出表單。</p>
-  <div class="visual"><div class="migrate">
-<div><h3>產生變更檔</h3><code>Create-Migration.cmd</code>
-<div class="files"><span>Migrations/</span><span>└─ …_InitialCreate.cs</span></div>
-<p>專案多了描述建表步驟的檔案。</p></div>
-<span class="connector" aria-hidden="true">→</span>
-<div><h3>套用到資料庫</h3><code>Apply-Migration.cmd</code>
-<div class="scroll-table"><table class="empty"><thead><tr><th scope="col">Id</th><th scope="col">姓名</th><th scope="col">Email</th><th scope="col">場次</th><th scope="col">備註</th></tr></thead><tbody><tr><th scope="row"> </th><td> </td><td> </td><td> </td><td> </td></tr></tbody></table></div>
-<p>SQL Server 建好 Registrations 資料表。</p></div>
-</div></div>
-  <div class="qa"><div class="query"><h3>第十週只改 Note 的內容，需要重建資料表嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>新表有 0 筆報名。</b>第一次送出有效報名才會有第 1 筆。第十週沿用 Note，不必更改表格結構。AI 若提議重建，先請它說明舊資料會怎樣。</div></div></div>
+  <h2 id="title8">用 Excel 報名表看懂 Migration</h2>
+  <p class="lead">把資料表想成一張 Excel 工作表。Migration 記錄怎麼建表、加欄位或改欄位。點選步驟，從全新的資料庫開始。</p>
+  <div class="visual">
+    <div class="mg-stages" role="group" aria-label="切換報名表範例與練習">
+      <button type="button" aria-pressed="true"><b>1</b>設計欄位</button>
+      <button type="button" aria-pressed="false"><b>2</b>建立空表</button>
+      <button type="button" aria-pressed="false"><b>3</b>小安報名</button>
+      <button type="button" aria-pressed="false"><b>4</b>修改備註</button>
+      <button type="button" aria-pressed="false"><b>5</b>判斷題</button>
+      <button type="button" aria-pressed="false"><b>6</b>檢查 AI</button>
+    </div>
+    <div class="mg-body" aria-live="polite">
+      <div class="mg-example">
+        <div class="mg-notes">
+          <p data-phase="1"><code>Create-Migration.cmd</code>EF Core 根據 C# 模型，在專案的 Migrations 資料夾產生建表檔。</p>
+          <p data-phase="2"><code>Apply-Migration.cmd</code>把剛才的建表步驟套用到 SQL Server，建立空的 Registrations 報名表。</p>
+          <p data-phase="3"><b>小安按「送出報名」</b>網站驗證通過後，新增第一筆報名。SQL Server 給小安編號 1。</p>
+          <p data-phase="4"><b>小安儲存新備註</b>只改 E2 這一格，從「帶手機」改成「我會提前 10 分鐘到」。</p>
+        </div>
+        <div class="worksheet" role="group" aria-label="用 Excel 示意報名資料表">
+          <div class="sheet-bar">
+            <span data-phase="1">欄位設計圖　…_InitialCreate.cs</span>
+            <span data-phase="2">Registrations　空白報名表</span>
+            <span data-phase="3">Registrations　新增一整列</span>
+            <span data-phase="4">Registrations　只改一格</span>
+            <small>Excel 示意圖</small>
+          </div>
+          <div class="sheet-grid">
+            <div class="sheet-index" aria-hidden="true"><span></span><span>1</span><span>2</span></div>
+            <div><span aria-hidden="true">A</span><b>編號</b><span class="cell"><span>1</span></span></div>
+            <div><span aria-hidden="true">B</span><b>姓名</b><span class="cell"><span>小安</span></span></div>
+            <div><span aria-hidden="true">C</span><b>Email</b><span class="cell"><span>xiaoan@example.com</span></span></div>
+            <div><span aria-hidden="true">D</span><b>場次</b><span class="cell"><span>週三晚上</span></span></div>
+            <div><span aria-hidden="true">E</span><b>備註</b><span class="cell"><span data-phase="3">帶手機</span><span data-phase="4">我會提前 10 分鐘到</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mg-practice" data-phase="5">
+        <h3>哪些需求要建立新的 Migration？先選「需要」或「不用」，再揭曉理由。</h3>
+        <ol class="mg-cases">
+          <li data-need="no"><span>小安修改自己的備註</span><p><b>不用</b>只改既有欄位的值。</p></li>
+          <li data-need="no"><span>小明新增一筆報名</span><p><b>不用</b>多一列，欄位不變。</p></li>
+          <li data-need="no"><span>刪除小安這筆報名</span><p><b>不用</b>少一列，欄位不變。</p></li>
+          <li data-need="yes"><span>新增「電話」欄位</span><p><b>需要</b>每筆報名多一欄可存電話。</p></li>
+          <li data-need="yes"><span>新增「是否繳費」欄位</span><p><b>需要</b>表格要多一欄記錄繳費狀態。</p></li>
+        </ol>
+      </div>
+      <div class="mg-review" data-phase="6">
+        <div>
+          <h3>假設小安和小明都已報名，這是修改前的資料。</h3>
+          <table aria-label="修改前的兩筆報名，節錄編號、姓名與備註"><thead><tr><th scope="col">編號</th><th scope="col">姓名</th><th scope="col">備註</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>小安</td><td><mark>帶手機</mark></td></tr><tr><th scope="row">2</th><td>小明</td><td>帶水</td></tr></tbody></table>
+        </div>
+        <div class="mg-dialogue">
+          <p><b>你的需求</b>把小安的備註改成「我會提前 10 分鐘到」。</p>
+          <p><b>AI 的提議</b>我先刪除整張報名表，再建一張新的，好嗎？</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qa">
+    <div class="query">
+      <h3 aria-live="polite">
+        <span data-phase="1">專案裡有了建表檔，現在打開 SSMS，就看得到報名表了嗎？</span>
+        <span data-phase="2">兩支指令都執行成功了。還沒有人送出表單，現在有幾筆報名？</span>
+        <span data-phase="3">報名從 0 筆變成 1 筆，需要再做一次 Migration 嗎？</span>
+        <span data-phase="4">小安改完備註，需要重建資料表嗎？現在有幾筆報名？</span>
+        <span data-phase="5">要加「電話」欄，直接重跑第九週的 Create-Migration.cmd 可以嗎？</span>
+        <span data-phase="6">你會同意 AI 刪表嗎？你會怎麼交代修改範圍，又怎麼驗收？</span>
+      </h3>
+      <button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button>
+    </div>
+    <div class="answer" aria-live="polite"><div>
+      <p data-phase="1"><b>還看不到。</b>第一支指令只把建表步驟寫進檔案，就像畫好設計圖。下一步才會在資料庫裡建表。</p>
+      <p data-phase="2"><b>0 筆。</b>第 1 列是欄名，第 2 列還是空的。兩支指令分別產生、套用同一份 Migration。</p>
+      <p data-phase="3"><b>不用。</b>小安的資料填進第 2 列，五個欄位都沒變。Excel 的列號是 2，這筆報名的編號是 1。</p>
+      <p data-phase="4"><b>不用，仍然是 1 筆。</b>只更新編號 1 的備註（Note），其他欄位和資料表結構都不變。</p>
+      <p data-phase="5"><b>不行。</b>這支指令只產生第一次建表的檔案。要先在 C# 模型加上電話欄位，再建立新的 Migration。套用前，先決定舊報名的電話能不能留空。</p>
+      <p data-phase="6"><b>不同意，刪表會失去原有報名。</b>請 AI 保留原表，只更新 Id = 1 的 Note。重新整理網頁，再用 SSMS 確認只有小安的備註變更、小明仍是「帶水」，總數仍是 2 筆。</p>
+    </div></div>
+  </div>
 </section>
 <section class="slide invalid" id="s9" data-group="追蹤報名資料" data-title="Email 填錯時，右邊的清單會消失嗎？" aria-labelledby="title9">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">09</span></header>
@@ -390,6 +460,7 @@ await <mark data-part="save">db.SaveChangesAsync()</mark>;</code></pre></div>
 <dt>A</dt><dd>顯示或收起本頁解答。選擇題可先點選答案，再揭曉。</dd>
 <dt>Home / End</dt><dd>回到封面或跳到最後一頁。</dd>
 <dt>M / F</dt><dd>開啟目錄或切換全螢幕。按 Esc 關閉對話框。</dd>
+<dt>Excel 報名表</dt><dd>第 8 頁可點選 1 到 6，或按數字鍵切換步驟。在簡報模式按空白鍵揭曉解答，再按一次進入下一步。判斷題可逐題作答，最後一起核對。</dd>
 <dt>程式對照</dt><dd>第 5、6 頁點選程式碼下方的按鈕，兩邊會標出同一個操作。SQL 只示範語意，實際產生的語法和參數名稱可能不同。</dd>
 <dt>實機圖</dt><dd>點圖放大。所有討論題都只在此頁操作，沒有連到報名資料庫。</dd>
 <dt>閱讀模式</dt><dd>捲動查看全部投影片。可從瀏覽器列印含解答的版本。</dd>

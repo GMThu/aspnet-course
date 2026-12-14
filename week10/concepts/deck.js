@@ -147,7 +147,9 @@ function reveal(slide, show = !slide.classList.contains('shown')) {
   all('.tests td',slide).forEach(td => td.setAttribute('aria-hidden',String(!show)));
   const follow = one('.ef-follow',slide);
   if (follow && !show) revealFollowUp(follow,false);
-  if (show && slide === slides[current]) showDiscussion(one('.qa',slide));
+  if (show && slide === slides[current]) {
+    showDiscussion(one('.mg-practice.current',slide) || one('.qa',slide));
+  }
 }
 all('.qa').forEach(box => {
   const slide = box.closest('.slide');
@@ -178,6 +180,32 @@ all('.ef-pair').forEach(slide => {
   };
   selectOne(steps, highlight);
   highlight(buttons.findIndex(btn => btn.getAttribute('aria-pressed') === 'true'));
+});
+// Follow one worksheet through creation, data entry, editing and review.
+const migration = one('.migration');
+const stageControls = one('.mg-stages',migration);
+const stageButtons = all('button',stageControls);
+selectOne(stageControls,index => {
+  const stage = String(index+1);
+  migration.dataset.stage = stage;
+  all('[data-phase]',migration).forEach(part => part.classList.toggle('current',part.dataset.phase === stage));
+  reveal(migration,false);
+});
+stageButtons[0].click();
+all('.mg-cases li',migration).forEach(row => {
+  const options = document.createElement('div');
+  options.setAttribute('role','group');
+  options.setAttribute('aria-label',one('span',row).textContent + '需要新的 Migration 嗎？');
+  for (const [value,label] of [['yes','需要'],['no','不用']]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed','false');
+    button.classList.toggle('correct',row.dataset.need === value);
+    options.append(button);
+  }
+  one('p',row).before(options);
+  selectOne(options,() => reveal(migration,false));
 });
 const stations = all('.route-notes p');
 stations[0].classList.add('current');
@@ -231,6 +259,7 @@ addEventListener('keydown',e => {
   else if (key === 'arrowleft' || key === 'pageup') go(current - 1);
   else if (key === 'home') go(0);
   else if (key === 'end') go(slides.length - 1);
+  else if (slide === migration && /^[1-6]$/.test(key)) stageButtons[Number(key)-1].click();
   else if (key === 'a') reveal(slide);
   else if (key === 'm') one('#toc').click();
   else if (key === 'f') fullscreen.click();
@@ -238,6 +267,7 @@ addEventListener('keydown',e => {
     const follow = one('.ef-follow:not(.open)',slide);
     if (one('.qa',slide) && !slide.classList.contains('shown')) reveal(slide,true);
     else if (follow) revealFollowUp(follow,true);
+    else if (slide === migration && Number(slide.dataset.stage) < stageButtons.length) stageButtons[Number(slide.dataset.stage)].click();
     else go(current+1);
   } else return;
   e.preventDefault();
