@@ -60,6 +60,31 @@
 .ssms-intro {margin-bottom:18px}
 @media screen and (max-width:720px) {.ssms-slide-pair {grid-template-columns:minmax(0,1fr);gap:12px}}
 @media print {.ssms-slide-pair {gap:16px}.ssms-intro {margin-bottom:14px}}
+.save-layout {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:36px;align-items:center}
+.save-layout .system-shot img {width:100%;max-height:none}
+.save-layout h3 {color:var(--lime)}
+.save-layout p {margin-bottom:16px}
+.save-layout p:last-child {margin-bottom:0}
+.save-layout .code {font-size:23px;line-height:1.45;margin:16px 0}
+.save-slide .small {margin-top:22px}
+.save-slide h2 {text-wrap:balance}
+.save-slide h2 span,.save-intro strong,.save-intro span {white-space:nowrap}
+@media screen and (max-height:760px) and (min-width:800px) {
+ .save-slide .save-intro {margin-bottom:12px}
+ .save-layout .code {font-size:21px;margin:10px 0;padding:10px 16px}
+ .save-slide .small {margin-top:12px}
+}
+@media screen and (max-width:980px) {
+ .reading .save-layout {grid-template-columns:minmax(0,1fr);gap:20px}
+ .reading .save-layout .code {font-size:18px;padding:8px 12px;margin:10px 0}
+}
+@media screen and (max-width:720px) {
+ .reading .save-slide {padding-top:18px}
+ .save-slide .eyebrow {margin-bottom:8px}
+ .save-slide h2 {margin-bottom:14px}
+ .save-slide .save-intro {margin-bottom:14px}
+ .reading .save-layout {gap:14px}
+}
 .pdf-copy-note {display:none}
 @media print {.pdf-copy-note {display:inline}}
 </style></head>
@@ -70,7 +95,7 @@
 <div class="body"><p class="lead">先補完第九週的新增與查詢。<br>再從同一份報名清單選一筆，讀出原備註並儲存修改。</p>
 <div class="actions"><a class="action" href="materials/Week10-student.zip" download>學生練習包</a><a class="action secondary" href="materials/start-here.html">圖文逐步指南</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week10/materials/Week10-EditNote-Student-Guide.pdf" download>圖文指南 PDF</a><a class="action secondary no-print" href="https://gmthu.github.io/aspnet-course/week10/ASP.NET-Week10.pdf">簡報 PDF</a><a class="action secondary" href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">第九週逐步指南</a></div>
 <p class="small">沿用 Week09Lab 及 CampusActivityLab09。</p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>01 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>01 / 14</span></div>
 </section>
 <section class="slide" id="slide-2" data-title="先完成上週，再進入修改實作">
 <p class="eyebrow">PLAN · 課堂節奏</p>
@@ -82,7 +107,7 @@
  <article><b>110–120 分鐘</b><span>除錯與互相驗收</span></article>
 </div>
 <p class="note">還在建表、儲存或查詢的同學，今天先把第九週流程做通。修改備註可以先看老師示範。</p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>02 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>02 / 14</span></div>
 </section>
 <section class="slide" id="slide-3" data-title="先選你要用的專案">
 <p class="eyebrow">START · 開啟專案</p>
@@ -97,7 +122,7 @@
 <div><figure class="system-shot"><a href="https://gmthu.github.io/aspnet-course/week09/materials/images/vs2026-start-debugging.png"><img src="https://gmthu.github.io/aspnet-course/week09/materials/images/vs2026-start-debugging.png" alt="Visual Studio 的綠色啟動三角形" loading="lazy"></a><figcaption>選 http，再按綠色三角形或 F5。</figcaption></figure>
 <p>瀏覽器沒自己開啟時，用 Visual Studio 啟動時顯示的網址。<a href="materials/start-here.html#start">看開啟專案的詳細步驟</a>。</p></div>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>03 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>03 / 14</span></div>
 </section>
 <section class="slide" id="slide-4" data-title="重開網站後，還找得到同一筆報名">
 <p class="eyebrow">CHECKPOINT · 第九週驗收</p>
@@ -109,7 +134,7 @@
  <p><a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html">回第九週逐步指南</a></p></div>
  <figure class="system-shot"><a href="https://gmthu.github.io/aspnet-course/week09/materials/images/registration-saved.png"><img src="https://gmthu.github.io/aspnet-course/week09/materials/images/registration-saved.png" width="832" height="366" alt="第九週的報名頁，清單顯示已儲存的小安報名"></a><figcaption>第九週實機畫面。先記下報名編號。</figcaption></figure>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>04 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>04 / 14</span></div>
 </section>
 <section class="slide" id="slide-5" data-title="用報名編號找到同一筆資料">
 <p class="eyebrow">FLOW · 修改一筆資料</p>
@@ -124,18 +149,18 @@
  <figure class="screen"><a href="https://gmthu.github.io/aspnet-course/week10/materials/images/01-list-edit-link.png"><img src="materials/images/01-list-edit-link.png" loading="lazy" alt="最近 10 筆報名清單，編號 2 的修改備註連結以黃框標出"></a><figcaption>實機畫面：修改前的 #2，備註是「帶手機」。</figcaption></figure>
  <figure class="screen"><a href="https://gmthu.github.io/aspnet-course/week10/materials/images/04-updated-note.png"><img src="materials/images/04-updated-note.png" loading="lazy" alt="存檔後清單上的編號 2，備註顯示我會提前 10 分鐘到"></a><figcaption>實機畫面：修改後仍是 #2，清單顯示新備註。</figcaption></figure>
 </div><p class="small"><a href="materials/start-here.html#walkthrough">看完整實機操作圖文</a></p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>05 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>05 / 14</span></div>
 </section>
 <section class="slide" id="slide-6" data-title="先停止網站，再處理三個檔案">
 <p class="eyebrow">MAP · 實作檔案</p>
 <h2>先停止網站，再處理三個檔案</h2>
-<div class="body"><p>按 <strong>Shift+F5</strong> 停止網站，回到方案總管的 <code>Pages</code>。三個檔案做完後，再一起按 F5 驗收。</p><table class="test-table">
+<div class="body"><p>按 <strong>Shift+F5</strong> 停止網站，回到方案總管的 <code>Pages</code>。三個檔案改好後，先按「全部儲存」，再按 F5 驗收。</p><table class="test-table">
 <thead><tr><th scope="col">檔案</th><th scope="col">要做的事</th></tr></thead>
 <tbody><tr><td><code>Pages/Index.cshtml</code></td><td>每筆報名加上「修改備註」連結。</td></tr>
 <tr><td><code>Pages/EditNote.cshtml</code></td><td>新增一個備註欄和儲存按鈕。</td></tr>
 <tr><td><code>Pages/EditNote.cshtml.cs</code></td><td>依 Id 讀取報名、驗證輸入，再儲存備註。</td></tr></tbody>
 </table><p class="note">兩個新檔的完整內容可從<a href="materials/start-here.html#edit">逐步指南</a>複製。沿用原本的 Registrations 資料表。</p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>06 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>06 / 14</span></div>
 </section>
 <section class="slide" id="slide-7" data-title="讓每筆報名的連結帶上 Id">
 <p class="eyebrow">STEP 1 · 首頁清單</p>
@@ -143,7 +168,7 @@
 <div class="body"><ol><li>開啟 <code>Pages/Index.cshtml</code>，按 <strong>Ctrl+F</strong> 搜尋 <code>@item.DisplayName</code>。</li><li><span class="no-print">按下方「複製程式碼」</span><span class="pdf-copy-note">從同一資料夾開啟 <code>start-here.html</code>，在「1. 在列表加上『修改備註』」按「複製程式碼」</span>，貼在姓名那行的下一行，再按 <strong>Ctrl+S</strong>。</li></ol>
 <pre class="code " id="link-code">&lt;a asp-page=&quot;/EditNote&quot; asp-route-id=&quot;@item.Id&quot;&gt;修改備註&lt;/a&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="link-code">複製程式碼</button>
 <p class="small">貼完要看到 <code>&lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;</code> 的下一行是「修改備註」連結。<a href="materials/start-here.html#link-step">看插入位置</a>。</p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>07 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>07 / 14</span></div>
 </section>
 <section class="slide" id="slide-8" data-title="表單只顯示一個備註欄">
 <p class="eyebrow">STEP 2 · RAZOR 表單</p>
@@ -167,7 +192,7 @@
 &lt;/section&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="page-code">複製程式碼</button></div>
  <div><ol><li>選方案總管的 <code>Pages</code>，按 <strong>Shift+F2</strong>。</li><li>在檔名欄按 <strong>Ctrl+A</strong>，輸入 <code>EditNote.cshtml</code>，再按「加入」。</li><li>在新檔按 <strong>Ctrl+A</strong>，貼上這張的整份程式碼，再按 <strong>Ctrl+S</strong>。</li></ol><p class="small"><a class="no-print" href="materials/start-here.html#form-step">找不到快速新增時，照圖文指南操作。</a><span class="pdf-copy-note">找不到快速新增時，請看同一資料夾的圖文指南 PDF 第 4 頁。</span></p></div>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>08 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>08 / 14</span></div>
 </section>
 <section class="slide" id="slide-9" data-title="依 Id 將原備註帶進表單">
 <p class="eyebrow">STEP 3 · GET 讀取</p>
@@ -187,7 +212,7 @@
 }</pre></div>
  <div><ol><li>選 <code>Pages</code>，按 <strong>Shift+F2</strong>，在檔名欄按 <strong>Ctrl+A</strong>，再輸入 <code>EditNote.cshtml.cs</code>。若 Visual Studio 已自動產生同名檔，直接開啟它。</li><li>開啟後，按 Ctrl+A，貼入<a class="no-print" href="materials/start-here.html#model-step">圖文指南的完整程式碼</a><span class="pdf-copy-note">同一資料夾 <code>start-here.html</code> 第 3 步的完整程式碼</span>，再儲存。</li></ol><p class="note">左邊只用來看懂「讀出原備註」的部分，完整檔案從指南複製。</p></div>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>09 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>09 / 14</span></div>
 </section>
 <section class="slide" id="slide-10" data-title="驗證通過後才更新 Note">
 <p class="eyebrow">STEP 3 · POST 儲存</p>
@@ -213,24 +238,44 @@
 }</pre></div>
  <div><p>備註可留空，最多 100 字元。</p>
  <p>輸入不合規時，<code>return Page()</code> 會保留表單並顯示錯誤。</p>
- <p>成功時，改寫查到的 <code>Note</code>，儲存後回到清單。</p><p class="small">這是剛貼好的同一份檔案，現在可以開網站測試。</p></div>
+ <p>成功時，改寫查到的 <code>Note</code>，儲存後回到清單。</p><p class="small">上一頁貼的完整檔案已包含這段程式碼。下一頁會示範如何儲存方案。</p></div>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>10 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>10 / 14</span></div>
 </section>
-<section class="slide" id="slide-11" data-title="按 F5，從清單修改同一筆">
+<section class="slide screenshot-slide save-slide" id="slide-11" data-title="第一次「全部儲存」與「另存新檔」">
+<p class="eyebrow">VISUAL STUDIO</p>
+<h2>先把方案檔存到<span>專案資料夾</span>，再按 F5</h2>
+<div class="body">
+<p class="save-intro">三個檔案改好後，按「全部儲存」<strong class="accent">（Ctrl+Shift+S）</strong>。第一次若跳出<span>「另存新檔」</span>，請照圖操作。</p>
+<div class="save-layout">
+<figure class="system-shot"><a href="materials/images/08-vs-save-solution.png" target="_blank" rel="noopener"><img src="materials/images/08-vs-save-solution.png" width="1190" height="489" alt="Visual Studio 另存新檔實機圖。選擇含有 Week09Lab.csproj 的 Starter 資料夾，檔名填 Week09Lab.slnx，按下儲存。"></a></figure>
+<div>
+<h3>兩個檔案要在同一層</h3>
+<p>選擇你正在用的 <code>Starter</code> 或工作資料夾，確認裡面有 <code>Week09Lab.csproj</code>。</p>
+<pre class="code" aria-label="儲存後的專案資料夾範例">Starter/
+├─ Week09Lab.csproj
+└─ <span class="hi">Week09Lab.slnx</span></pre>
+<p>按「儲存」，等視窗關閉後，回到 Visual Studio 按 <strong class="accent">F5</strong> 啟動網站。</p>
+</div>
+</div>
+<p class="small">若沒有跳出視窗，確認已儲存就可以按 F5。<a class="no-print" href="materials/start-here.html#save-solution">查看圖文指南的儲存步驟</a><span class="pdf-copy-note">離線可對照同一資料夾的圖文指南 PDF 第 6 頁。</span></p>
+</div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>11 / 14</span></div>
+</section>
+<section class="slide" id="slide-12" data-title="從清單修改同一筆報名">
 <p class="eyebrow">CHECK · 啟動與驗收</p>
-<h2>按 F5，從清單修改同一筆</h2>
+<h2>從清單修改同一筆報名</h2>
 <div class="body">
 <div class="shot-layout">
-<div><ol><li>按 <strong>F5</strong>。到「最近 10 筆報名」，點小安同一列的「修改備註」。</li>
+<div><ol><li>到「最近 10 筆報名」，點小安那一列的「修改備註」。</li>
 <li>核對編號，看到「帶手機」後，改為「我會提前 10 分鐘到」，按「儲存備註」。</li>
 <li>回首頁後按 <strong>Ctrl+R</strong>，確認同一個編號顯示新備註。</li></ol>
 <p><a href="materials/start-here.html#run">看完整實機畫面與排錯</a></p></div>
 <figure class="system-shot"><a href="materials/images/02-edit-original-note.png"><img src="materials/images/02-edit-original-note.png" alt="修改報名 2 的畫面，備註已填入帶手機，旁邊有儲存備註" loading="lazy"></a><figcaption>黃色框是要修改的欄位，畫面上方可核對報名編號。</figcaption></figure>
 </div></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>11 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>12 / 14</span></div>
 </section>
-<section class="slide screenshot-slide" id="slide-12" data-title="用 SSMS 核對同一筆報名">
+<section class="slide screenshot-slide" id="slide-13" data-title="用 SSMS 核對同一筆報名">
 <p class="eyebrow">CHECK · SQL SERVER</p>
 <h2>用 SSMS 核對同一筆報名</h2>
 <div class="body">
@@ -241,9 +286,9 @@
 </div>
 <p class="small">同一筆 #2 的備註已更新，總筆數仍是 2。<a class="no-print" href="materials/start-here.html#sql-check">查看驗收 SQL 與操作步驟。</a><span class="pdf-copy-note">驗收 SQL 在同一資料夾的圖文指南 PDF 第 10 頁。</span></p>
 </div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>12 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>13 / 14</span></div>
 </section>
-<section class="slide practice-slide" id="slide-13" data-title="小練習：幫小安補一則備註">
+<section class="slide practice-slide" id="slide-14" data-title="小練習：幫小安補一則備註">
 <p class="eyebrow">PRACTICE · 20 MIN</p>
 <h2>小練習：幫小安補一則備註</h2>
 <div class="body"><ol><li>挑一筆假資料，記下報名 Id、原備註和目前總筆數。</li>
@@ -252,7 +297,7 @@
 <div class="checklist"><label><input type="checkbox" data-check="note">同一個 Id 顯示新備註。</label>
 <label><input type="checkbox" data-check="unchanged">姓名、Email、場次和總筆數都維持原樣。</label></div>
 <p class="small">清單最多顯示 10 筆，總筆數可以用第九週的 SSMS 查詢核對。</p></div>
-<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>13 / 13</span></div>
+<div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>14 / 14</span></div>
 </section></div></main><div class="progress" id="progress"></div><nav class="toolbar" aria-label="簡報操作"><div class="tools"><button class="toolbtn" id="prev">← 上一頁</button><button class="toolbtn" id="next">下一頁 →</button><button class="toolbtn" id="overviewBtn">目錄</button><span class="counter" id="counter"></span></div><div class="tools"><button class="toolbtn" id="readingBtn">閱讀模式</button><button class="toolbtn optional" id="fullscreenBtn">全螢幕</button><button class="toolbtn" id="printBtn">列印／PDF</button><button class="toolbtn optional" id="resetBtn">重設進度</button></div></nav><section class="overview" id="overview" hidden><div class="overview-head"><h2>第十週目錄</h2><button class="toolbtn" id="closeOverview">關閉</button></div><div class="overview-grid" id="overviewGrid"></div></section><script>'use strict';
 const slides=[...document.querySelectorAll('.slide')],deck=document.getElementById('deck'),key=document.body.dataset.key;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -269,4 +314,5 @@ let checks=read(key+'-checks',{});document.querySelectorAll('[data-check]').forE
 document.getElementById('resetBtn').onclick=()=>{checks={};save(key+'-checks',checks);document.querySelectorAll('[data-check]').forEach(i=>i.checked=false);show(0,true)};
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='已複製'}catch{b.textContent='請選取下方內容手動複製'}});show(current);
 
+if(Number.isInteger(q) && q>0 && document.documentElement.classList.contains('reading'))slides[current].scrollIntoView({block:'start'});
 </script></body></html>
