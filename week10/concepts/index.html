@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#082626">
 <title>AI 寫好了，怎麼驗收？｜東海 ASP.NET 第 10 週觀念課</title>
-<meta name="description" content="用校園攝影散步報名系統，從資料流、CRUD、授權和同時編輯，練習向 AI 描述需求與核對測試證據。">
+<meta name="description" content="用校園攝影散步報名系統，從資料流、EF Core、CRUD、授權和同時編輯，練習向 AI 描述需求與核對測試證據。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="deck.css">
-<script defer src="deck.js"></script>
+<link rel="stylesheet" href="deck.css?v=efcore">
+<script defer src="deck.js?v=efcore"></script>
 </head>
 <body>
 <main id="stage" aria-label="第十週觀念課簡報"><div id="slides">
@@ -76,17 +76,126 @@
 </div></div>
   <div class="qa"><div class="query"><h3>如果程式只執行了 Add，就直接顯示成功，會怎樣？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>EF Core 暫時記下了新增的意圖。少了 <b>SaveChangesAsync()</b> 這一步，SQL Server 裡查不到這筆新報名。</div></div></div>
 </section>
-<section class="slide schema-page" id="s4" data-group="追蹤報名資料" data-title="這張表能回答哪些問題？" aria-labelledby="title4">
+<section class="slide ef-map" id="s4" data-group="追蹤報名資料" data-title="EF Core 在報名系統裡做什麼？" aria-labelledby="title4">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">04</span></header>
-  <h2 id="title4">這張表能回答哪些問題？</h2><p class="lead">小安填了四個欄位。SQL Server 另外給每筆報名一個唯一編號。</p>
+  <h2 id="title4">EF Core 在<span class="ef-name">報名系統</span>裡做什麼？</h2>
+  <p class="lead">Entity Framework Core（EF Core）是微軟的 .NET 資料存取工具，讓我們用 C# 物件讀寫資料庫。</p>
+  <div class="visual">
+    <figure class="ef-diagram" aria-label="小安的 Registration 物件對應到 Registrations 表裡編號 2 的資料列">
+      <div class="ef-object">
+        <h3>C# 的一個物件</h3>
+        <div class="ef-fields">
+          <b>Registration</b>
+          <code>Id = 2</code>
+          <code>DisplayName = "小安"</code>
+          <code>Note = <em>"帶手機"</em></code>
+        </div>
+      </div>
+      <div class="ef-bridge">
+        <strong>EF Core</strong>
+        <span>把查詢轉成 SQL</span>
+        <span>把查詢結果轉成物件</span>
+      </div>
+      <div class="ef-record">
+        <h3>SQL Server 的一列資料</h3>
+        <table aria-label="Registrations 報名表，節錄三個欄位">
+          <caption>Registrations</caption>
+          <thead><tr><th scope="col">Id</th><th scope="col">DisplayName</th><th scope="col">Note</th></tr></thead>
+          <tbody><tr><td>2</td><td>小安</td><td><em>帶手機</em></td></tr></tbody>
+        </table>
+      </div>
+    </figure>
+    <p class="ef-definition">小安的 <code>Note</code> 屬性對應到資料表的 <code>Note</code> 欄位。這種做法叫做<b>物件關聯對應（ORM）</b>。</p>
+  </div>
+  <div class="qa"><div class="query"><h3>關掉網站和 SSMS 後，誰還保留著小安的報名？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
+    <div class="answer" aria-live="polite"><div><b>SQL Server</b> 保存已寫入的資料。網站透過 EF Core 讀寫資料，我們也可以開啟 SSMS，直接查詢同一筆報名。</div></div>
+  </div>
+</section>
+<section class="slide ef-pair" id="s5" data-group="追蹤報名資料" data-title="最近 10 筆報名，C# 和 SQL 怎麼寫？" aria-labelledby="title5">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">05</span></header>
+  <h2 id="title5">最近 10 筆報名，C# 和 SQL 怎麼寫？</h2>
+  <p class="lead">第九週首頁依報名編號由大到小排列。點選下方的按鈕，比對兩邊的寫法。</p>
+  <div class="visual">
+    <div class="ef-code">
+      <div><h3>C# <small>Index.cshtml.cs</small></h3>
+<pre><code>Registrations = await <mark data-part="table">_db.Registrations</mark>
+    .AsNoTracking()
+    .<mark data-part="sort">OrderByDescending(item =&gt; item.Id)</mark>
+    .<mark data-part="count">Take(10)</mark>
+    .ToListAsync();</code></pre></div>
+      <div><h3>SQL <small>等效查詢，簡化示意</small></h3>
+<pre><code>SELECT <mark data-part="count">TOP (10)</mark>
+    Id, DisplayName, Email,
+    Session, Note
+FROM <mark data-part="table">dbo.Registrations</mark>
+<mark data-part="sort">ORDER BY Id DESC</mark>;</code></pre></div>
+    </div>
+    <div class="ef-explain">
+      <div class="ef-steps" role="group" aria-label="對照查詢條件">
+        <button type="button" data-part="table" aria-pressed="false">資料表</button>
+        <button type="button" data-part="sort" aria-pressed="true">排序</button>
+        <button type="button" data-part="count" aria-pressed="false">筆數</button>
+      </div>
+      <div class="ef-notes" aria-live="polite">
+        <p data-part="table"><code>_db.Registrations</code> 對應報名表。首頁只讀，<code>AsNoTracking()</code> 可省去變更追蹤。</p>
+        <p data-part="sort">兩邊都把大的 Id 排在前面。若有 #1 到 #12，第一筆就是 #12。</p>
+        <p data-part="count"><code>Take(10)</code> 和 <code>TOP (10)</code> 都只取前 10 筆。<code>ToListAsync()</code> 執行查詢，取得清單。</p>
+      </div>
+    </div>
+  </div>
+  <div class="qa"><div class="query"><h3>假設有 #1 到 #12，改成 Take(3) 會看到誰？資料庫還有幾筆？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
+    <div class="answer" aria-live="polite"><div>依 Id 由大到小排序後，首頁只顯示 <b>#12、#11、#10</b>。限制查詢筆數不會刪除資料，資料庫仍有 <b>12 筆</b>。</div></div>
+  </div>
+</section>
+<section class="slide ef-pair" id="s6" data-group="追蹤報名資料" data-title="怎麼只改 #2 小安的備註？" aria-labelledby="title6">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">06</span></header>
+  <h2 id="title6">怎麼只改 <span class="ef-name">#2 小安</span>的備註？</h2>
+  <p class="lead">第十週的小安想把「帶手機」改成「我會提前 10 分鐘到」。圖中用 <code>@id</code> 代表 2，<code>@note</code> 代表新備註。</p>
+  <div class="visual">
+    <div class="ef-code">
+      <div><h3>C# <small>EditNote.cshtml.cs 節錄</small></h3>
+<pre><code>var registration =
+    await db.Registrations.<mark data-part="id">FindAsync(id)</mark>;
+
+<span class="ef-comment">// 省略查無資料與驗證失敗的處理</span>
+<mark data-part="note">registration.Note = Note;</mark>
+await <mark data-part="save">db.SaveChangesAsync()</mark>;</code></pre></div>
+      <div><h3>SQL <small>查詢及更新的簡化示意</small></h3>
+<pre><code>SELECT * FROM dbo.Registrations
+<mark data-part="id">WHERE Id = @id</mark>;
+
+<mark data-part="save">UPDATE dbo.Registrations</mark>
+<mark data-part="note">SET Note = @note</mark>
+<mark data-part="id">WHERE Id = @id</mark>;</code></pre></div>
+    </div>
+    <div class="ef-explain">
+      <div class="ef-steps" role="group" aria-label="對照修改備註的三個步驟">
+        <button type="button" data-part="id" aria-pressed="true">找到 #2</button>
+        <button type="button" data-part="note" aria-pressed="false">只改備註</button>
+        <button type="button" data-part="save" aria-pressed="false">儲存變更</button>
+      </div>
+      <div class="ef-notes" aria-live="polite">
+        <p data-part="id"><code>FindAsync(id)</code> 依主鍵找到小安。更新時也要用同一個 Id 限定要改的那一列。</p>
+        <p data-part="note">這行先改 C# 物件的 Note。儲存時，SQL 的 <code>SET</code> 只指定備註，場次維持週三晚上。</p>
+        <p data-part="save">EF Core 追蹤變更。呼叫 <code>SaveChangesAsync()</code> 才會送出更新。</p>
+      </div>
+    </div>
+  </div>
+  <div class="qa"><div class="query"><h3>AI 說只改了小安。你會檢查 UPDATE 的哪一行？少了它會怎樣？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
+    <div class="answer" aria-live="polite"><div>看 <b>WHERE Id = @id</b>。少了這一行，整張表的備註都會被改寫。驗收時也要確認 #1 小海仍是「帶水」。</div></div>
+  </div>
+</section>
+<section class="slide schema-page" id="s7" data-group="追蹤報名資料" data-title="這張表能回答哪些問題？" aria-labelledby="title7">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">07</span></header>
+  <h2 id="title7">這張表能回答哪些問題？</h2><p class="lead">小安填了四個欄位。SQL Server 另外給每筆報名一個唯一編號。</p>
   <div class="visual"><div class="braces"><span>資料庫產生</span><span>表單送來的四個欄位</span></div>
 <div class="scroll-table"><table class="schema"><thead><tr><th scope="col">Id</th><th scope="col">DisplayName</th><th scope="col">Email</th><th scope="col">Session</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row">2</th><td>小安</td><td>xiaoan@example.com</td><td>週三晚上</td><td>帶手機</td></tr><tr><th scope="row">1</th><td>小海</td><td>ocean@example.com</td><td>週六下午</td><td>帶水</td></tr></tbody></table></div>
 <div class="choices" role="group" aria-label="選一個答案" data-correct="0"><button type="button" aria-pressed="false"><b>A</b>各場次幾筆報名？</button><button type="button" aria-pressed="false"><b>B</b>今天有幾人報名？</button><button type="button" aria-pressed="false"><b>C</b>有幾人已經繳費？</button></div></div>
   <div class="qa"><div class="query"><h3>只靠這五欄，哪一題有足夠的資料可以回答？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>選 A。</b>按 Session 分組就能統計。場次和報名日期是兩件事。要回答 B、C，還得記錄報名時間和繳費狀態。</div></div></div>
 </section>
-<section class="slide migration" id="s5" data-group="追蹤報名資料" data-title="執行兩支 Migration 後，有幾筆報名？" aria-labelledby="title5">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">05</span></header>
-  <h2 id="title5">執行兩支 Migration 後，有幾筆報名？</h2><p class="lead">假設這次使用全新的 CampusActivityLab09，還沒有人送出表單。</p>
+<section class="slide migration" id="s8" data-group="追蹤報名資料" data-title="執行兩支 Migration 後，有幾筆報名？" aria-labelledby="title8">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">08</span></header>
+  <h2 id="title8">執行兩支 Migration 後，有幾筆報名？</h2><p class="lead">假設這次使用全新的 CampusActivityLab09，還沒有人送出表單。</p>
   <div class="visual"><div class="migrate">
 <div><h3>產生變更檔</h3><code>Create-Migration.cmd</code>
 <div class="files"><span>Migrations/</span><span>└─ …_InitialCreate.cs</span></div>
@@ -98,9 +207,9 @@
 </div></div>
   <div class="qa"><div class="query"><h3>第十週只改 Note 的內容，需要重建資料表嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>新表有 0 筆報名。</b>第一次送出有效報名才會有第 1 筆。第十週沿用 Note，不必更改表格結構。AI 若提議重建，先請它說明舊資料會怎樣。</div></div></div>
 </section>
-<section class="slide invalid" id="s6" data-group="追蹤報名資料" data-title="Email 填錯時，右邊的清單會消失嗎？" aria-labelledby="title6">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">06</span></header>
-  <h2 id="title6">Email 填錯時，右邊的清單會消失嗎？</h2><p class="lead">這是第九週的另一輪測試。右側的 #1 小安在這次送出之前就已經存在。</p>
+<section class="slide invalid" id="s9" data-group="追蹤報名資料" data-title="Email 填錯時，右邊的清單會消失嗎？" aria-labelledby="title9">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>01　追蹤報名資料</span><span class="folio">09</span></header>
+  <h2 id="title9">Email 填錯時，右邊的清單會消失嗎？</h2><p class="lead">這是第九週的另一輪測試。右側的 #1 小安在這次送出之前就已經存在。</p>
   <div class="visual"><div class="split errors"><figure class="photo"><button type="button" class="zoom" aria-label="放大Email 填成 abc，右側仍有原本的報名"><img alt="Email 填成 abc，右側仍有原本的報名" src="../../week09/materials/images/step8-f5-invalid-email.png"><span aria-hidden="true">＋</span></button></figure>
 <div class="branches">
 <div><b>格式錯誤</b><p>重新查清單，連同原輸入和錯誤訊息一起顯示。資料庫維持原樣。</p></div>
@@ -108,31 +217,31 @@
 </div></div></div>
   <div class="qa"><div class="query"><h3>成功後重新整理，會再新增一次嗎？連按兩次送出呢？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>重新整理會重做最後一次 <b>GET 查詢</b>。連按兩次可能送出兩次 POST，若需求禁止重複報名，還需要定義重複的判準並檢查。</div></div></div>
 </section>
-<section class="slide crud-page" id="s7" data-group="選對修改範圍" data-title="用一筆報名看懂 CRUD" aria-labelledby="title7">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">07</span></header>
-  <h2 id="title7">用一筆報名看懂 CRUD</h2><p class="lead">CRUD 取自四個動作的英文首字母。試著想想，圖書借閱系統也有這四種操作嗎？</p>
+<section class="slide crud-page" id="s10" data-group="選對修改範圍" data-title="用一筆報名看懂 CRUD" aria-labelledby="title10">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">10</span></header>
+  <h2 id="title10">用一筆報名看懂 CRUD</h2><p class="lead">CRUD 取自四個動作的英文首字母。試著想想，圖書借閱系統也有這四種操作嗎？</p>
   <div class="visual"><div class="scroll-table"><table class="crud"><thead><tr><th scope="col">操作</th><th scope="col">小安在網站上做的事</th><th scope="col">報名總筆數</th><th scope="col">課程進度</th></tr></thead><tbody><tr><th scope="row"><i>C</i> Create　新增</th><td>送出一筆新報名</td><td><b>多 1 筆</b></td><td>第九週</td></tr><tr><th scope="row"><i>R</i> Read　查詢</th><td>查看最近 10 筆</td><td>維持不變</td><td>第九週</td></tr><tr><th scope="row"><i>U</i> Update　修改</th><td>更改 #2 的備註</td><td>維持不變</td><td>第十週</td></tr><tr><th scope="row"><i>D</i> Delete　刪除</th><td>移除一筆報名紀錄</td><td>少 1 筆</td><td>延伸討論</td></tr></tbody></table></div></div>
   <div class="qa"><div class="query"><h3>小安按「取消報名」，一定要刪除那筆資料嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>先問主辦方要不要保留歷史。若要統計取消率，可以新增報名狀態，將它改為「已取消」。這是 <b>Update</b>，本週範例尚未提供這個欄位。</div></div></div>
 </section>
-<section class="slide identity-page" id="s8" data-group="選對修改範圍" data-title="兩個人都叫小安，AI 該改哪一筆？" aria-labelledby="title8">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">08</span></header>
-  <h2 id="title8">兩個人都叫小安，AI 該改哪一筆？</h2><p class="lead">假設又有一位小安報名週三晚上。原本備註寫「帶手機」的那位，想改成「我會提前 10 分鐘到」。</p>
+<section class="slide identity-page" id="s11" data-group="選對修改範圍" data-title="兩個人都叫小安，AI 該改哪一筆？" aria-labelledby="title11">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">11</span></header>
+  <h2 id="title11">兩個人都叫小安，AI 該改哪一筆？</h2><p class="lead">假設又有一位小安報名週三晚上。原本備註寫「帶手機」的那位，想改成「我會提前 10 分鐘到」。</p>
   <div class="visual"><div class="scroll-table"><table class="identity"><thead><tr><th scope="col">清單位置</th><th scope="col">報名 Id</th><th scope="col">顯示名稱</th><th scope="col">場次</th><th scope="col">原備註</th></tr></thead><tbody><tr><th scope="row">第 1 列</th><td>#3</td><td>小安</td><td>週三晚上</td><td>會晚到</td></tr><tr><th scope="row">第 2 列</th><td>#2</td><td>小安</td><td>週三晚上</td><td>帶手機</td></tr><tr><th scope="row">第 3 列</th><td>#1</td><td>小海</td><td>週六下午</td><td>帶水</td></tr></tbody></table></div>
 <div class="choices" role="group" aria-label="選一個答案" data-correct="1"><button type="button" aria-pressed="false"><b>A</b>所有叫小安的人</button><button type="button" aria-pressed="false"><b>B</b>報名 Id 等於 2</button><button type="button" aria-pressed="false"><b>C</b>畫面的第 2 列</button></div></div>
   <div class="qa"><div class="query"><h3>如果又有人報名，哪個條件仍能找到原來的小安？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>選 B。</b>姓名可以重複，清單位置也會變。這張表用 Id 當主鍵，讓編輯連結和儲存動作都能找到同一筆報名。</div></div></div>
 </section>
-<section class="slide ranking" id="s9" data-group="選對修改範圍" data-title="改了舊備註，會回到清單最上面嗎？" aria-labelledby="title9">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">09</span></header>
-  <h2 id="title9">改了舊備註，會回到清單最上面嗎？</h2><p class="lead">假設共有 12 筆報名。小安剛改好 #2 的備註，首頁卻只顯示 10 筆。</p>
+<section class="slide ranking" id="s12" data-group="選對修改範圍" data-title="改了舊備註，會回到清單最上面嗎？" aria-labelledby="title12">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">12</span></header>
+  <h2 id="title12">改了舊備註，會回到清單最上面嗎？</h2><p class="lead">假設共有 12 筆報名。小安剛改好 #2 的備註，首頁卻只顯示 10 筆。</p>
   <div class="visual"><div class="rank-head"><b>首頁顯示範圍</b><span>清單外 2 筆</span></div>
 <div class="ranks" role="list" aria-label="依報名編號排序"><div role="listitem" >#12</div><div role="listitem" >#11</div><div role="listitem" >#10</div><div role="listitem" >#9</div><div role="listitem" >#8</div><div role="listitem" >#7</div><div role="listitem" >#6</div><div role="listitem" >#5</div><div role="listitem" >#4</div><div role="listitem" >#3</div><div role="listitem" class="mine">#2</div><div role="listitem" >#1</div></div>
 <div class="sorter"><div role="group" aria-label="比較兩種排序規則"><button type="button" aria-pressed="true">目前按 Id 排序</button><button type="button" aria-pressed="false">假設按修改時間排序</button></div>
 <p aria-live="polite">依 Id 由大到小排列，#2 仍排第 11。資料庫裡查得到它。</p></div></div>
   <div class="qa"><div class="query"><h3>老師說「顯示最近 10 筆」，你會先問哪個問題？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>「最近」指<b>新報名</b>還是<b>剛修改</b>？目前依 Id 由大到小取 10 筆。若要依最後修改時間排序，需要記錄時間，並約定尚未修改的資料怎麼排。</div></div></div>
 </section>
-<section class="slide validation" id="s10" data-group="選對修改範圍" data-title="貼上 101 個字元，會發生什麼事？" aria-labelledby="title10">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">10</span></header>
-  <h2 id="title10">貼上 101 個字元，會發生什麼事？</h2><p class="lead">同一條「備註最多 100 字元」的規則，可以從兩個地方觀察。</p>
+<section class="slide validation" id="s13" data-group="選對修改範圍" data-title="貼上 101 個字元，會發生什麼事？" aria-labelledby="title13">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">13</span></header>
+  <h2 id="title13">貼上 101 個字元，會發生什麼事？</h2><p class="lead">同一條「備註最多 100 字元」的規則，可以從兩個地方觀察。</p>
   <div class="visual"><div class="screens limits">
 <figure class="photo"><button type="button" class="zoom" aria-label="放大在瀏覽器貼上 101 個字元，最後的 X 沒有留下"><img alt="在瀏覽器貼上 101 個字元，最後的 X 沒有留下" src="../materials/images/12-live-maxlength.png"><span aria-hidden="true">＋</span></button><figcaption>瀏覽器貼上測試</figcaption></figure>
 <figure class="photo"><button type="button" class="zoom" aria-label="放大伺服器收到超長備註，畫面顯示備註最多 100 字"><img alt="伺服器收到超長備註，畫面顯示備註最多 100 字" src="../materials/images/13-live-validation.png"><span aria-hidden="true">＋</span></button><figcaption>伺服器收到超長內容的測試</figcaption></figure>
@@ -140,18 +249,18 @@
 <div class="boundary"><span>100 個數字</span><strong>＋</strong><span class="extra">X</span><p>瀏覽器只留下 100 個數字。後端若收到 101 個字元，會顯示紅字並保留原紀錄。</p></div></div>
   <div class="qa"><div class="query"><h3>看到最後的 X 被截掉，能證明後端也有檢查嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>這只驗到瀏覽器的輸入限制。還要確認後端遇到超長內容會<b>拒絕寫入</b>。備註可留空，也要驗收剛好 100 個字元能儲存。</div></div></div>
 </section>
-<section class="slide access" id="s11" data-group="選對修改範圍" data-title="知道報名編號，就可以改別人的備註嗎？" aria-labelledby="title11">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">11</span></header>
-  <h2 id="title11">知道報名編號，就可以改別人的備註嗎？</h2><p class="lead">目前用假資料練習，尚未做登入和報名歸屬檢查。下表是正式開放前可以討論的一種權限設計。</p>
+<section class="slide access" id="s14" data-group="選對修改範圍" data-title="知道報名編號，就可以改別人的備註嗎？" aria-labelledby="title14">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">14</span></header>
+  <h2 id="title14">知道報名編號，就可以改別人的備註嗎？</h2><p class="lead">目前用假資料練習，尚未做登入和報名歸屬檢查。下表是正式開放前可以討論的一種權限設計。</p>
   <div class="visual"><div class="split permission">
 <div class="terms"><h3>身分驗證 <small>Authentication</small></h3><p>你是誰？例如確認是小安本人登入。</p><h3>授權 <small>Authorization</small></h3><p>你能改哪一筆？例如檢查報名人或管理員資格。</p></div>
 <div class="scroll-table"><table class="roles"><thead><tr><th scope="col">嘗試修改 #2</th><th scope="col">允許嗎？</th><th scope="col">理由</th></tr></thead><tbody><tr><th scope="row">訪客</th><td>不允許</td><td>尚未登入</td></tr><tr><th scope="row">小海</th><td>不允許</td><td>是別人的報名</td></tr><tr><th scope="row">小安</th><td>允許</td><td>本人報名</td></tr><tr><th scope="row">活動管理員</th><td>允許</td><td>有管理權限</td></tr></tbody></table></div>
 </div></div>
   <div class="qa"><div class="query"><h3>只把小海畫面上的「修改」按鈕藏起來，夠嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div>伺服器仍要在<b>讀取編輯頁和儲存</b>時核對權限。報名 Id 只用來找資料。正式開放前也要決定誰能查看姓名和 Email。</div></div></div>
 </section>
-<section class="slide concurrency" id="s12" data-group="選對修改範圍" data-title="兩個人同時編輯，最後留下哪一句？" aria-labelledby="title12">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">12</span></header>
-  <h2 id="title12">兩個人同時編輯，最後留下哪一句？</h2><p class="lead">假設小安和管理員都能修改 #2。兩人在 10:00 讀到相同的舊備註「帶手機」。</p>
+<section class="slide concurrency" id="s15" data-group="選對修改範圍" data-title="兩個人同時編輯，最後留下哪一句？" aria-labelledby="title15">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>02　選對修改範圍</span><span class="folio">15</span></header>
+  <h2 id="title15">兩個人同時編輯，最後留下哪一句？</h2><p class="lead">假設小安和管理員都能修改 #2。兩人在 10:00 讀到相同的舊備註「帶手機」。</p>
   <div class="visual"><div class="race" aria-label="兩位編輯者的儲存時間軸">
 <div class="time-row"><span></span><b>10:00　讀取</b><b>10:01　先儲存</b><b>10:02　後儲存</b></div>
 <div class="event-row"><strong>小安</strong><span>帶手機</span><span class="write">帶相機</span><span>　</span></div>
@@ -160,9 +269,9 @@
 <div class="swapline"><button type="button" id="swap">交換儲存順序</button><p aria-live="polite" id="order">先由小安儲存，再由管理員儲存。</p></div></div>
   <div class="qa"><div class="query"><h3>兩次都成功，系統也沒有檢查版本。你猜最後讀到什麼？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b id="last-value">「會晚到」</b>。後一次儲存覆蓋了前一次。若要避免遺失修改，可以比對版本，發現資料已變更就先讓使用者確認。</div></div></div>
 </section>
-<section class="slide discussion dark" id="s13" data-group="請 AI 修改程式" data-title="「幫我做修改功能」少說了什麼？" aria-labelledby="title13">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">13</span></header>
-  <h2 id="title13">「幫我做修改功能」少說了什麼？</h2><p class="lead">同桌兩人輪流扮演開發者和需求方。先看報名清單，再問對方三個問題。</p>
+<section class="slide discussion dark" id="s16" data-group="請 AI 修改程式" data-title="「幫我做修改功能」少說了什麼？" aria-labelledby="title16">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">16</span></header>
+  <h2 id="title16">「幫我做修改功能」少說了什麼？</h2><p class="lead">同桌兩人輪流扮演開發者和需求方。先看報名清單，再問對方三個問題。</p>
   <div class="visual"><div class="brief">
 <figure class="photo"><button type="button" class="zoom" aria-label="放大小安與小海的報名清單"><img alt="小安與小海的報名清單" src="../materials/images/10-live-list.png"><span aria-hidden="true">＋</span></button></figure>
 <div><blockquote>「幫我加一個修改報名資料的功能。」</blockquote>
@@ -170,15 +279,15 @@
 </div></div></div>
   <div class="qa"><div class="query"><h3>如果只能補充一句需求，你會怎麼說？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="看示範回答">看示範回答</button></div><div class="answer" aria-live="polite"><div>「讓課堂測試者依 Id 修改一筆報名的 Note，可留空，最多 100 字元。其他欄位、其他報名及總筆數都不變。」</div></div></div>
 </section>
-<section class="slide prompt-page" id="s14" data-group="請 AI 修改程式" data-title="請 AI 先說明修改計畫" aria-labelledby="title14">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">14</span></header>
-  <h2 id="title14">請 AI 先說明修改計畫</h2><p class="lead">先確認 AI 理解這個專案有哪些功能、這次只能改什麼。</p>
+<section class="slide prompt-page" id="s17" data-group="請 AI 修改程式" data-title="請 AI 先說明修改計畫" aria-labelledby="title17">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">17</span></header>
+  <h2 id="title17">請 AI 先說明修改計畫</h2><p class="lead">先確認 AI 理解這個專案有哪些功能、這次只能改什麼。</p>
   <div class="visual"><div class="prompt" id="plan"><p><strong>專案背景</strong><span>我有 ASP.NET Core Razor Pages 專案 Week09Lab，使用 EF Core 和 SQL Server。已有新增報名和最近 10 筆清單，這次只用本機假資料。</span></p><p><strong>功能需求</strong><span>在每筆報名旁加入「修改備註」。依 Id 帶出原備註，允許清空，最多 100 字元。儲存成功回到首頁，取消時保留原值。</span></p><p><strong>修改範圍</strong><span>只更新指定 Id 的 Note。保留其他欄位、其他報名、原有驗證與排序。沿用資料表，不新增 Migration，不重建資料庫。</span></p><p><strong>例外處理</strong><span>後端收到超長內容要顯示錯誤並保留舊資料。若 Id 不存在，回傳 404，不新增報名。</span></p><p><strong>先交計畫</strong><span>請先列出要改的檔案、每個檔案的用途和驗收方式。需求不清楚時先問我，等我確認後再改。</span></p></div><div class="copy-line"><span>給 AI 的範例請用假資料，移除密碼和連線憑證。</span><button type="button" class="copy" data-copy="plan">複製完整提示詞</button></div></div>
 
 </section>
-<section class="slide review" id="s15" data-group="請 AI 修改程式" data-title="看 AI 的修改前後對照，找出多改的地方" aria-labelledby="title15">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">15</span></header>
-  <h2 id="title15">看 AI 的修改前後對照，找出多改的地方</h2><p class="lead">這是一份模擬的 Git diff。紅色減號表示移除，綠色加號表示新增。</p>
+<section class="slide review" id="s18" data-group="請 AI 修改程式" data-title="看 AI 的修改前後對照，找出多改的地方" aria-labelledby="title18">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>03　請 AI 修改程式</span><span class="folio">18</span></header>
+  <h2 id="title18">看 AI 的修改前後對照，找出多改的地方</h2><p class="lead">這是一份模擬的 Git diff。紅色減號表示移除，綠色加號表示新增。</p>
   <div class="visual"><div class="diff" aria-label="模擬 Git diff">
 <div class="diffhead">Pages/EditNote.cshtml.cs <span>驗證通過後</span></div>
 <code>  Id = registration.Id;</code>
@@ -189,9 +298,9 @@
 <div class="choices" role="group" aria-label="選一個答案" data-correct="1"><button type="button" aria-pressed="false"><b>A</b>兩行都保留</button><button type="button" aria-pressed="false"><b>B</b>只保留更新 Note</button><button type="button" aria-pressed="false"><b>C</b>兩行都拿掉</button></div></div>
   <div class="qa"><div class="query"><h3>兩行新增的程式都能執行，你會接受哪幾行？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>選 B。</b>只把 Note 寫回這一筆報名。多出來的 Session 那一行會把小安從週三換到週六，要請 AI 拿掉。</div></div></div>
 </section>
-<section class="slide browser" id="s16" data-group="用證據驗收" data-title="從網頁驗收，先認編號再看備註" aria-labelledby="title16">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">16</span></header>
-  <h2 id="title16">從網頁驗收，先認編號再看備註</h2><p class="lead">第十週實機畫面。點圖可放大。小安要把「帶手機」改成「我會提前 10 分鐘到」。</p>
+<section class="slide browser" id="s19" data-group="用證據驗收" data-title="從網頁驗收，先認編號再看備註" aria-labelledby="title19">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">19</span></header>
+  <h2 id="title19">從網頁驗收，先認編號再看備註</h2><p class="lead">第十週實機畫面。點圖可放大。小安要把「帶手機」改成「我會提前 10 分鐘到」。</p>
   <div class="visual"><div class="browser-proof">
 <figure class="photo"><button type="button" class="zoom" aria-label="放大修改報名 #2 的備註，原值為帶手機"><img alt="修改報名 #2 的備註，原值為帶手機" src="../materials/images/11-live-original.png"><span aria-hidden="true">＋</span></button><figcaption>1　核對原值</figcaption></figure>
 <figure class="photo"><button type="button" class="zoom" aria-label="放大小安輸入我會提前 10 分鐘到"><img alt="小安輸入我會提前 10 分鐘到" src="../materials/images/14-live-save.png"><span aria-hidden="true">＋</span></button><figcaption>2　輸入新值，按「儲存備註」</figcaption></figure>
@@ -199,9 +308,9 @@
 </div></div>
   <div class="qa"><div class="query"><h3>你能指出一個應該改變、兩個應該維持原樣的地方嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="看核對重點">看核對重點</button></div><div class="answer" aria-live="polite"><div>改變的是 <b>#2 小安的備註</b>。小安仍報名週三晚上，#1 小海仍是「帶水」。接著從資料庫核對這兩筆和總筆數。</div></div></div>
 </section>
-<section class="slide evidence" id="s17" data-group="用證據驗收" data-title="到 SSMS 找出唯一改變的欄位" aria-labelledby="title17">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">17</span></header>
-  <h2 id="title17">到 SSMS 找出唯一改變的欄位</h2><p class="lead">用同一個資料庫、同一份查詢，比較網頁儲存前後的結果。點圖可放大。</p>
+<section class="slide evidence" id="s20" data-group="用證據驗收" data-title="到 SSMS 找出唯一改變的欄位" aria-labelledby="title20">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">20</span></header>
+  <h2 id="title20">到 SSMS 找出唯一改變的欄位</h2><p class="lead">用同一個資料庫、同一份查詢，比較網頁儲存前後的結果。點圖可放大。</p>
   <div class="visual"><div class="screens ssms">
 <figure class="photo"><button type="button" class="zoom" aria-label="放大SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2"><img alt="SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2" src="../materials/images/16-ssms-before.png"><span aria-hidden="true">＋</span></button></figure>
 <figure class="photo"><button type="button" class="zoom" aria-label="放大SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2"><img alt="SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2" src="../materials/images/16-ssms-after.png"><span aria-hidden="true">＋</span></button></figure>
@@ -209,29 +318,29 @@
 <div class="legend"><span>Id　核對同一筆</span><span>Note　比對內容</span><span>TotalCount　核對總筆數</span></div></div>
   <div class="qa"><div class="query"><h3>如果只知道修改前後都是 2 筆，能保證沒有改錯人嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>總筆數相同仍可能改錯列。</b>看 Id 欄，#2 只有 Note 改變，#1 小海的資料相同。左側灰色列號只代表顯示順序。</div></div></div>
 </section>
-<section class="slide judge" id="s18" data-group="用證據驗收" data-title="你會讓這份 AI 測試報告過關嗎？" aria-labelledby="title18">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">18</span></header>
-  <h2 id="title18">你會讓這份 AI 測試報告過關嗎？</h2><p class="lead">模擬報告。先找出矛盾，再決定還缺哪些證據。</p>
+<section class="slide judge" id="s21" data-group="用證據驗收" data-title="你會讓這份 AI 測試報告過關嗎？" aria-labelledby="title21">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">21</span></header>
+  <h2 id="title21">你會讓這份 AI 測試報告過關嗎？</h2><p class="lead">模擬報告。先找出矛盾，再決定還缺哪些證據。</p>
   <div class="visual"><div class="report"><blockquote>「建置成功，備註也有更新，所有測試都通過了。」</blockquote>
 <div class="scroll-table"><table class="report-table"><thead><tr><th scope="col">驗收項目</th><th scope="col">修改前</th><th scope="col">修改後</th></tr></thead><tbody><tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td></tr><tr><th scope="row">#2 小安的場次</th><td>週三晚上</td><td>週六下午</td></tr><tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>未檢查</td></tr><tr><th scope="row">總筆數</th><td>2</td><td>2</td></tr></tbody></table></div></div></div>
   <div class="qa"><div class="query"><h3>哪一項確定失敗？哪一項只能算「未測」？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="標出問題">標出問題</button></div><div class="answer" aria-live="polite"><div><b>失敗</b>的是 #2 的場次被改成週六下午。<b>未測</b>的是 #1 的備註。請 AI 修正多改的欄位，重新驗收並補交證據。</div></div></div>
 </section>
-<section class="slide test-page" id="s19" data-group="用證據驗收" data-title="換你寫驗收條件" aria-labelledby="title19">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">19</span></header>
-  <h2 id="title19">換你寫驗收條件</h2><p class="lead">兩人一組。一人選一種操作，另一人說出網頁和資料庫各該看到什麼。</p>
+<section class="slide test-page" id="s22" data-group="用證據驗收" data-title="換你寫驗收條件" aria-labelledby="title22">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">22</span></header>
+  <h2 id="title22">換你寫驗收條件</h2><p class="lead">兩人一組。一人選一種操作，另一人說出網頁和資料庫各該看到什麼。</p>
   <div class="visual"><div class="scroll-table"><table class="tests"><thead><tr><th scope="col">測試情境</th><th scope="col">網頁預期</th><th scope="col">資料庫預期</th></tr></thead><tbody><tr><th scope="row">儲存新備註</th><td>重開網站，#2 顯示新值</td><td>只有 #2 的 Note 改變</td></tr><tr><th scope="row">輸入 100 字元</th><td>成功回首頁</td><td>完整保存 100 字元</td></tr><tr><th scope="row">後端收到 101 字元</th><td>留在修改頁並顯示錯誤</td><td>原備註不變</td></tr><tr><th scope="row">編輯後按取消</th><td>回到清單</td><td>原備註不變</td></tr><tr><th scope="row">指定不存在的 Id</th><td>回覆 404，找不到報名</td><td>沒有新增或修改</td></tr></tbody></table></div>
 <p class="test-note">每一次都要核對總筆數和其他報名。<span>先說出預期結果，再揭曉對照表。</span></p></div>
   <div class="qa"><div class="query"><h3>如果小安想刪掉原來的備註，還要補測哪種輸入？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉對照表">揭曉對照表</button></div><div class="answer" aria-live="polite"><div>把備註清空再儲存。它是選填欄位，應能成功，首頁顯示「無備註」。這筆報名仍在，總筆數不變。</div></div></div>
 </section>
-<section class="slide prompt-page" id="s20" data-group="用證據驗收" data-title="請 AI 交出可以複查的結果" aria-labelledby="title20">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">20</span></header>
-  <h2 id="title20">請 AI 交出可以複查的結果</h2><p class="lead">確認修改計畫之後，再交代驗收方式。測試時只用獨立的練習資料庫。</p>
+<section class="slide prompt-page" id="s23" data-group="用證據驗收" data-title="請 AI 交出可以複查的結果" aria-labelledby="title23">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">23</span></header>
+  <h2 id="title23">請 AI 交出可以複查的結果</h2><p class="lead">確認修改計畫之後，再交代驗收方式。測試時只用獨立的練習資料庫。</p>
   <div class="visual"><div class="prompt" id="verify"><p><strong>執行範圍</strong><span>依確認的計畫實作。先核對本機測試資料庫與 Id，保留舊資料，勿操作正式資料庫。</span></p><p><strong>成功案例</strong><span>把 #2 的「帶手機」改成「我會提前 10 分鐘到」。重新整理並重啟網站後查回同一筆。用 #1 當對照，若編號不同請使用實際的測試 Id。</span></p><p><strong>核對證據</strong><span>比對前後查詢。只有指定 Id 的 Note 可以改變，姓名、Email、場次、其他報名及總筆數都要相同。</span></p><p><strong>其他案例</strong><span>測試清空、100 字元、後端收到 101 字元、取消及不存在的 Id。列出預期與實際結果。</span></p><p><strong>交付內容</strong><span>提供 Git diff 與測試證據。逐項標示通過、失敗或未測。無法執行時寫明原因和人工檢查步驟，不要把推測當成測試結果。</span></p></div><div class="copy-line"><span>建置成功只驗到編譯。網頁操作和資料庫結果也要分別核對。</span><button type="button" class="copy" data-copy="verify">複製完整提示詞</button></div></div>
 
 </section>
-<section class="slide exit-page dark" id="s21" data-group="用證據驗收" data-title="下一個需求換你來問" aria-labelledby="title21">
-  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">21</span></header>
-  <h2 id="title21">下一個需求換你來問</h2><p class="lead">主辦人說「幫我加一個取消報名的按鈕」。請用 60 秒補成一段能交給 AI 的需求。</p>
+<section class="slide exit-page dark" id="s24" data-group="用證據驗收" data-title="下一個需求換你來問" aria-labelledby="title24">
+  <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">24</span></header>
+  <h2 id="title24">下一個需求換你來問</h2><p class="lead">主辦人說「幫我加一個取消報名的按鈕」。請用 60 秒補成一段能交給 AI 的需求。</p>
   <div class="visual"><ol class="exit">
 <li><b>誰能取消？</b><span>本人、主辦人，還是兩者都可以？</span></li>
 <li><b>取消後留什麼？</b><span>主辦人還需要統計取消率嗎？</span></li>
@@ -244,7 +353,7 @@
 <nav id="bar" aria-label="簡報控制">
  <div class="progress" aria-hidden="true"></div>
  <div class="left"><a class="home" href="../?slide=1" title="回到第十週實作簡報">實作簡報</a><button id="toc">目錄</button><button id="mode">閱讀模式</button></div>
- <div class="pager"><button id="prev" aria-label="上一頁" title="上一頁（←）">←</button><span id="counter" aria-live="polite">01 / 21</span><button id="next" aria-label="下一頁" title="下一頁（→）">→</button></div>
+ <div class="pager"><button id="prev" aria-label="上一頁" title="上一頁（←）">←</button><span id="counter" aria-live="polite">01 / 24</span><button id="next" aria-label="下一頁" title="下一頁（→）">→</button></div>
  <div class="right"><button id="help">操作說明</button><button id="fullscreen">全螢幕</button></div>
 </nav>
 <dialog id="contents" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">目錄</h2><button class="close">關閉</button></div>
@@ -256,9 +365,11 @@
 <dt>A</dt><dd>顯示或收起本頁解答。選擇題可先點選答案，再揭曉。</dd>
 <dt>Home / End</dt><dd>回到封面或跳到最後一頁。</dd>
 <dt>M / F</dt><dd>開啟目錄或切換全螢幕。按 Esc 關閉對話框。</dd>
+<dt>程式對照</dt><dd>第 5、6 頁點選程式碼下方的按鈕，兩邊會標出同一個操作。SQL 只示範語意，實際產生的語法和參數名稱可能不同。</dd>
 <dt>實機圖</dt><dd>點圖放大。所有討論題都只在此頁操作，沒有連到報名資料庫。</dd>
 <dt>閱讀模式</dt><dd>捲動查看全部投影片。可從瀏覽器列印含解答的版本。</dd>
-</dl><p>需要回顧操作時，可開啟<a href="../../week09/?slide=1">第九週簡報</a>或<a href="../materials/start-here.html">第十週圖文指南</a>。</p></dialog>
+</dl><p>需要回顧操作時，可開啟<a href="../../week09/?slide=1">第九週簡報</a>或<a href="../materials/start-here.html">第十週圖文指南</a>。</p>
+<p>EF Core 延伸閱讀　<a href="https://learn.microsoft.com/zh-tw/ef/core/" target="_blank" rel="noopener">Microsoft Learn 概觀</a>、<a href="https://learn.microsoft.com/en-us/ef/core/querying/tracking" target="_blank" rel="noopener">查詢追蹤</a>、<a href="https://learn.microsoft.com/en-us/ef/core/saving/basic" target="_blank" rel="noopener">儲存變更</a>。</p></dialog>
 <dialog id="viewer" aria-labelledby="image-title"><div class="dialog-head"><h2 id="image-title"></h2><button class="close">關閉</button></div><div class="image-area"><img alt=""></div></dialog>
 </body>
 </html>

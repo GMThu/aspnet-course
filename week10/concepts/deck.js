@@ -153,6 +153,17 @@ all('.choices').forEach(group => {
   all('button',group)[Number(group.dataset.correct)].classList.add('correct');
   selectOne(group, () => reveal(group.closest('.slide'),false));
 });
+all('.ef-pair').forEach(slide => {
+  const steps = one('.ef-steps', slide);
+  const buttons = all('button', steps);
+  const highlight = index => {
+    const part = buttons[index].dataset.part;
+    all('mark', slide).forEach(token => token.classList.toggle('match', token.dataset.part === part));
+    all('.ef-notes p', slide).forEach(note => note.classList.toggle('current', note.dataset.part === part));
+  };
+  selectOne(steps, highlight);
+  highlight(buttons.findIndex(btn => btn.getAttribute('aria-pressed') === 'true'));
+});
 const stations = all('.route-notes p');
 stations[0].classList.add('current');
 selectOne(one('.route'),i => stations.forEach((p,j) => p.classList.toggle('current', i === j)));

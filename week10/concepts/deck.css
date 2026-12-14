@@ -214,6 +214,77 @@ dialog::backdrop{background:#001414dd}
 .image-area{overflow:auto;margin-top:20px}
 .image-area img{display:block;width:100%;height:auto;max-height:67dvh;object-fit:contain}
 
+/* EF Core: match an object to a row, then trace a query and a change. */
+.ef-name{white-space:nowrap}
+.ef-diagram{display:grid;grid-template-columns:1fr .8fr 1.18fr;gap:30px;align-items:center}
+.ef-object h3,.ef-record h3,.ef-code h3{font-size:26px;margin-bottom:10px}
+.ef-fields,.ef-record table{font:24px/1.4 var(--mono)}
+.ef-fields{display:grid;padding:18px 24px;gap:5px;background:var(--ink);color:var(--paper);border-radius:7px}
+.ef-fields b,.ef-record caption{font-size:25px;font-weight:800}
+.ef-fields b{color:var(--mint);padding-bottom:4px}
+.ef-diagram em{font-style:normal;background:var(--lime);color:var(--night);padding:0 4px;border-radius:3px}
+.ef-record caption{padding:12px 15px;text-align:left;background:var(--jade);color:white;border-radius:7px 7px 0 0}
+.ef-record td,.ef-record th{padding:15px;font-size:23px;white-space:nowrap}
+.ef-record td{background:var(--wash)}
+.ef-bridge{display:grid;text-align:center;align-content:center;gap:16px}
+.ef-bridge strong{color:var(--jade);font:800 32px var(--mono)}
+.ef-bridge span{position:relative;padding-bottom:9px;border-bottom:3px solid var(--jade);font-size:21px;font-weight:bold}
+.ef-bridge span:after{content:"";position:absolute;right:0;bottom:-8px;width:10px;height:10px;border-top:3px solid var(--jade);border-right:3px solid var(--jade);transform:rotate(45deg)}
+.ef-bridge span:last-child:after{right:auto;left:0;transform:rotate(225deg)}
+.ef-definition{padding:15px 22px;background:var(--wash);border-left:5px solid var(--jade);font-size:24px}
+.ef-definition b{color:var(--jade)}
+.ef-code{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px}
+.ef-code h3{display:flex;align-items:baseline;gap:18px;color:var(--jade)}
+.ef-code small{color:var(--quiet);font-size:20px;font-weight:600}
+.ef-code pre{background:var(--ink);color:#f8fbf5;font:24px/1.4 var(--mono);margin:0;padding:15px 22px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;tab-size:4}
+.ef-code mark{color:inherit;background:transparent;border-radius:3px}
+.ef-code mark.match{background:var(--lime);color:var(--night);box-shadow:0 0 0 2px var(--lime)}
+.ef-comment{color:#9ec9bf;font-size:.9em}
+.ef-explain,.ef-steps{display:flex;align-items:center;gap:28px}
+.ef-explain{min-height:70px}
+.ef-steps{gap:10px;flex:none}
+.ef-steps button{border:2px solid #92aca4;border-radius:7px;padding:10px 21px;font-weight:700;font-size:22px;white-space:nowrap}
+.ef-steps button:hover{border-color:var(--jade)}
+.ef-steps [aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.ef-notes{font-size:23px;color:var(--quiet)}
+.ef-notes code{color:var(--jade);font-weight:bold}
+.js .ef-notes p:not(.current){display:none}
+.ef-pair .visual{gap:17px}
+@media screen and (max-width:1200px){
+ .reading .ef-diagram{grid-template-columns:1fr;gap:18px}
+ .reading .ef-bridge{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+ .reading .ef-bridge span{border:0;padding:0}
+ .reading .ef-bridge span:after{content:"↓";position:static;display:inline-block;transform:none;border:0;margin-left:8px;color:var(--jade);height:auto;width:auto}
+ .reading .ef-bridge span:last-child:after{content:"↑";transform:none}
+ .reading .ef-code{grid-template-columns:1fr}
+ .reading .ef-explain{flex-direction:column;align-items:start;gap:12px}
+ .reading .ef-code pre{font-size:clamp(16px,2.5vw,22px)}
+}
+@media screen and (max-width:900px){
+ .ef-record,.ef-object,.ef-code>div{min-width:0}
+ .ef-fields{padding:14px;gap:1px;font-size:18px}
+ .ef-object h3,.ef-record h3,.ef-code h3,.ef-fields b,.ef-record caption{font-size:20px}
+ .reading .ef-bridge{display:grid;gap:5px}
+ .ef-bridge strong{font-size:23px}
+ .ef-bridge span{font-size:17px}
+ .ef-record td,.ef-record th{padding:9px 6px;font-size:16px}
+ .ef-record caption{padding:8px 10px}
+ .ef-definition{padding:10px 12px}
+ .ef-steps{flex-wrap:wrap;gap:6px}
+ .ef-steps button{padding:8px 10px;font-size:17px}
+ .ef-code h3{gap:10px;flex-wrap:wrap}
+ .ef-code small{font-size:16px}
+ .reading .ef-code pre{padding:12px;font-size:clamp(15px,3vw,20px);line-height:1.55}
+ .ef-notes{overflow-wrap:anywhere}
+ .ef-comment{font-size:1em}
+}
+@media print{
+ .ef-steps{display:none}
+ .ef-code mark.match{box-shadow:none;background:transparent;color:inherit}
+ .ef-pair .visual{gap:12px}
+ .ef-code pre{padding:12px 20px;font-size:22px;line-height:1.32}
+ .js .ef-notes p:not(.current),.ef-notes p{display:block;font-size:19px;line-height:1.42}
+}
 @media screen{
  .reading #stage{padding-bottom:var(--bar)}
  .reading .slide{min-height:0;padding:34px clamp(24px,5vw,70px) 40px}
