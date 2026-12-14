@@ -7,8 +7,8 @@
 <title>AI 寫好了，怎麼驗收？｜東海 ASP.NET 第 10 週觀念課</title>
 <meta name="description" content="用校園攝影散步報名系統，從資料流、EF Core、CRUD、授權和同時編輯，練習向 AI 描述需求與核對測試證據。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="deck.css?v=efcore">
-<script defer src="deck.js?v=efcore"></script>
+<link rel="stylesheet" href="deck.css?v=persistence">
+<script defer src="deck.js?v=persistence"></script>
 </head>
 <body>
 <main id="stage" aria-label="第十週觀念課簡報"><div id="slides">
@@ -107,8 +107,33 @@
     </figure>
     <p class="ef-definition">小安的 <code>Note</code> 屬性對應到資料表的 <code>Note</code> 欄位。這種做法叫做<b>物件關聯對應（ORM）</b>。</p>
   </div>
-  <div class="qa"><div class="query"><h3>關掉網站和 SSMS 後，誰還保留著小安的報名？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
-    <div class="answer" aria-live="polite"><div><b>SQL Server</b> 保存已寫入的資料。網站透過 EF Core 讀寫資料，我們也可以開啟 SSMS，直接查詢同一筆報名。</div></div>
+  <div class="qa">
+    <p class="ef-story"><b>今天</b>小安報名成功，拿到編號 #2。老師關閉 Chrome、Visual Studio 和 SSMS，再重新啟動電腦。</p>
+    <div class="query">
+      <h3>明天再開啟報名系統，還查得到小安的報名嗎？為什麼？</h3>
+      <button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button>
+    </div>
+    <div class="answer" aria-live="polite"><div>
+      <div class="ef-saved">
+        <p><b>查得到。</b>小安的報名已存進 SQL Server。網站連回同一個資料庫，就能讀到編號 #2 的紀錄。</p>
+        <p>即使關閉程式、重新啟動電腦，存進資料庫的紀錄仍然存在。這就是<b>資料持久化（Persistence）</b>。</p>
+      </div>
+      <dl class="ef-roles" aria-label="報名系統的工具分工">
+        <div><dt>Chrome</dt><dd>讓小安填表、送出報名、查看結果。</dd></div>
+        <div><dt>ASP.NET Core</dt><dd>檢查表單內容，處理報名。</dd></div>
+        <div><dt>EF Core</dt><dd>讓 C# 程式讀寫資料庫。</dd></div>
+        <div class="ef-store"><dt>SQL Server</dt><dd>保存小安的 #2 報名紀錄。</dd></div>
+        <div><dt>Visual Studio</dt><dd>讓老師撰寫、執行和偵錯網站程式。</dd></div>
+        <div><dt>SSMS</dt><dd>讓老師直接查詢和管理資料庫。</dd></div>
+      </dl>
+      <div class="ef-follow">
+        <div class="query">
+          <h3><span>如果小安填完表單，還沒按<span class="ef-name">「送出報名」</span>就關掉 Chrome，隔天查得到嗎？</span></h3>
+          <button type="button" class="follow-toggle" aria-expanded="false" aria-controls="unsent-answer" data-cta="揭曉追問解答">揭曉追問解答</button>
+        </div>
+        <p id="unsent-answer"><b>查不到。</b>這個表單不會自動儲存。小安沒有送出，網站就沒收到資料，資料庫也不會新增這筆報名。</p>
+      </div>
+    </div></div>
   </div>
 </section>
 <section class="slide ef-pair" id="s5" data-group="追蹤報名資料" data-title="最近 10 筆報名，C# 和 SQL 怎麼寫？" aria-labelledby="title5">
@@ -361,7 +386,7 @@ await <mark data-part="save">db.SaveChangesAsync()</mark>;</code></pre></div>
 <dialog id="keys" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">上課操作</h2><button class="close">關閉</button></div>
 <dl>
 <dt>←　→</dt><dd>上一頁、下一頁。也可以使用 Page Up 和 Page Down。</dd>
-<dt>空白鍵</dt><dd>先揭曉這一頁的解答，再按一次到下一頁。</dd>
+<dt>空白鍵</dt><dd>依序揭曉解答，再按一次到下一頁。第 4 頁會先揭曉工具分工與資料持久化，再揭曉追問解答。</dd>
 <dt>A</dt><dd>顯示或收起本頁解答。選擇題可先點選答案，再揭曉。</dd>
 <dt>Home / End</dt><dd>回到封面或跳到最後一頁。</dd>
 <dt>M / F</dt><dd>開啟目錄或切換全螢幕。按 Esc 關閉對話框。</dd>

@@ -120,6 +120,24 @@ document.addEventListener('fullscreenchange', () => {
   layout();
 });
 
+function showDiscussion(box) {
+  if (!reading) return;
+  const bounds = box.getBoundingClientRect();
+  const available = innerHeight - one('#bar').offsetHeight;
+  if (bounds.bottom > available || bounds.top < 0) {
+    box.scrollIntoView({block:bounds.height > available - 36 ? 'start' : 'center'});
+  }
+}
+function revealFollowUp(box, show) {
+  const button = one('.follow-toggle',box);
+  box.classList.toggle('open',show);
+  button.setAttribute('aria-expanded',String(show));
+  button.textContent = show ? '收起追問解答' : button.dataset.cta;
+  if (show) showDiscussion(box);
+}
+all('.ef-follow').forEach(box => {
+  one('.follow-toggle',box).onclick = () => revealFollowUp(box,!box.classList.contains('open'));
+});
 function reveal(slide, show = !slide.classList.contains('shown')) {
   const btn = one('.reveal',slide);
   if (!btn) return;
@@ -127,12 +145,9 @@ function reveal(slide, show = !slide.classList.contains('shown')) {
   btn.setAttribute('aria-expanded',String(show));
   btn.textContent = show ? '收起解答' : btn.dataset.cta;
   all('.tests td',slide).forEach(td => td.setAttribute('aria-hidden',String(!show)));
-  if (show && reading && slide === slides[current]) {
-    const qa = one('.qa',slide);
-    if (qa.getBoundingClientRect().bottom > innerHeight - one('#bar').offsetHeight) {
-      qa.scrollIntoView({block:'center'});
-    }
-  }
+  const follow = one('.ef-follow',slide);
+  if (follow && !show) revealFollowUp(follow,false);
+  if (show && slide === slides[current]) showDiscussion(one('.qa',slide));
 }
 all('.qa').forEach(box => {
   const slide = box.closest('.slide');
@@ -220,7 +235,9 @@ addEventListener('keydown',e => {
   else if (key === 'm') one('#toc').click();
   else if (key === 'f') fullscreen.click();
   else if (key === ' ' && !reading) {
+    const follow = one('.ef-follow:not(.open)',slide);
     if (one('.qa',slide) && !slide.classList.contains('shown')) reveal(slide,true);
+    else if (follow) revealFollowUp(follow,true);
     else go(current+1);
   } else return;
   e.preventDefault();
