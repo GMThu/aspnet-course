@@ -60,6 +60,8 @@
 .ssms-intro {margin-bottom:18px}
 @media screen and (max-width:720px) {.ssms-slide-pair {grid-template-columns:minmax(0,1fr);gap:12px}}
 @media print {.ssms-slide-pair {gap:16px}.ssms-intro {margin-bottom:14px}}
+.pdf-copy-note {display:none}
+@media print {.pdf-copy-note {display:inline}}
 </style></head>
 <body data-key="thu-week10-registration-note-v2"><main class="viewport"><div class="deck" id="deck" tabindex="-1">
 <section class="slide" id="slide-1" data-title="修改一筆報名的備註">
@@ -138,7 +140,7 @@
 <section class="slide" id="slide-7" data-title="讓每筆報名的連結帶上 Id">
 <p class="eyebrow">STEP 1 · 首頁清單</p>
 <h2>讓每筆報名的連結帶上 Id</h2>
-<div class="body"><ol><li>開啟 <code>Pages/Index.cshtml</code>，按 <strong>Ctrl+F</strong> 搜尋 <code>@item.DisplayName</code>。</li><li>按下方「複製程式碼」，貼在姓名那行的下一行，再按 <strong>Ctrl+S</strong>。</li></ol>
+<div class="body"><ol><li>開啟 <code>Pages/Index.cshtml</code>，按 <strong>Ctrl+F</strong> 搜尋 <code>@item.DisplayName</code>。</li><li><span class="no-print">按下方「複製程式碼」</span><span class="pdf-copy-note">從同一資料夾開啟 <code>start-here.html</code>，在「1. 在列表加上『修改備註』」按「複製程式碼」</span>，貼在姓名那行的下一行，再按 <strong>Ctrl+S</strong>。</li></ol>
 <pre class="code " id="link-code">&lt;a asp-page=&quot;/EditNote&quot; asp-route-id=&quot;@item.Id&quot;&gt;修改備註&lt;/a&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="link-code">複製程式碼</button>
 <p class="small">貼完要看到 <code>&lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;</code> 的下一行是「修改備註」連結。<a href="materials/start-here.html#link-step">看插入位置</a>。</p></div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>07 / 13</span></div>
@@ -163,7 +165,7 @@
         &lt;a asp-page=&quot;/Index&quot;&gt;取消&lt;/a&gt;
     &lt;/form&gt;
 &lt;/section&gt;</pre><button class="action secondary sql-copy" type="button" data-copy="page-code">複製程式碼</button></div>
- <div><ol><li>選方案總管的 <code>Pages</code>，按 <strong>Shift+F2</strong>。</li><li>在檔名欄按 <strong>Ctrl+A</strong>，輸入 <code>EditNote.cshtml</code>，再按「加入」。</li><li>在新檔按 <strong>Ctrl+A</strong>，貼上這張的整份程式碼，再按 <strong>Ctrl+S</strong>。</li></ol><p class="small"><a href="materials/start-here.html#form-step">找不到快速新增時，照圖文指南操作</a>。</p></div>
+ <div><ol><li>選方案總管的 <code>Pages</code>，按 <strong>Shift+F2</strong>。</li><li>在檔名欄按 <strong>Ctrl+A</strong>，輸入 <code>EditNote.cshtml</code>，再按「加入」。</li><li>在新檔按 <strong>Ctrl+A</strong>，貼上這張的整份程式碼，再按 <strong>Ctrl+S</strong>。</li></ol><p class="small"><a class="no-print" href="materials/start-here.html#form-step">找不到快速新增時，照圖文指南操作。</a><span class="pdf-copy-note">找不到快速新增時，請看同一資料夾的圖文指南 PDF 第 4 頁。</span></p></div>
 </div></div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>08 / 13</span></div>
 </section>
@@ -183,7 +185,7 @@
     Note = registration.Note;
     return Page();
 }</pre></div>
- <div><ol><li>選 <code>Pages</code>，按 <strong>Shift+F2</strong>，在檔名欄按 <strong>Ctrl+A</strong>，再輸入 <code>EditNote.cshtml.cs</code>。若 Visual Studio 已自動產生同名檔，直接開啟它。</li><li>開啟後，按 Ctrl+A，貼入<a href="materials/start-here.html#model-step">圖文指南的完整程式碼</a>，再儲存。</li></ol><p class="note">左邊只用來看懂「讀出原備註」的部分，完整檔案從指南複製。</p></div>
+ <div><ol><li>選 <code>Pages</code>，按 <strong>Shift+F2</strong>，在檔名欄按 <strong>Ctrl+A</strong>，再輸入 <code>EditNote.cshtml.cs</code>。若 Visual Studio 已自動產生同名檔，直接開啟它。</li><li>開啟後，按 Ctrl+A，貼入<a class="no-print" href="materials/start-here.html#model-step">圖文指南的完整程式碼</a><span class="pdf-copy-note">同一資料夾 <code>start-here.html</code> 第 3 步的完整程式碼</span>，再儲存。</li></ol><p class="note">左邊只用來看懂「讀出原備註」的部分，完整檔案從指南複製。</p></div>
 </div></div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>09 / 13</span></div>
 </section>
@@ -237,7 +239,7 @@
 <figure class="system-shot"><a href="materials/images/16-ssms-before.png"><img src="materials/images/16-ssms-before.png" width="1110" height="573" alt="SSMS 修改前，Id 2 小安的備註是帶手機，總筆數是 2。"></a></figure>
 <figure class="system-shot"><a href="materials/images/16-ssms-after.png"><img src="materials/images/16-ssms-after.png" width="1110" height="573" alt="SSMS 修改後，Id 2 小安的備註是我會提前 10 分鐘到，總筆數仍是 2。"></a></figure>
 </div>
-<p class="small">同一筆 #2 的備註已更新，總筆數仍是 2。<a href="materials/start-here.html#sql-check">查看驗收 SQL 與操作步驟</a>。</p>
+<p class="small">同一筆 #2 的備註已更新，總筆數仍是 2。<a class="no-print" href="materials/start-here.html#sql-check">查看驗收 SQL 與操作步驟。</a><span class="pdf-copy-note">驗收 SQL 在同一資料夾的圖文指南 PDF 第 10 頁。</span></p>
 </div>
 <div class="footerline"><span>第十週｜EF Core × Razor Pages</span><span>12 / 13</span></div>
 </section>
@@ -245,7 +247,7 @@
 <p class="eyebrow">PRACTICE · 20 MIN</p>
 <h2>小練習：幫小安補一則備註</h2>
 <div class="body"><ol><li>挑一筆假資料，記下報名 Id、原備註和目前總筆數。</li>
-<li>貼上<a href="materials/start-here.html#long-note">圖文指南的 101 字元範例</a>，確認末尾的 X 沒留在欄位，這一步先不用儲存。</li>
+<li>貼上<a class="no-print" href="materials/start-here.html#long-note">圖文指南的 101 字元範例</a><span class="pdf-copy-note">同一資料夾 <code>start-here.html</code>「小練習」的 101 字元範例</span>，確認末尾的 X 沒留在欄位，這一步先不用儲存。</li>
 <li>把欄位內容改成「我會提前 10 分鐘到」。儲存後重新整理首頁。</li></ol>
 <div class="checklist"><label><input type="checkbox" data-check="note">同一個 Id 顯示新備註。</label>
 <label><input type="checkbox" data-check="unchanged">姓名、Email、場次和總筆數都維持原樣。</label></div>
