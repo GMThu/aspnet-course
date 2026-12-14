@@ -22,6 +22,7 @@ a { color:#285c4c; text-underline-offset:.17em; }
 .plan dt { color:var(--muted); font-variant-numeric:tabular-nums; }
 .plan dd { margin:0; }
 .note { border-left:3px solid #a37333; padding:.55rem .8rem; background:#f8f1e5; }
+.added { display:inline-block; color:#21613b; background:#e0f3e6; }
 .example { background:var(--panel); border:1px solid var(--line); border-radius:.45rem; margin:.8rem 0 1.2rem; }
 .tool { padding:.28rem .65rem; margin:.45rem .65rem 0; font:inherit; font-size:.84rem; border:1px solid #a0aa9d; border-radius:.3rem; background:white; color:var(--ink); cursor:pointer; }
 pre { overflow:auto; padding:.65rem .9rem .9rem; margin:0; font-size:.88rem; line-height:1.5; tab-size:4; }
@@ -39,6 +40,9 @@ p code, li code { overflow-wrap:anywhere; }
 .screen { margin:1rem 0 1.65rem; }
 .screen img { display:block; width:auto; height:auto; max-width:100%; max-height:34rem; border:1px solid var(--line); border-radius:.45rem; }
 .screen figcaption { margin-top:.45rem; color:var(--muted); font-size:.91rem; }
+.record table { border-collapse:collapse; width:100%; }
+.record th, .record td { border:1px solid var(--line); padding:.45rem .6rem; text-align:left; }
+.record caption { text-align:left; font-weight:650; }
 .walk { border-top:1px solid var(--line); padding-top:.25rem; margin-top:1.2rem; }
 details { border:1px solid var(--line); background:var(--panel); border-radius:.4rem; padding:.65rem .9rem; margin:1rem 0; }
 summary { cursor:pointer; font-weight:650; }
@@ -82,28 +86,9 @@ summary { cursor:pointer; font-weight:650; }
   .record th { width:34%; background:var(--panel); }
   .record td { height:13mm; }
 }
-
-.steps { margin: .7rem 0; }
 .steps dt { font-weight:700; margin-top:.7rem; }
 .steps dd { margin:.15rem 0 .55rem; }
-.screens-row { display:grid; grid-template-columns:1fr 1.35fr; gap:.8rem; align-items:start; }
-.screens-row .screen { margin:.65rem 0; }
-kbd { font:inherit; font-weight:650; border:1px solid var(--line); border-radius:.22rem; padding:0 .22em; }
-mark { background:#fff0a8; color:var(--ink); }
 .tree { background:var(--panel); border:1px solid var(--line); border-radius:.4rem; padding:.55rem .75rem; margin-bottom:1rem; }
-@media(max-width:560px) { .screens-row {grid-template-columns:1fr;} }
-@media print {
-  [aria-labelledby="start"] .screen img { max-height:54mm; }
-  [aria-labelledby="walkthrough"] .walk .screen img { max-height:72mm; }
-  .steps dt { margin-top:2mm; }
-  .tree { margin-bottom:3mm; }
-  .walk-pick { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:5mm; }
-  .walk-pick h3 { grid-column:1/-1; }
-  .walk-pick .screen { margin-top:1mm; }
-  .optional-example { margin-top:0; }
-
-  .help { break-inside:avoid; }
-}
 </style>
 </head>
 <body>
@@ -117,7 +102,7 @@ mark { background:#fff0a8; color:var(--ink); }
 <button class="tool" type="button" id="print">列印目前指南</button>
 
 <nav class="jump" aria-label="指南目錄">
- <a href="#start">開專案</a><a href="#check">補第九週</a><a href="#edit">改三個檔案</a><a href="#run">啟動驗收</a><a href="#exercise">小練習</a><a href="#help">遇到問題</a>
+ <a href="#start">開啟專案</a><a href="#edit">修改三個檔案</a><a href="#walkthrough">瀏覽器驗收</a><a href="#sql-check">SSMS 驗收</a><a href="#exercise">小練習</a><a href="#help">遇到問題</a>
 </nav>
 </header>
 <section aria-labelledby="plan">
@@ -129,53 +114,45 @@ mark { background:#fff0a8; color:var(--ink); }
 <dt>110–120 分</dt><dd>保留給除錯和同學互相驗收。</dd>
 </dl>
 </section>
-
-<section aria-labelledby="start">
-<h2 id="start">開始前：選一個專案</h2>
-<dl class="steps">
-<dt>自己的第九週專案還在</dt><dd>開啟原來的 <code>Week09Lab.csproj</code>。第九週沒做完，就先在這份專案補完，沿用原本的資料庫設定。</dd>
-<dt>手邊沒有可用的專案</dt><dd>下載並解壓學生練習包，複製 <code>Starter</code> 到自己的工作資料夾，用 Visual Studio 開啟裡面的 <code>Week09Lab.csproj</code>。<code>Complete</code> 是核對成品用的。</dd>
-</dl>
-<p><strong>用 Starter 第一次開啟：</strong>先看練習包的 <code>README.txt</code>。如果這份專案還沒建好資料庫，先按<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#step-5">第九週的套用 Migration 步驟</a>。如果上週的資料庫是用自己產生的 Migration 建立的，就回原專案繼續。</p>
-<figure class="screen"><a href="../../week09/materials/images/vs2026-project-picker.png"><img src="../../week09/materials/images/vs2026-project-picker.png" alt="Visual Studio 選檔視窗顯示 Week09Lab.csproj" loading="lazy"></a><figcaption>在 Visual Studio 選「開啟專案或方案」，找到自己的 Week09Lab.csproj。</figcaption></figure>
-</section>
-<section aria-labelledby="check" class="print-page">
-
-<h2 id="check">一、確認第九週：網站能新增，也能查回</h2>
+<section id="start" aria-labelledby="check" class="print-page">
+<h2 id="check">一、把第九週的流程跑通</h2>
+<h3>有做完第九週的同學</h3>
 <ol>
-<li>Visual Studio 上方選 <code>http</code>，按 <kbd>F5</kbd>。如果瀏覽器沒自動開啟，用啟動時顯示的網址。學生包預設是 <code>http://localhost:5090</code>。</li>
-<li>填一筆假資料：名稱「小安」、Email <code>xiaoan@example.com</code>、場次「週三晚上」、備註「帶手機」。按「送出報名」。</li>
-<li>在「最近 10 筆報名」確認出現小安，記下那一筆的 <code>Id</code>。按 <kbd>Shift+F5</kbd> 停止，再按 <kbd>F5</kbd> 重開。<strong>還看得到同一個 Id，才開始下面的修改。</strong></li>
+<li>沿用自己的 <code>Week09Lab</code>。在 Visual Studio 開啟原來的專案，保留原有的 <code>appsettings.json</code> 和 <code>Migrations</code>。第十週只新增備註編輯功能，可以直接使用已存在的 <code>dbo.Registrations</code>。</li>
+<li>選工具列的 <code>http</code>，按 F5。Chrome 若沒跳到前景，等 Visual Studio 顯示網站已啟動，再開啟 <code>http://localhost:5090/</code>。若 5090 已被舊專案佔用，先回到那個專案按 Shift+F5。</li>
+<li>確認「最近 10 筆報名」有自己的假資料，記下編號和原備註；空清單可先送一筆「小安／xiaoan@example.com／週三晚上／帶手機」。接著按 Shift+F5 停止偵錯。</li>
 </ol>
-<div class="screens-row">
-<figure class="screen"><a href="../../week09/materials/images/vs2026-start-debugging.png"><img src="../../week09/materials/images/vs2026-start-debugging.png" alt="Visual Studio 工具列的綠色三角形啟動按鈕" loading="lazy"></a><figcaption>綠色三角形就是啟動，等同 F5。</figcaption></figure>
-<figure class="screen"><a href="../../week09/materials/images/registration-saved.png"><img src="../../week09/materials/images/registration-saved.png" alt="網站顯示已保存報名編號 2，右側最近清單有小安" loading="lazy"></a><figcaption>範例已存入 #2。你的編號可能不同，以自己畫面為準。</figcaption></figure>
-</div>
-<p class="note">建表還沒成功，就從<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#step-5">套用 Migration</a>接續。表單已能儲存但清單沒有資料，先看<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#step-8">第九週的查詢步驟</a>。這堂課先把這段做通，再跟做修改。</p>
-<p class="small"><a href="https://learn.microsoft.com/en-us/visualstudio/get-started/csharp/run-program?view=visualstudio">Microsoft Learn：在 Visual Studio 開啟與執行專案</a></p>
+<h3>從本週學生包起步的同學</h3>
+<ol>
+<li>解壓縮 ZIP。先辨識三個項目：<code>Starter</code> 可新增和查詢報名，<code>Complete</code> 是修改備註已完成的參考專案，<code>start-here.html</code> 是可離線閱讀的操作指南。</li>
+<li>在 Visual Studio 選「開啟專案或解決方案」，打開 <code>Starter/Week09Lab.csproj</code>。在右側方案總管雙擊 <code>appsettings.json</code>，核對 <code>Server</code> 對應 SSMS 的執行個體，例如 <code>localhost&#92;SQLEXPRESS</code>。</li>
+<li>若資料庫尚未建立，或確定是由這份學生包的固定 Migration 建立，於檔案總管在 <code>Week09Lab.csproj</code> 同一層雙擊 <code>Apply-Migration.cmd</code>。腳本依序還原專案套件、還原 EF 工具、套用 Migration。看到 <strong>Done.</strong> 才表示完成。若同名資料庫是由自己的第九週 Migration 建立，請走上方「沿用原專案」的路線。</li>
+<li>按 F5 打開網站，送一筆假報名並記下編號。若出現空清單，那是尚未新增資料。關閉偵錯再按 F5，應能看到同一筆；完成後按 Shift+F5 準備編輯。</li>
+</ol>
+<p class="note"><strong>停點</strong>　能在報名頁讀回一筆已保存的假資料就可以繼續。若看到 <code>NETSDK1004</code>，先用新版學生包的腳本，或者在專案資料夾執行 <code>dotnet restore</code> 後重跑。</p>
 </section>
 <section aria-labelledby="edit" class="print-page">
 <h2 id="edit">二、跟著做：修改備註</h2>
-<p>先按 <kbd>Shift+F5</kbd> 停止網站。在原專案的 <code>Pages</code> 裡做下面三個修改，做完一起啟動。</p>
-<h3 id="link-step">1. 修改 Index.cshtml，只加一行</h3>
+<p><strong>資料怎麼走</strong>　列表帶入 <code>Id</code> → GET 查出原備註 → POST 驗證新備註 → 儲存後回列表。</p>
+<h3 id="link-step">1. 在列表加上「修改備註」</h3>
 <ol>
-<li>在方案總管展開 <code>Pages</code>，開啟 <code>Index.cshtml</code>（檔名後面沒有 <code>.cs</code>）。</li>
-<li>按 <kbd>Ctrl+F</kbd> 搜尋 <code>@item.DisplayName</code>，找到顯示報名編號和姓名的 <code>&lt;strong&gt;</code> 那一行。</li>
-<li>複製下方一行，貼在 <code>&lt;/strong&gt;</code> 後的下一行，再按 <kbd>Ctrl+S</kbd>。</li>
-</ol><figure class="screen"><a href="../../week09/materials/images/vs2026-index-view-edit.png"><img src="../../week09/materials/images/vs2026-index-view-edit.png" loading="lazy" alt="Visual Studio 已開啟 Index.cshtml，右側方案總管展開 Pages 資料夾"></a><figcaption>第九週的 Visual Studio 實機畫面。第十週同樣從這個 Pages 資料夾開啟 Index.cshtml。</figcaption></figure>
-<div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
-<p><strong>貼完要長這樣</strong>（黃色是這次新增的行）：</p>
-<div class="example"><pre><code>&lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;
-<mark>&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</mark>
-&lt;p&gt;@item.Email ...&lt;/p&gt;</code></pre></div>
-<p class="small">上面最後一行只用來認位置。原本顯示 Email、場次和備註的程式碼照舊。</p>
-<h3 id="form-step" class="print-page">2. 新增 EditNote.cshtml，貼入整份表單</h3>
-<ol>
-<li>在方案總管<strong>選取 <code>Pages</code> 資料夾</strong>，按 <kbd>Shift+F2</kbd> 開啟快速新增。</li>
-<li>輸入 <code>EditNote.cshtml</code> 後按 <kbd>Enter</kbd>。開啟新檔，按 <kbd>Ctrl+A</kbd> 選取預設內容，貼上下方整份程式碼，再按 <kbd>Ctrl+S</kbd>。</li>
+<li>到「方案總管 → Pages」雙擊 <code>Index.cshtml</code>，按 Ctrl+F 搜尋 <code>foreach (var item in Model.Registrations)</code>。</li>
+<li>在這段迴圈裡找到顯示編號的 <code>&lt;strong&gt;</code>。把游標移到該行結尾按 Enter，將「修改備註」連結貼在同一個 <code>&lt;li&gt;</code> 裡，放在姓名下方、Email 那段 <code>&lt;p&gt;</code> 上方。</li>
 </ol>
+<div class="example"><pre aria-label="Index.cshtml 修改前後"><code>  &lt;li data-registration-id="@item.Id"&gt;
+      &lt;strong&gt;#@item.Id · @item.DisplayName&lt;/strong&gt;
+<span class="added">+     &lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</span>
+      &lt;p&gt;@item.Email…&lt;/p&gt;</code></pre></div>
+<p>下方按鈕會複製要新增的那一行。保留原有的 <code>&lt;li&gt;</code>、<code>&lt;strong&gt;</code> 和欄位內容。也可以搜尋 <code>@item.DisplayName</code> 找到同一行。</p>
+<div class="example"><button class="tool" type="button" data-copy="link-code">複製程式碼</button><pre><code id="link-code">&lt;a asp-page="/EditNote" asp-route-id="@item.Id"&gt;修改備註&lt;/a&gt;</code></pre></div>
+<h3 id="form-step">2. 新增備註表單</h3>
+<ol>
+<li>在方案總管選 <code>Pages</code>，可按 Shift+F2 開啟快速新增，輸入 <code>EditNote.cshtml</code>。也可以選 <code>Week09Lab</code> 專案，再按 Ctrl+Shift+A。看到左側路徑顯示專案根目錄時，輸入 <code>Pages&#92;EditNote.cshtml</code>，然後按「加入」。若已從 <code>Pages</code> 資料夾開啟「加入 → 新增項目」，檔名只填 <code>EditNote.cshtml</code>。若顯示完整範本清單，選「Razor 頁面」，把檔名設為 <code>EditNote.cshtml</code>。</li>
+<li>在新開啟的 <code>EditNote.cshtml</code> 編輯器按 Ctrl+A，貼入下方完整檔案。第一行應是 <code>@page</code>，第二行應是 <code>@model EditNoteModel</code>。</li>
+<li>展開 <code>EditNote.cshtml</code> 左側箭頭。Visual Studio 可能已自動生成 <code>EditNote.cshtml.cs</code>，下一步直接開啟它即可。</li>
+</ol>
+<figure class="screen"><a href="images/06-vs-add-page.jpg"><img src="images/06-vs-add-page.jpg" loading="lazy" alt="Visual Studio 新增項目對話框，輸入 Pages\EditNote.cshtml 後有加入按鈕"></a><figcaption>從專案根目錄新增時，檔名欄填 <code>Pages&#92;EditNote.cshtml</code>，再按「加入」。</figcaption></figure>
 <p class="note">找不到快速新增時，可從練習包 <code>Complete/Pages</code> 複製 <code>EditNote.cshtml</code> 和下一步的 <code>EditNote.cshtml.cs</code> 到自己專案的 <code>Pages</code>。兩個檔案都複製好後，可直接跳到<a href="#run">啟動驗收</a>。</p>
-<p class="small"><a href="https://learn.microsoft.com/en-us/visualstudio/ide/use-solution-explorer?view=visualstudio#the-quick-add-dialog">Microsoft Learn：Visual Studio 快速新增檔案</a></p>
 <div class="example"><button class="tool" type="button" data-copy="page-code">複製程式碼</button><pre><code id="page-code">@page
 @model EditNoteModel
 @{ ViewData["Title"] = "修改備註"; }
@@ -192,8 +169,11 @@ mark { background:#fff0a8; color:var(--ink); }
         &lt;a asp-page="/Index"&gt;取消&lt;/a&gt;
     &lt;/form&gt;
 &lt;/section&gt;</code></pre></div>
-<h3 id="model-step" class="print-page">3. 新增 EditNote.cshtml.cs，貼入整份程式</h3>
-<p>回方案總管選 <code>Pages</code>，按 <kbd>Shift+F2</kbd>，輸入 <code>EditNote.cshtml.cs</code> 後按 <kbd>Enter</kbd>。檔名最後還有一個 <code>.cs</code>。開啟新檔，按 <kbd>Ctrl+A</kbd>，貼上下方<strong>整份程式碼</strong>，再按 <kbd>Ctrl+S</kbd>。</p>
+<h3 id="model-step" class="print-page">3. 讀取與儲存同一筆</h3>
+<ol>
+<li>在方案總管開啟 <code>Pages/EditNote.cshtml.cs</code>。如果第 2 步已有自動產生的同名檔案，使用那一份。沒有時，在 <code>Pages</code> 新增 <code>EditNote.cshtml.cs</code>。</li>
+<li>在該檔案按 Ctrl+A，貼上以下完整檔案，確認有 <code>OnGetAsync</code> 和 <code>OnPostAsync</code>。GET 用 <code>Id</code> 讀出原備註，POST 驗證通過後才改 <code>Note</code> 並儲存。</li>
+</ol>
 <div class="example"><button class="tool" type="button" data-copy="model-code">複製程式碼</button><pre><code id="model-code">using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -241,37 +221,67 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
         return RedirectToPage("/Index");
     }
 }</code></pre></div>
-<p><code>OnGetAsync</code> 負責把原備註顯示出來。<code>OnPostAsync</code> 負責驗證並存回同一筆。完成後往下啟動網站。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+<p>按 Ctrl+Shift+S 儲存全部，確認兩個 EditNote 檔案都在 <code>Pages</code> 下。工具列選 <code>http</code>，按綠色三角形或 F5。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+<figure class="screen"><a href="images/07-vs-edit-page.jpg"><img src="images/07-vs-edit-page.jpg" loading="lazy" alt="報名專案在 Visual Studio 中開啟 EditNote.cshtml，右側展開的檔案底下有 EditNote.cshtml.cs，頂端為綠色 http 啟動按鈕"></a><figcaption>確認右側的 EditNote 頁面和 PageModel 都在 <code>Pages</code>，上方綠色三角形旁顯示 <code>http</code>。</figcaption></figure>
+<p class="note"><strong>停點</strong>　首頁每筆報名都出現自己的「修改備註」連結。建置失敗時先看「錯誤清單」第一個錯誤，核對兩個 EditNote 檔名、<code>@model EditNoteModel</code> 和 <code>namespace Week09Lab.Pages;</code>。</p>
 </section>
 <section aria-labelledby="walkthrough" class="print-page">
 <h2 id="walkthrough">三、照實機畫面操作</h2>
-
-<h3 id="run">先核對三個檔案，再按 F5</h3>
-<p>方案總管的 <code>Pages</code> 應該看得到這三個檔案。<code>EditNote.cshtml.cs</code> 可能收在 <code>EditNote.cshtml</code> 左邊的小箭頭裡。按 <kbd>F5</kbd> 開自己剛修改的網站。</p>
+<h3 id="run">啟動前核對三個檔案</h3>
 <pre class="tree"><code>Pages/
 ├─ Index.cshtml          清單上的修改連結
 ├─ EditNote.cshtml       修改備註畫面
 └─ EditNote.cshtml.cs    讀取與儲存</code></pre>
-<p>以下以假資料 <strong>#2 小安</strong> 示範。請用自己的報名編號比對，點圖可以放大。</p>
+<p>以下畫面來自這台電腦上從學生包 <code>Starter</code> 修改後以 F5 啟動的網站。示範選的是 <strong>#2 小安</strong>，請依自己的清單編號操作。點圖可放大。</p>
+<div class="walk"><h3>A. 先認編號，再點同一筆的「修改備註」</h3>
+<p>在右側「最近 10 筆報名」找到小安。這次要改的是 #2，點它那一列的連結。#1 小海是用來比對的第二筆。</p>
+<figure class="screen"><a href="images/10-live-list.png"><img src="images/10-live-list.png" loading="lazy" alt="報名清單中 #2 小安的備註是帶手機，#1 小海的是帶水，兩筆各有修改備註連結"></a><figcaption>修改前先抄下編號和原備註。這裡是 #2、帶手機。</figcaption></figure></div>
+<div class="walk"><h3>B. 確認編輯頁的編號與原備註</h3>
+<p>標題會顯示「修改報名 #2 的備註」，網址會包含 <code>EditNote?id=2</code>。看到輸入框帶出「帶手機」才開始改。若開錯筆，用「取消」回首頁。</p>
+<figure class="screen"><a href="images/11-live-original.png"><img src="images/11-live-original.png" loading="lazy" alt="編輯 #2 報名的備註，輸入框帶出原本的帶手機"></a><figcaption>編輯頁只提供備註欄。點「取消」會回列表，原備註保留。</figcaption></figure></div>
+<div class="walk"><h3>C. 測一次 100 字元上限</h3>
+<p>點下方「小練習」的 101 字元測試文字，按 Ctrl+A 選取備註欄內容，再貼上。貼完最後是 <code>0</code>，原字串末尾的 <code>X</code> 已被瀏覽器截掉。</p>
+<figure class="screen"><a href="images/12-live-maxlength.png"><img src="images/12-live-maxlength.png" loading="lazy" alt="備註框貼入 101 字元範例後，只顯示十組數字，結尾為 0"></a><figcaption>這張是正常使用瀏覽器貼上的畫面。可按 End 到行尾核對。</figcaption></figure>
+<details><summary>伺服器收到超長備註時的畫面</summary>
+<p>實測送出超過 100 字元時，伺服器回到同一筆的編輯頁，顯示紅色錯誤，資料庫的備註和筆數都保留。</p>
+<figure class="screen"><a href="images/13-live-validation.png"><img src="images/13-live-validation.png" loading="lazy" alt="編輯頁留在 #2，備註欄下出現備註最多 100 字的錯誤"></a><figcaption>伺服器會再次驗證字數。課堂只要完成上方的瀏覽器貼上測試。</figcaption></figure></details></div>
+<div class="walk"><h3>D. 貼上新備註，保存後重新整理</h3>
+<p>把測試文字全選後改成「我會提前 10 分鐘到」，按「儲存備註」。系統會回首頁。按 Ctrl+R，找同一個編號確認新備註仍在。</p>
+<figure class="screen"><a href="images/14-live-save.png"><img src="images/14-live-save.png" loading="lazy" alt="同一個 #2 的備註已填入我會提前 10 分鐘到，儲存備註按鈕在下方"></a><figcaption>送出前先看標題的 #2，再按「儲存備註」。</figcaption></figure>
+<figure class="screen"><a href="images/15-live-updated.png"><img src="images/15-live-updated.png" loading="lazy" alt="首頁 #2 小安顯示新備註我會提前 10 分鐘到，#1 小海仍顯示帶水"></a><figcaption>重整後 #2 顯示新備註，#1 的備註仍是帶水。</figcaption></figure></div>
+</section>
+<section aria-labelledby="sql-check" class="print-page">
+<h2 id="sql-check">四、用 SSMS 核對同一筆</h2>
+<ol>
+<li>在 SSMS 用 Windows 驗證連到 <code>appsettings.json</code> 使用的同一個 SQL Server。點「新增查詢」，在上方資料庫下拉選單選自己的課堂資料庫，通常是 <code>CampusActivityLab09</code>。</li>
+<li>把下方 SQL 貼到查詢編輯器。把 <code>@Id</code> 的 <code>2</code> 換成自己的報名編號，再按「執行」或 F5。先看 <code>CurrentDatabase</code> 是否正確，再抄下該列和 <code>TotalCount</code>。</li>
+<li>網頁儲存備註後重跑同一份 SQL。比較前後的 <code>Id</code>、<code>DisplayName</code>、<code>Email</code>、<code>Session</code> 和 <code>TotalCount</code>。這些值都相同，只有 <code>Note</code> 變成新備註。</li>
+</ol>
+<div class="example"><button class="tool" type="button" data-copy="verify-note">複製驗收 SQL</button><pre><code id="verify-note">SELECT DB_NAME() AS CurrentDatabase;
 
-<div class="walk walk-pick">
-<h3>A. 找到自己的報名，點「修改備註」</h3>
-<p>網站首頁找到「最近 10 筆報名」，核對姓名與編號，再點同一列的「修改備註」。例如畫面中的小安原本寫的是「帶手機」。</p>
-<figure class="screen"><a href="images/01-list-edit-link.png"><img src="images/01-list-edit-link.png" loading="lazy" alt="報名清單的小安編號 2，黃色框標出同一筆的修改備註連結"></a><figcaption>黃色框是 #2 的「修改備註」連結，下一筆小海有自己的連結。</figcaption></figure>
+DECLARE @Id int = 2;
+SELECT Id, DisplayName, Email, Session, Note
+FROM dbo.Registrations
+WHERE Id = @Id;
+
+SELECT COUNT(*) AS TotalCount
+FROM dbo.Registrations;</code></pre></div>
+<div class="record">
+<table aria-label="本機測試前後的 SQL Server 結果">
+<caption>本機 SQL Server 實測結果</caption>
+<thead><tr><th scope="col">核對項目</th><th scope="col">修改前</th><th scope="col">修改後</th></tr></thead>
+<tbody>
+<tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td></tr>
+<tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>帶水</td></tr>
+<tr><th scope="row">TotalCount</th><td>2</td><td>2</td></tr>
+</tbody>
+</table>
 </div>
-<div class="walk print-page">
-<h3>B. 確認編號和原備註</h3>
-<p>標題要顯示你剛才選的編號。看到輸入框已填上原備註後，把文字改成「我會提前 10 分鐘到」。</p>
-<figure class="screen"><a href="images/02-edit-original-note.png"><img src="images/02-edit-original-note.png" loading="lazy" alt="修改報名 2 的備註頁，黃色框的欄位已填入帶手機"></a><figcaption>開啟後會帶入原備註。黃色框內是你要修改的欄位，下方有「儲存備註」。</figcaption></figure>
-</div>
-<div class="walk">
-<h3>C. 儲存並重新整理，核對同一筆</h3>
-<p>點「儲存備註」會回到首頁。按 Ctrl+R 或瀏覽器的重新整理，再看同一個編號的備註。</p>
-<figure class="screen"><a href="images/04-updated-note.png"><img src="images/04-updated-note.png" loading="lazy" alt="報名清單仍顯示小安編號 2，新備註是我會提前 10 分鐘到，另一筆小海仍顯示帶水"></a><figcaption>同一個 #2 已顯示新備註。小海那筆資料仍在，備註也維持原樣。</figcaption></figure>
-</div>
+<p class="note"><strong>新連線遇到憑證錯誤</strong>　先回到第九週已成功連線的 SSMS 工作階段，再用同一個執行個體和正確的資料庫跑查詢。需要對照時可開啟<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#troubleshoot">第九週的連線排錯</a>。</p>
+<p class="note"><strong>查不到時</strong>　先看 <code>CurrentDatabase</code>，並確認輸入的是網頁那筆的編號。網站右側只列最近 10 筆，SSMS 可查整張表。</p>
 </section>
 <section aria-labelledby="exercise" class="print-page">
-<h2 id="exercise">四、小練習：幫小安補一則備註</h2>
+<h2 id="exercise">五、小練習：幫小安補一則備註</h2>
 <ol>
 <li>在「最近 10 筆報名」選一筆假資料，記下 <code>Id</code>、原備註和目前總筆數。</li>
 <li>點「修改備註」，清空原備註後貼上下方的 101 字元測試文字。貼上後確認末尾的 <code>X</code> 沒有留在欄位。這一步先不用按儲存。</li>
@@ -298,11 +308,6 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 <dt>首頁出現資料庫錯誤</dt><dd>回<a href="https://gmthu.github.io/aspnet-course/week09/materials/start-here.html#troubleshoot">第九週的連線與建表排錯</a>。先讓原本的新增與清單能正常使用。</dd>
 </dl>
 </section>
-<details class="print-page optional-example">
-<summary>選看：伺服器收到超長備註時會怎麼做</summary>
-<p>平常用瀏覽器貼入較長的內容，欄位會先截到 100 字元。這張截圖是在測試時暫時移除瀏覽器輸入上限後，實際送出超長備註得到的回應。課堂小練習直接驗收欄位的上限即可。</p>
-<figure class="screen"><a href="images/03-note-validation.png"><img src="images/03-note-validation.png" loading="lazy" alt="備註編輯頁在輸入框下出現紅字備註最多 100 字，未跳回清單"></a><figcaption>如果伺服器收到超過 100 字元的備註，畫面會留在編輯頁並顯示錯誤。</figcaption></figure>
-</details>
 </main>
 <script>
 document.getElementById('print').addEventListener('click', () => window.print());
@@ -310,7 +315,22 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', async () => {
     const code = document.getElementById(button.dataset.copy);
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      if (location.protocol === 'file:' || !navigator.clipboard) {
+        const field = document.createElement('textarea');
+        field.value = code.textContent;
+        field.readOnly = true;
+        field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.append(field);
+        try {
+          field.select();
+          if (!document.execCommand('copy')) throw new Error('Copy failed');
+        } finally {
+          field.remove();
+          button.focus({ preventScroll:true });
+        }
+      } else {
+        await navigator.clipboard.writeText(code.textContent);
+      }
       button.textContent = '已複製';
     } catch {
       const range = document.createRange();
