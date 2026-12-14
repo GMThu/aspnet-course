@@ -7,8 +7,8 @@
 <title>AI 寫好了，怎麼驗收？｜東海 ASP.NET 第 10 週觀念課</title>
 <meta name="description" content="用校園攝影散步報名系統，從資料流、EF Core、CRUD、授權和同時編輯，練習向 AI 描述需求與核對測試證據。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="deck.css?v=excel8">
-<script defer src="deck.js?v=excel8"></script>
+<link rel="stylesheet" href="deck.css?v=proof23">
+<script defer src="deck.js?v=proof23"></script>
 </head>
 <body>
 <main id="stage" aria-label="第十週觀念課簡報"><div id="slides">
@@ -393,45 +393,73 @@ await <mark data-part="save">db.SaveChangesAsync()</mark>;</code></pre></div>
 <div class="choices" role="group" aria-label="選一個答案" data-correct="1"><button type="button" aria-pressed="false"><b>A</b>兩行都保留</button><button type="button" aria-pressed="false"><b>B</b>只保留更新 Note</button><button type="button" aria-pressed="false"><b>C</b>兩行都拿掉</button></div></div>
   <div class="qa"><div class="query"><h3>兩行新增的程式都能執行，你會接受哪幾行？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>選 B。</b>只把 Note 寫回這一筆報名。多出來的 Session 那一行會把小安從週三換到週六，要請 AI 拿掉。</div></div></div>
 </section>
-<section class="slide browser" id="s19" data-group="用證據驗收" data-title="從網頁驗收，先認編號再看備註" aria-labelledby="title19">
+<section class="slide browser" id="s19" data-group="用證據驗收" data-title="打完新備註，就算改好了嗎？" aria-labelledby="title19">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">19</span></header>
-  <h2 id="title19">從網頁驗收，先認編號再看備註</h2><p class="lead">第十週實機畫面。點圖可放大。小安要把「帶手機」改成「我會提前 10 分鐘到」。</p>
-  <div class="visual"><div class="browser-proof">
-<figure class="photo"><button type="button" class="zoom" aria-label="放大修改報名 #2 的備註，原值為帶手機"><img alt="修改報名 #2 的備註，原值為帶手機" src="../materials/images/11-live-original.png"><span aria-hidden="true">＋</span></button><figcaption>1　核對原值</figcaption></figure>
-<figure class="photo"><button type="button" class="zoom" aria-label="放大小安輸入我會提前 10 分鐘到"><img alt="小安輸入我會提前 10 分鐘到" src="../materials/images/14-live-save.png"><span aria-hidden="true">＋</span></button><figcaption>2　輸入新值，按「儲存備註」</figcaption></figure>
-<figure class="photo"><button type="button" class="zoom" aria-label="放大重新整理後 #2 顯示我會提前 10 分鐘到，#1 仍是帶水"><img alt="重新整理後 #2 顯示我會提前 10 分鐘到，#1 仍是帶水" src="../materials/images/15-live-updated.png"><span aria-hidden="true">＋</span></button><figcaption>3　回首頁按 Ctrl+R</figcaption></figure>
+  <h2 id="title19">打完新備註，就算改好了嗎？</h2>
+  <p class="lead">回到第十週的實機畫面。小安只想改備註，仍要參加週三晚上的活動。依序點選三步，圖片可放大。</p>
+  <div class="visual"><div class="lesson-steps" role="group" aria-label="選擇示例"><button type="button" aria-pressed="true">1　看原備註</button><button type="button" aria-pressed="false">2　輸入並儲存</button><button type="button" aria-pressed="false">3　重新整理</button></div><div class="demo-pages" aria-live="polite"><div class="lesson-pane current"><div><h3>先找 #2 小安</h3><b>原本的備註是「帶手機」。</b><p>記下原值，再確認小安報名的是週三晚上。</p></div><button type="button" class="zoom" aria-label="放大修改報名 #2 的備註，原值為帶手機"><img alt="修改報名 #2 的備註，原值為帶手機" src="../materials/images/11-live-original.png"><span aria-hidden="true">＋</span></button></div>
+<div class="lesson-pane"><div><h3>輸入新備註</h3><b>「我會提前 10 分鐘到」</b><p>這時文字還在輸入框裡。按「儲存備註」後，網站會帶你回首頁。</p></div><button type="button" class="zoom" aria-label="放大小安輸入我會提前 10 分鐘到"><img alt="小安輸入我會提前 10 分鐘到" src="../materials/images/14-live-save.png"><span aria-hidden="true">＋</span></button></div>
+<div class="lesson-pane"><div><h3>按 Ctrl + R 重新整理</h3><b>再找一次 #2 小安。</b><p>備註是「我會提前 10 分鐘到」，場次仍是週三晚上。#1 小海的備註仍是「帶水」。</p></div><button type="button" class="zoom" aria-label="放大重新整理後 #2 顯示我會提前 10 分鐘到，#1 仍是帶水"><img alt="重新整理後 #2 顯示我會提前 10 分鐘到，#1 仍是帶水" src="../materials/images/15-live-updated.png"><span aria-hidden="true">＋</span></button></div>
 </div></div>
-  <div class="qa"><div class="query"><h3>你能指出一個應該改變、兩個應該維持原樣的地方嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="看核對重點">看核對重點</button></div><div class="answer" aria-live="polite"><div>改變的是 <b>#2 小安的備註</b>。小安仍報名週三晚上，#1 小海仍是「帶水」。接著從資料庫核對這兩筆和總筆數。</div></div></div>
+  <div class="qa"><div class="query"><h3>如果小安只傳來第 2 張截圖，你能跟他說「已經存好了」嗎？</h3><button type="button" class="reveal" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
+    <div class="answer" aria-live="polite"><div><b>還不能。</b>輸入框只能證明他打過字。請他儲存後重新整理，找回 #2，核對新備註和原場次。下一頁再看資料庫。</div></div>
+  </div>
 </section>
-<section class="slide evidence" id="s20" data-group="用證據驗收" data-title="到 SSMS 找出唯一改變的欄位" aria-labelledby="title20">
+<section class="slide evidence" id="s20" data-group="用證據驗收" data-title="怎麼知道只改了小安這一筆？" aria-labelledby="title20">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">20</span></header>
-  <h2 id="title20">到 SSMS 找出唯一改變的欄位</h2><p class="lead">用同一個資料庫、同一份查詢，比較網頁儲存前後的結果。點圖可放大。</p>
-  <div class="visual"><div class="screens ssms">
-<figure class="photo"><button type="button" class="zoom" aria-label="放大SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2"><img alt="SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2" src="../materials/images/16-ssms-before.png"><span aria-hidden="true">＋</span></button></figure>
-<figure class="photo"><button type="button" class="zoom" aria-label="放大SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2"><img alt="SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2" src="../materials/images/16-ssms-after.png"><span aria-hidden="true">＋</span></button></figure>
-</div>
-<div class="legend"><span>Id　核對同一筆</span><span>Note　比對內容</span><span>TotalCount　核對總筆數</span></div></div>
-  <div class="qa"><div class="query"><h3>如果只知道修改前後都是 2 筆，能保證沒有改錯人嗎？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div><div class="answer" aria-live="polite"><div><b>總筆數相同仍可能改錯列。</b>看 Id 欄，#2 只有 Note 改變，#1 小海的資料相同。左側灰色列號只代表顯示順序。</div></div></div>
+  <h2 id="title20">怎麼知道只改了小安這一筆？</h2>
+  <p class="lead">用 SSMS 在儲存前、後各查一次同一個資料庫。先看 Id 欄找 #2，左邊的灰色列號只是顯示順序。</p>
+  <div class="visual"><table class="audit"><thead><tr><th scope="col">要看哪裡</th><th scope="col">儲存前</th><th scope="col">儲存後</th><th scope="col">核對結果</th></tr></thead><tbody><tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td><td><b>只有這格變了</b></td></tr>
+<tr><th scope="row">#2 小安的場次</th><td>週三晚上</td><td>週三晚上</td><td><b>不變</b></td></tr>
+<tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>帶水</td><td><b>不變</b></td></tr>
+<tr><th scope="row">報名總筆數</th><td>2 筆</td><td>2 筆</td><td><b>不變</b></td></tr>
+</tbody></table><div class="source-line"><span>對照 SSMS 原圖，別漏看姓名和 Email。</span><button type="button" class="zoom source-shot" aria-label="放大SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2"><img alt="SSMS 修改前，編號 2 小安的備註是帶手機，總筆數 2" src="../materials/images/16-ssms-before.png"><strong>放大修改前實機圖</strong></button><button type="button" class="zoom source-shot" aria-label="放大SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2"><img alt="SSMS 修改後，小安的新備註是我會提前 10 分鐘到，總筆數仍是 2" src="../materials/images/16-ssms-after.png"><strong>放大修改後實機圖</strong></button></div></div>
+  <div class="qa"><div class="query"><h3>如果把小海的備註也改掉，總筆數會變嗎？</h3><button type="button" class="reveal" aria-expanded="false" data-cta="揭曉解答">揭曉解答</button></div>
+    <div class="answer" aria-live="polite"><div><b>還是 2 筆。</b>所以只看筆數抓不到改錯人的問題。比對兩張實機圖，確認 #2 只有 Note 改變，#1 的每一欄都相同。</div></div>
+  </div>
 </section>
-<section class="slide judge" id="s21" data-group="用證據驗收" data-title="你會讓這份 AI 測試報告過關嗎？" aria-labelledby="title21">
+<section class="slide judge" id="s21" data-group="用證據驗收" data-title="AI 說「全部通過」，你相信嗎？" aria-labelledby="title21">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">21</span></header>
-  <h2 id="title21">你會讓這份 AI 測試報告過關嗎？</h2><p class="lead">模擬報告。先找出矛盾，再決定還缺哪些證據。</p>
-  <div class="visual"><div class="report"><blockquote>「建置成功，備註也有更新，所有測試都通過了。」</blockquote>
-<div class="scroll-table"><table class="report-table"><thead><tr><th scope="col">驗收項目</th><th scope="col">修改前</th><th scope="col">修改後</th></tr></thead><tbody><tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td></tr><tr><th scope="row">#2 小安的場次</th><td>週三晚上</td><td>週六下午</td></tr><tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>未檢查</td></tr><tr><th scope="row">總筆數</th><td>2</td><td>2</td></tr></tbody></table></div></div></div>
-  <div class="qa"><div class="query"><h3>哪一項確定失敗？哪一項只能算「未測」？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="標出問題">標出問題</button></div><div class="answer" aria-live="polite"><div><b>失敗</b>的是 #2 的場次被改成週六下午。<b>未測</b>的是 #1 的備註。請 AI 修正多改的欄位，重新驗收並補交證據。</div></div></div>
+  <h2 id="title21">AI 說「全部通過」，你相信嗎？</h2>
+  <p class="lead">換看一份模擬報告。需求仍是「只改小安的備註」。哪一行能證明 AI 的說法有問題？</p>
+  <div class="visual"><table class="audit"><thead><tr><th scope="col">要看哪裡</th><th scope="col">儲存前</th><th scope="col">儲存後</th><th scope="col">哪一項證明改錯？</th></tr></thead><tbody><tr><th scope="row">#2 小安的備註</th><td>帶手機</td><td>我會提前 10 分鐘到</td><td><button type="button" aria-pressed="false"><span>選這項</span><b>通過</b></button></td></tr>
+<tr><th scope="row">#2 小安的場次</th><td>週三晚上</td><td>週六下午</td><td><button type="button" aria-pressed="false"><span>選這項</span><b>失敗</b></button></td></tr>
+<tr><th scope="row">#1 小海的備註</th><td>帶水</td><td>沒有查</td><td><button type="button" aria-pressed="false"><span>選這項</span><b>未測</b></button></td></tr>
+<tr><th scope="row">報名總筆數</th><td>2 筆</td><td>2 筆</td><td><button type="button" aria-pressed="false"><span>選這項</span><b>通過</b></button></td></tr>
+</tbody></table></div>
+  <div class="qa"><div class="query"><h3>哪一項已經確定失敗？哪一項還缺證據？</h3><button type="button" class="reveal" aria-expanded="false" data-cta="核對判斷">核對判斷</button></div>
+    <div class="answer" aria-live="polite"><div><b>場次改錯，驗收失敗。</b>這就是第 18 頁多寫一行 Session 的後果。小海的備註沒查，只能列為「未測」。請 AI 移除修改場次的程式，重測後補上兩人的查詢結果。</div></div>
+  </div>
 </section>
-<section class="slide test-page" id="s22" data-group="用證據驗收" data-title="換你寫驗收條件" aria-labelledby="title22">
+<section class="slide test-page" id="s22" data-group="用證據驗收" data-title="換你預測，網頁和資料庫會怎麼變？" aria-labelledby="title22">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">22</span></header>
-  <h2 id="title22">換你寫驗收條件</h2><p class="lead">兩人一組。一人選一種操作，另一人說出網頁和資料庫各該看到什麼。</p>
-  <div class="visual"><div class="scroll-table"><table class="tests"><thead><tr><th scope="col">測試情境</th><th scope="col">網頁預期</th><th scope="col">資料庫預期</th></tr></thead><tbody><tr><th scope="row">儲存新備註</th><td>重開網站，#2 顯示新值</td><td>只有 #2 的 Note 改變</td></tr><tr><th scope="row">輸入 100 字元</th><td>成功回首頁</td><td>完整保存 100 字元</td></tr><tr><th scope="row">後端收到 101 字元</th><td>留在修改頁並顯示錯誤</td><td>原備註不變</td></tr><tr><th scope="row">編輯後按取消</th><td>回到清單</td><td>原備註不變</td></tr><tr><th scope="row">指定不存在的 Id</th><td>回覆 404，找不到報名</td><td>沒有新增或修改</td></tr></tbody></table></div>
-<p class="test-note">每一次都要核對總筆數和其他報名。<span>先說出預期結果，再揭曉對照表。</span></p></div>
-  <div class="qa"><div class="query"><h3>如果小安想刪掉原來的備註，還要補測哪種輸入？</h3><button class="reveal" type="button" aria-expanded="false" data-cta="揭曉對照表">揭曉對照表</button></div><div class="answer" aria-live="polite"><div>把備註清空再儲存。它是選填欄位，應能成功，首頁顯示「無備註」。這筆報名仍在，總筆數不變。</div></div></div>
+  <h2 id="title22">換你預測，網頁和資料庫會怎麼變？</h2>
+  <p class="lead">選一個情境，先猜結果再揭曉。每題都從原本兩筆報名開始，#2 小安的備註是「帶手機」。</p>
+  <div class="visual"><div class="lesson-steps" role="group" aria-label="選擇示例"><button type="button" aria-pressed="true">儲存</button><button type="button" aria-pressed="false">取消</button><button type="button" aria-pressed="false">清空</button><button type="button" aria-pressed="false">100 字</button><button type="button" aria-pressed="false">101 字</button><button type="button" aria-pressed="false">查無編號</button></div><div class="prediction" aria-live="polite"><div class="lesson-pane current"><h3>把「帶手機」改成「我會提前 10 分鐘到」，按下儲存。</h3><div><p><b>網頁上</b><span>回首頁重新整理，重開網站後也能看到新備註。</span></p><p><b>資料庫裡</b><span>只有 #2 的 Note 變成新文字。</span></p></div></div>
+<div class="lesson-pane"><h3>把「帶手機」改成「帶相機」，這次按「取消」。</h3><div><p><b>網頁上</b><span>回首頁仍看到「帶手機」。</span></p><p><b>資料庫裡</b><span>沒有寫入，「帶手機」仍在。</span></p></div></div>
+<div class="lesson-pane"><h3>把「帶手機」全部刪掉，再按儲存。</h3><div><p><b>網頁上</b><span>備註是選填的。首頁顯示「無備註」。</span></p><p><b>資料庫裡</b><span>只清空 #2 的 Note，保留整筆報名。</span></p></div></div>
+<div class="lesson-pane"><h3>輸入 100 個英文字母 A，再按儲存。</h3><div><p><b>網頁上</b><span>剛好符合上限，儲存成功並回首頁。</span></p><p><b>資料庫裡</b><span>Note 存下完整的 100 個 A。</span></p></div></div>
+<div class="lesson-pane"><h3>假設後端收到 101 個英文字母 A。</h3><div><p><b>網頁上</b><span>留在修改頁，顯示「備註最多 100 字」。</span></p><p><b>資料庫裡</b><span>拒絕這次修改，原值仍是「帶手機」。</span></p></div></div>
+<div class="lesson-pane"><h3>假設只有 #1 和 #2，卻開啟 #99 的修改頁。</h3><div><p><b>網頁上</b><span>網站回傳 404，表示找不到這筆報名。</span></p><p><b>資料庫裡</b><span>沒有新增 #99，原本兩筆都沒改。</span></p></div></div>
+</div></div>
+  <div class="qa"><div class="query"><h3>一人說網頁該顯示什麼，另一人說資料庫該留下什麼。</h3><button type="button" class="reveal" aria-expanded="false" data-cta="揭曉預期結果">揭曉預期結果</button></div>
+    <div class="answer" aria-live="polite"><div><b>每一題都要再查一次。</b>小安仍是週三晚上，小海的資料不變，總數仍是 2 筆。實測後才能判定是否通過。</div></div>
+  </div>
 </section>
-<section class="slide prompt-page" id="s23" data-group="用證據驗收" data-title="請 AI 交出可以複查的結果" aria-labelledby="title23">
+<section class="slide prompt-page" id="s23" data-group="用證據驗收" data-title="怎麼請 AI 證明它改對了？" aria-labelledby="title23">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">23</span></header>
-  <h2 id="title23">請 AI 交出可以複查的結果</h2><p class="lead">確認修改計畫之後，再交代驗收方式。測試時只用獨立的練習資料庫。</p>
-  <div class="visual"><div class="prompt" id="verify"><p><strong>執行範圍</strong><span>依確認的計畫實作。先核對本機測試資料庫與 Id，保留舊資料，勿操作正式資料庫。</span></p><p><strong>成功案例</strong><span>把 #2 的「帶手機」改成「我會提前 10 分鐘到」。重新整理並重啟網站後查回同一筆。用 #1 當對照，若編號不同請使用實際的測試 Id。</span></p><p><strong>核對證據</strong><span>比對前後查詢。只有指定 Id 的 Note 可以改變，姓名、Email、場次、其他報名及總筆數都要相同。</span></p><p><strong>其他案例</strong><span>測試清空、100 字元、後端收到 101 字元、取消及不存在的 Id。列出預期與實際結果。</span></p><p><strong>交付內容</strong><span>提供 Git diff 與測試證據。逐項標示通過、失敗或未測。無法執行時寫明原因和人工檢查步驟，不要把推測當成測試結果。</span></p></div><div class="copy-line"><span>建置成功只驗到編譯。網頁操作和資料庫結果也要分別核對。</span><button type="button" class="copy" data-copy="verify">複製完整提示詞</button></div></div>
-
+  <h2 id="title23">怎麼請 AI 證明它改對了？</h2>
+  <p class="lead">接續第 17 頁的修改計畫。程式改好後，換你交代 AI 怎麼測、要交出什麼。</p>
+  <div class="visual"><div class="prompt" id="verify">
+    <p><strong>先確認</strong><span>只用本機練習庫的假資料，記下小安和小海的實際 Id、各欄原值及總筆數。</span></p>
+    <p><strong>只改這裡</strong><span>只把小安的備註從「帶手機」改為「我會提前 10 分鐘到」。保留原表及其他資料。</span></p>
+    <p><strong>拿出證據</strong><span>重新整理、重開網站後查回小安。附網頁截圖和資料庫前後查詢，逐欄比對並核對筆數。</span></p>
+    <p><strong>再測五種情況</strong><span>分別測取消、清空、100 字元、後端收到 101 字元及不存在的 Id。每次都核對原值。</span></p>
+    <p><strong>逐項回報</strong><span>附程式差異、預期、實際結果和證據。標明通過、失敗或未測。未測要說明原因和補測方法。</span></p>
+  </div><div class="copy-line"><span>把這五句貼給 AI，請它逐項回報。</span><button type="button" class="copy" data-copy="verify">複製完整提示詞</button></div></div>
+  <div class="qa"><div class="query"><h3>AI 只說「建置成功」，你還會向它要哪兩份證據？</h3><button type="button" class="reveal" aria-expanded="false" data-cta="看追問範例">看追問範例</button></div>
+    <div class="answer" aria-live="polite"><div>「請給我<b>重開網站後的畫面</b>和<b>資料庫修改前後的查詢結果</b>。我要確認小安仍是週三、小海沒被改到。」</div></div>
+  </div>
 </section>
 <section class="slide exit-page dark" id="s24" data-group="用證據驗收" data-title="下一個需求換你來問" aria-labelledby="title24">
   <header class="mast"><span><b>WEEK 10</b>東海大學 ASP.NET</span><span>04　用證據驗收</span><span class="folio">24</span></header>

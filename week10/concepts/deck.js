@@ -144,7 +144,10 @@ function reveal(slide, show = !slide.classList.contains('shown')) {
   slide.classList.toggle('shown', show);
   btn.setAttribute('aria-expanded',String(show));
   btn.textContent = show ? '收起解答' : btn.dataset.cta;
-  all('.tests td',slide).forEach(td => td.setAttribute('aria-hidden',String(!show)));
+  all('.audit button',slide).forEach(btn => {
+    btn.disabled = show;
+    btn.setAttribute('aria-label',one('th',btn.closest('tr')).textContent + (show ? '，' + one('b',btn).textContent : '，選這項'));
+  });
   const follow = one('.ef-follow',slide);
   if (follow && !show) revealFollowUp(follow,false);
   if (show && slide === slides[current]) {
@@ -166,6 +169,14 @@ function selectOne(group, onPick) {
     onPick(i);
   });
 }
+all('.lesson-steps').forEach(group => {
+  const slide = group.closest('.slide');
+  selectOne(group,index => {
+    all('.lesson-pane',slide).forEach((pane,i) => pane.classList.toggle('current',index === i));
+    reveal(slide,false);
+  });
+});
+selectOne(one('.judge .audit'),() => {});
 all('.choices').forEach(group => {
   all('button',group)[Number(group.dataset.correct)].classList.add('correct');
   selectOne(group, () => reveal(group.closest('.slide'),false));
