@@ -95,6 +95,11 @@ summary { cursor:pointer; font-weight:650; }
   .ssms-comparison .screen { margin:2.5mm 0 4mm; }
   .ssms-comparison .screen img { max-height:74mm; }
 }
+@media print {
+  .save-solution { break-inside:avoid; }
+  .save-solution .screen img { max-height:47mm; }
+  .vs-run-shot img { max-height:61mm; }
+}
 </style>
 </head>
 <body>
@@ -228,7 +233,7 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
         return RedirectToPage("/Index");
     }
 }</code></pre></div>
-<p>按 Ctrl+Shift+S 儲存全部，確認兩個 EditNote 檔案都在 <code>Pages</code> 下。工具列選 <code>http</code>，按綠色三角形或 F5。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
+<p>按 Ctrl+Shift+S 儲存全部。若出現「另存新檔」，先依<a href="#save-solution">下方實機圖儲存方案檔</a>。確認兩個 EditNote 檔案都在 <code>Pages</code> 下，再按 F5。這個功能沿用第九週的 <code>Registrations</code> 資料表。 <a href="https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud?view=aspnetcore-10.0">Microsoft Learn：Razor Pages 與 EF Core</a></p>
 </section>
 <section aria-labelledby="walkthrough" class="print-page">
 <h2 id="walkthrough">三、照實機畫面操作</h2>
@@ -237,7 +242,12 @@ public class EditNoteModel(CampusActivityContext db) : PageModel
 ├─ Index.cshtml          清單上的修改連結
 ├─ EditNote.cshtml       修改備註畫面
 └─ EditNote.cshtml.cs    讀取與儲存</code></pre>
-<figure class="screen"><a href="images/07-vs-edit-page.jpg"><img src="images/07-vs-edit-page.jpg" loading="lazy" alt="報名專案在 Visual Studio 中開啟 EditNote.cshtml，右側展開的檔案底下有 EditNote.cshtml.cs，頂端為綠色 http 啟動按鈕"></a><figcaption>確認右側的 EditNote 頁面和 PageModel 都在 <code>Pages</code>，上方綠色三角形旁顯示 <code>http</code>。</figcaption></figure>
+<figure class="screen vs-run-shot"><a href="images/07-vs-edit-page.jpg"><img src="images/07-vs-edit-page.jpg" loading="lazy" alt="報名專案在 Visual Studio 中開啟 EditNote.cshtml，右側展開的檔案底下有 EditNote.cshtml.cs，頂端為綠色 http 啟動按鈕"></a><figcaption>確認右側的 EditNote 頁面和 PageModel 都在 <code>Pages</code>，上方綠色三角形旁顯示 <code>http</code>。</figcaption></figure>
+<div class="save-solution">
+<h3 id="save-solution">首次「全部儲存」如果跳出「另存新檔」</h3>
+<p>把 <code>Week09Lab.slnx</code> 存在 <code>Week09Lab.csproj</code> 同一層，也就是你開啟的 <code>Starter</code> 或自己複製的工作資料夾。按「儲存」，等對話框關閉，再回 Visual Studio 按 <strong>F5</strong>。</p>
+<figure class="screen"><a href="images/08-vs-save-solution.png"><img src="images/08-vs-save-solution.png" width="1190" height="489" loading="lazy" alt="Visual Studio 另存新檔實機畫面。位置在 Starter，檔名填 Week09Lab.slnx，按儲存後回 Visual Studio 按 F5。"></a></figure>
+</div>
 <p class="note"><strong>停點</strong>　首頁每筆報名都出現自己的「修改備註」連結。建置失敗時先看「錯誤清單」第一個錯誤，核對兩個 EditNote 檔名、<code>@model EditNoteModel</code> 和 <code>namespace Week09Lab.Pages;</code>。</p>
 <p>以下畫面來自這台電腦上從學生包 <code>Starter</code> 修改後以 F5 啟動的網站。示範選的是 <strong>#2 小安</strong>，請依自己的清單編號操作。點圖可放大。</p>
 <div class="walk"><h3>A. 先認編號，再點同一筆的「修改備註」</h3>
